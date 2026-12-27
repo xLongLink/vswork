@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { defineConfig, type OxlintOverride } from 'oxlint';
+import type { OxlintConfig, OxlintOverride } from 'oxlint';
 import { lintExcludedSources } from './build/filters.ts';
 import { correctnessExceptions } from './build/lint/config/correctnessExceptions.ts';
 import { explicitAnyExclusions } from './build/lint/config/explicitAnyExclusions.ts';
@@ -880,7 +880,7 @@ if (!process.env.VSWORK_BUN_LINT) {
 	});
 }
 
-export default defineConfig({
+export default {
 	options: { reportUnusedDisableDirectives: 'warn' },
 	ignorePatterns: lintExcludedSources,
 	jsPlugins: [
@@ -891,4 +891,4 @@ export default defineConfig({
 		{ name: 'ts-eslint-js', specifier: './build/lint/compat/typescriptEslintJs.ts' },
 	],
 	overrides,
-});
+} satisfies OxlintConfig;
