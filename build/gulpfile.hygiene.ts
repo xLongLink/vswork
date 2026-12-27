@@ -47,8 +47,8 @@ function checkPackageJSON(this: NodeJS.ReadWriteStream, actualPath: string, allo
 const checkPackageJSONTask = task.define('check-package-json', () => {
 	return gulp.src('package.json').pipe(
 		through(function () {
-			checkPackageJSON.call(this, 'remote/package.json');
-			checkPackageJSON.call(this, 'remote/web/package.json');
+			checkPackageJSON.call(this, 'runtimes/server/package.json');
+			checkPackageJSON.call(this, 'runtimes/web/package.json');
 			// The build scripts use glob 7 (and its types); the root's test runners still use glob 5.
 			checkPackageJSON.call(this, 'build/package.json', ['glob']);
 

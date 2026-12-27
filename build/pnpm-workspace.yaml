@@ -1,4 +1,5 @@
 packages:
+  - lint
   - rspack
   - vite
 pnpmfile: .pnpmfile.mjs

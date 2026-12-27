@@ -20,7 +20,7 @@ import { runEsbuildBundle } from './lib/esbuild.ts';
 
 const REPO_ROOT = path.dirname(import.meta.dirname);
 const BUILD_ROOT = path.dirname(REPO_ROOT);
-const WEB_FOLDER = path.join(REPO_ROOT, 'remote', 'web');
+const WEB_FOLDER = path.join(REPO_ROOT, 'runtimes', 'web');
 
 const commit = getVersion(REPO_ROOT);
 const quality = (product as { quality?: string }).quality;
@@ -43,12 +43,12 @@ function packageTask(sourceFolderName: string, destinationFolderName: string) {
 			.pipe(filter(['**', '!**/*.{js,css}.map'], { dot: true }));
 
 		const name = product.nameShort;
-		const packageJsonStream = gulp.src(['remote/web/package.json'], { base: 'remote/web' })
+		const packageJsonStream = gulp.src(['runtimes/web/package.json'], { base: 'runtimes/web' })
 			.pipe(jsonEditor({ name, version, type: 'module' }));
 
-		const license = gulp.src(['remote/LICENSE'], { base: 'remote', allowEmpty: true });
+		const license = gulp.src(['runtimes/LICENSE'], { base: 'runtimes', allowEmpty: true });
 
-		// `remote/web` is a member of the `remote` workspace. The web build packages its production
+		// `runtimes/web` is a member of the `runtimes` workspace. The web build packages its production
 		// dependencies flat, in its own `node_modules`.
 		const deps = merge(...getFlatProductionDependencies(WEB_FOLDER).map(dependency => {
 			const d = path.relative(REPO_ROOT, dependency.source);
