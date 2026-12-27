@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
 import * as cp from 'child_process';
+import { once } from 'node:events';
 import * as fs from 'fs';
 import * as path from 'path';
 import { updateExecutableIcon } from './lib/win32Resources.ts';
@@ -24,8 +25,7 @@ const setupDir = (arch: string, target: string) => path.join(repoPath, '.build',
 const innoSetupPath = path.join(path.dirname(path.dirname(require.resolve('innosetup'))), 'bin', 'ISCC.exe');
 const signWin32Path = path.join(repoPath, 'build', 'lib', 'signing', 'sign-win32.ts');
 
-function packageInnoSetup(iss: string, options: { definitions?: Record<string, unknown> }, cb: (err?: Error | null) => void) {
-	const definitions = options.definitions || {};
+async function packageInnoSetup(iss: string, definitions: Record<string, unknown>) {
 
 	if (process.argv.some(arg => arg === '--debug-inno')) {
 		definitions.Debug = 'true';
@@ -46,23 +46,19 @@ function packageInnoSetup(iss: string, options: { definitions?: Record<string, u
 		`/sesrp=node ${signWin32Path} $f`
 	];
 
-	cp.spawn(innoSetupPath, args, { stdio: ['ignore', 'inherit', 'inherit'] })
-		.on('error', cb)
-		.on('exit', code => {
-			if (code === 0) {
-				cb(null);
-			} else {
-				cb(new Error(`InnoSetup returned exit code: ${code}`));
-			}
-		});
+	const child = cp.spawn(innoSetupPath, args, { stdio: ['ignore', 'inherit', 'inherit'] });
+	const [code] = await once(child, 'exit');
+	if (code !== 0) {
+		throw new Error(`InnoSetup returned exit code: ${code}`);
+	}
 }
 
-function buildWin32Setup(arch: string, target: string): task.CallbackTask {
+function buildWin32Setup(arch: string, target: string) {
 	if (target !== 'system' && target !== 'user') {
 		throw new Error('Invalid setup target');
 	}
 
-	return (cb) => {
+	return () => {
 		const x64AppId = target === 'system' ? product.win32x64AppId : product.win32x64UserAppId;
 		const arm64AppId = target === 'system' ? product.win32arm64AppId : product.win32arm64UserAppId;
 
@@ -124,7 +120,7 @@ function buildWin32Setup(arch: string, target: string): task.CallbackTask {
 
 		fs.writeFileSync(productJsonPath, JSON.stringify(productJson, undefined, '\t'));
 
-		packageInnoSetup(issPath, { definitions }, cb as (err?: Error | null) => void);
+		return packageInnoSetup(issPath, definitions);
 	};
 }
 

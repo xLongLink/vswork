@@ -436,7 +436,7 @@ BUILD_TARGETS.forEach(buildTarget => {
 task.task(task.define(
 	'vscode-translations-export',
 	task.series(
-		task.task('core-ci') as task.Task,
+		task.get('core-ci'),
 		compileAllExtensionsBuildTask,
 		function () {
 			const pathToMetadata = './out-build/nls.metadata.json';

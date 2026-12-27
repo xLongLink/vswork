@@ -3,8 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { once } from 'node:events';
 import fancyLog from 'fancy-log';
 import ansiColors from 'ansi-colors';
+
+export interface Task {
+	(): void | Promise<unknown> | NodeJS.ReadableStream;
+	taskName?: string;
+}
 
 const tasks = new Map<string, Task>();
 
@@ -12,152 +18,62 @@ export function names() {
 	return tasks.keys();
 }
 
+export function get(name: string) {
+	const action = tasks.get(name);
+	if (!action) {
+		throw new Error(`Unknown build task: ${name}`);
+	}
+	return action;
+}
+
 export async function run(names: string[]) {
-	const selected = names.map(name => {
-		const fn = tasks.get(name);
-		if (!fn) {
-			throw new Error(`Unknown build task: ${name}`);
-		}
-		return fn;
-	});
-	await parallel(...selected)();
-}
-
-export type Task = PromiseTask | StreamTask | CallbackTask;
-
-export interface PromiseTask extends BaseTask {
-	(): Promise<void>;
-}
-export interface StreamTask extends BaseTask {
-	(): NodeJS.ReadWriteStream;
-}
-export interface CallbackTask extends BaseTask {
-	(cb?: (err?: Error) => void): void;
-}
-
-export interface BaseTask {
-	displayName?: string;
-	taskName?: string;
-	_tasks?: Task[];
+	await Promise.all(names.map(get).map(execute));
 }
 
 export function task(name: string, fn: Task): Task;
 export function task(fn: Task): Task;
-export function task(name: string): Task | undefined;
-export function task(nameOrFn: string | Task, fn?: Task): Task | undefined {
-	// Lookup form: task('name')
-	if (typeof nameOrFn === 'string' && fn === undefined) {
-		return tasks.get(nameOrFn);
+export function task(...args: [string, Task] | [Task]): Task {
+	const action = args.length === 2 ? define(...args) : args[0];
+	if (!action.taskName) {
+		throw new Error('A build task needs a name');
 	}
-	const taskFn = typeof nameOrFn === 'string' ? fn! : nameOrFn;
-	const name = typeof nameOrFn === 'string'
-		? nameOrFn
-		: (taskFn.taskName || taskFn.displayName);
-	if (!name) {
-		throw new Error(`task() requires a name (pass as first argument or via define())`);
-	}
-	if (!taskFn.displayName) {
-		taskFn.displayName = name;
-	}
-
-	tasks.set(name, taskFn);
-	return taskFn;
+	tasks.set(action.taskName, action);
+	return action;
 }
 
-export function series(...tasks: Task[]): PromiseTask {
-	const result = async () => {
-		for (let i = 0; i < tasks.length; i++) {
-			await _execute(tasks[i]);
+export function series(...steps: Task[]) {
+	return async () => {
+		for (const step of steps) {
+			await execute(step);
 		}
 	};
-	result._tasks = tasks;
-	return result;
 }
 
-export function parallel(...tasks: Task[]): PromiseTask {
-	const result = async () => {
-		await Promise.all(tasks.map(t => _execute(t)));
+export function parallel(...steps: Task[]) {
+	return async () => {
+		await Promise.all(steps.map(execute));
 	};
-	result._tasks = tasks;
-	return result;
 }
 
-export function define(name: string, task: Task): Task {
-	if (task._tasks) {
-		// This is a composite task
-		const lastTask = task._tasks[task._tasks.length - 1];
-
-		if (lastTask._tasks || lastTask.taskName) {
-			// This is a composite task without a real task function
-			// => generate a fake task function
-			return define(name, series(task, () => Promise.resolve()));
-		}
-
-		lastTask.taskName = name;
-		task.displayName = name;
-		return task;
-	}
-
-	// This is a simple task
-	task.taskName = name;
-	task.displayName = name;
-	return task;
+export function define(name: string, action: Task): Task {
+	return Object.assign(() => action(), { taskName: name });
 }
 
-
-async function _execute(task: Task): Promise<void> {
-	const name = task.taskName || task.displayName || `<anonymous>`;
-	if (!task._tasks) {
+async function execute(action: Task) {
+	const name = action.taskName;
+	if (name) {
 		fancyLog('Starting', ansiColors.cyan(name), '...');
 	}
-	const startTime = process.hrtime();
-	await _doExecute(task);
-	const elapsedArr = process.hrtime(startTime);
-	const elapsedNanoseconds = (elapsedArr[0] * 1e9 + elapsedArr[1]);
-	if (!task._tasks) {
-		fancyLog(`Finished`, ansiColors.cyan(name), 'after', ansiColors.magenta(_renderTime(elapsedNanoseconds / 1e6)));
+	const start = performance.now();
+	const result = action();
+	if (result instanceof Promise) {
+		await result;
+	} else if (result) {
+		const end = once(result, 'end');
+		result.resume();
+		await end;
 	}
-}
-
-async function _doExecute(task: Task): Promise<void> {
-	// Always invoke as if it were a callback task
-	return new Promise((resolve, reject) => {
-		if (task.length === 1) {
-			// this is a callback task
-			task((err) => {
-				if (err) {
-					return reject(err);
-				}
-				resolve();
-			});
-			return;
-		}
-
-		const taskResult = task();
-
-		if (typeof taskResult === 'undefined') {
-			// this is a sync task
-			resolve();
-			return;
-		}
-
-		if (_isPromise(taskResult)) {
-			// this is a promise returning task
-			taskResult.then(resolve, reject);
-			return;
-		}
-
-		// this is a stream returning task
-		taskResult.on('end', _ => resolve());
-		taskResult.on('error', err => reject(err));
-		taskResult.resume();
-	});
-}
-
-function _isPromise(p: Promise<void> | NodeJS.ReadWriteStream): p is Promise<void> {
-	return typeof (p as Promise<void>).then === 'function';
-}
-
-function _renderTime(time: number): string {
-	return `${Math.round(time)} ms`;
+	if (name) {
+		fancyLog('Finished', ansiColors.cyan(name), 'after', ansiColors.magenta(`${Math.round(performance.now() - start)} ms`));
+	}
 }

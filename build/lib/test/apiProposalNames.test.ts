@@ -186,16 +186,6 @@ suite('API proposal registry', () => {
 	});
 });
 
-function isWrappedTask(value: task.Task): value is task.Task & { unwrap(): task.Task } {
-	return 'unwrap' in value && typeof value.unwrap === 'function';
-}
-
-function getTask(name: string): task.Task {
-	const value = task.task(name);
-	assert.ok(value, `Missing registered task: ${name}`);
-	return isWrappedTask(value) ? value.unwrap() : value;
-}
-
 async function inDirectory(directory: string, action: () => Promise<void>): Promise<void> {
 	const previousDirectory = process.cwd();
 	try {
@@ -245,10 +235,10 @@ suite('API proposal registry tasks', () => {
 	for (const eol of ['\n', '\r\n']) {
 		test(`developer regeneration preserves ${eol === '\n' ? 'LF' : 'CRLF'} and skips unchanged output`, async context => {
 			const fixture = createFixture(context, `stale registry${eol}`);
-			await inDirectory(fixture.root, () => task.series(getTask('compile-api-proposal-names'))());
+			await inDirectory(fixture.root, () => task.run(['compile-api-proposal-names']));
 			assert.strictEqual(fs.readFileSync(fixture.registryPath, 'utf8'), expectedRegistry.replace(/\n/g, eol));
 			const before = snapshot(fixture.root);
-			await inDirectory(fixture.root, () => task.series(getTask('compile-api-proposal-names'))());
+			await inDirectory(fixture.root, () => task.run(['compile-api-proposal-names']));
 			assert.deepStrictEqual(snapshot(fixture.root), before);
 			checkApiProposalNames(fixture.root);
 		});
@@ -257,7 +247,7 @@ suite('API proposal registry tasks', () => {
 	test('developer regeneration recreates missing output with the platform newline', async context => {
 		const fixture = createFixture(context);
 		fs.unlinkSync(fixture.registryPath);
-		await inDirectory(fixture.root, () => task.series(getTask('compile-api-proposal-names'))());
+		await inDirectory(fixture.root, () => task.run(['compile-api-proposal-names']));
 		assert.strictEqual(fs.readFileSync(fixture.registryPath, 'utf8'), expectedRegistry.replace(/\n/g, os.EOL));
 		checkApiProposalNames(fixture.root);
 	});
@@ -269,7 +259,7 @@ suite('API proposal registry tasks', () => {
 		fs.writeFileSync(path.join(hiddenPath, 'vscode.proposed.hidden.d.ts'), '');
 		fs.writeFileSync(path.join(fixture.declarationsPath, '.vscode.proposed.hiddenFile.d.ts'), '');
 		const before = snapshot(fixture.root);
-		await inDirectory(fixture.root, () => task.series(getTask('compile-api-proposal-names'))());
+		await inDirectory(fixture.root, () => task.run(['compile-api-proposal-names']));
 		checkApiProposalNames(fixture.root);
 		assert.deepStrictEqual(snapshot(fixture.root), before);
 	});
