@@ -14,12 +14,6 @@ export function getMinimumNodeVersion(root: string): string {
 	return range.slice(1);
 }
 
-export function isSupportedNodeVersion(current: string, required: string): boolean {
-	const [major, minor, patch] = current.split('.').map(Number);
-	const [requiredMajor, requiredMinor, requiredPatch] = required.split('.').map(Number);
-	return major === requiredMajor && (minor > requiredMinor || (minor === requiredMinor && patch >= requiredPatch));
-}
-
 export function getPinnedBunVersion(root: string): string {
 	const { packageManager } = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 	return /^bun@(\d+\.\d+\.\d+)$/.exec(packageManager)?.[1] ?? '';

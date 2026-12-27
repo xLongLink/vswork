@@ -6,18 +6,10 @@ import path from 'path';
 import * as fs from 'fs';
 import * as os from 'os';
 import { isCloudSandbox } from './cloudSandbox.ts';
-import { getMinimumNodeVersion, isSupportedNodeVersion } from '../lib/toolchain.ts';
 import { getNodeGypHeadersDirectory, installNodeGypHeaders } from './nodeGypHeaders.ts';
 import { headerOverlayDir, nodeGypArgs, readNativeBuildConfig } from './nativeBuildEnv.ts';
 
 const root = path.join(import.meta.dirname, '..', '..');
-if (!process.versions.bun && !process.env['VSCODE_SKIP_NODE_VERSION_CHECK']) {
-	const requiredVersion = getMinimumNodeVersion(root);
-	if (!isSupportedNodeVersion(process.versions.node, requiredVersion)) {
-		console.error(`\x1b[1;31m*** Please use Node.js v${requiredVersion} or newer with the same major version as specified in package.json (engines.node). Currently using v${process.versions.node}.\x1b[0;0m`);
-		throw new Error();
-	}
-}
 
 if (process.platform === 'win32') {
 	if (!hasSupportedVisualStudioVersion()) {
@@ -31,7 +23,7 @@ if (process.platform === 'win32') {
 await installHeaders();
 
 if (process.arch !== os.arch()) {
-	console.error(`\x1b[1;31m*** ARCHITECTURE MISMATCH: The node.js process is ${process.arch}, but your OS architecture is ${os.arch()}. ***\x1b[0;0m`);
+	console.error(`\x1b[1;31m*** ARCHITECTURE MISMATCH: Bun is ${process.arch}, but your OS architecture is ${os.arch()}. ***\x1b[0;0m`);
 	console.error(`\x1b[1;31m*** This can greatly increase the build time of vs code. ***\x1b[0;0m`);
 }
 
