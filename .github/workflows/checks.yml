@@ -61,7 +61,6 @@ jobs:
       lightweight: ${{ steps.scope.outputs.lightweight }}
       client: ${{ steps.scope.outputs.client }}
       artcraft: ${{ steps.scope.outputs.artcraft }}
-      node: ${{ steps.node.outputs.node-version }}
       suites: ${{ steps.matrix.outputs.suites }}
       selected: ${{ steps.select.outcome == 'success' }}
       plan: ${{ steps.upload.outcome == 'success' }}
@@ -73,14 +72,13 @@ jobs:
           ref: ${{ inputs.revision || github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - id: node
-        uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
-          node-version-file: package.json
+          bun-version-file: package.json
       - name: Classify changes
         id: scope
         if: env.BASE_SHA != ''
-        run: node build/ci/scope.ts "$BASE_SHA"
+        run: bun build/ci/scope.ts "$BASE_SHA"
       - name: Validate GitHub workflows
         if: steps.scope.outputs.workflows == 'true' || env.BASE_SHA == ''
         run: |
@@ -185,12 +183,12 @@ jobs:
           ref: ${{ inputs.revision || github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
-          node-version-file: package.json
+          bun-version-file: package.json
       - id: scope
         if: env.BASE_SHA != ''
-        run: node build/ci/scope.ts "$BASE_SHA"
+        run: bun build/ci/scope.ts "$BASE_SHA"
       - id: keys
         if: steps.scope.outputs.lightweight != 'true'
         run: |
@@ -267,8 +265,9 @@ jobs:
           fetch-depth: ${{ matrix.suite == 'quality' && 2 || 1 }}
           persist-credentials: false
       - uses: actions/setup-node@v4
+        if: matrix.suite == 'build'
         with:
-          node-version: ${{ needs.prepare.outputs.node }}
+          node-version-file: package.json
       - uses: actions/download-artifact@v4
         if: (needs.prepare.outputs.selected == 'true' && (matrix.suite == 'node' || matrix.suite == 'integration')) || (startsWith(matrix.suite, 'electron-') && needs.prepare.outputs.plan == 'true')
         with:
@@ -323,7 +322,7 @@ jobs:
         run: |
           mkdir -p out/vs
           ARTCRAFT_ARCHIVE=.build/artcraft.tar.gz bash build/artcraft/install.sh .
-          node --input-type=module <<'JS'
+          bun - <<'JS'
           import { appIds } from './src/vs/workbench/contrib/artcraft/browser/registry.ts';
           import { readFileSync } from 'node:fs';
           for (const id of appIds) {
@@ -390,9 +389,6 @@ jobs:
         with:
           ref: ${{ inputs.revision || github.sha }}
           persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ needs.prepare.outputs.node }}
       - uses: ./.github/actions/prepare-linux
         with:
           build-only: 'true'
@@ -424,9 +420,6 @@ jobs:
         with:
           ref: ${{ inputs.revision || github.sha }}
           persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ needs.prepare.outputs.node }}
       - uses: ./.github/actions/prepare-linux
         with:
           token: ${{ github.token }}

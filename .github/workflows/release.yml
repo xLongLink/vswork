@@ -33,9 +33,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.publish_tag && format('refs/tags/{0}', inputs.publish_tag) || inputs.source || github.sha }}
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
-          node-version-file: package.json
+          bun-version-file: package.json
       - uses: actions/cache/restore@v4
         with:
           path: .build/artcraft.tar.gz
@@ -43,7 +43,6 @@ jobs:
       - run: |
           sudo apt-get update
           sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev
-          npm install -g "$(node -p 'require("./package.json").packageManager')"
           GITHUB_TOKEN="${{ github.token }}" VSCODE_SKIP_REMOTE_INSTALL=1 bun install --frozen-lockfile
           VSCODE_NO_SOURCEMAP=1 bun run task vscode-min
           mkdir dist
@@ -71,9 +70,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.publish_tag && format('refs/tags/{0}', inputs.publish_tag) || inputs.source || github.sha }}
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
-          node-version-file: package.json
+          bun-version-file: package.json
       - uses: actions/cache/restore@v4
         with:
           path: .build/artcraft.tar.gz
@@ -81,11 +80,11 @@ jobs:
       - run: |
           sudo apt-get update
           sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev pigz
-          npm install -g "$(node -p 'require("./package.json").packageManager')"
           # The separate remote install builds these modules for Node.js, not Electron.
           GITHUB_TOKEN="${{ github.token }}" VSWORK_SKIP_DESKTOP_NATIVE=1 bun install --frozen-lockfile
-          VSCODE_NO_SOURCEMAP=1 bun run task "vscode-reh-web-linux-$(node -p process.arch)-min"
-          bash build/artcraft/install.sh "../vscode-reh-web-linux-$(node -p process.arch)"
+          target="vscode-reh-web-linux-$(bun -p process.arch)"
+          VSCODE_NO_SOURCEMAP=1 bun run task "$target-min"
+          bash build/artcraft/install.sh "../$target"
           GITHUB_REF_NAME="$RELEASE_TAG" bash build/scripts/vswork-server.sh
           sudo dpkg -i dist/*.deb
           work-server --version
