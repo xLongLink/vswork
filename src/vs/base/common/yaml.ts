@@ -47,7 +47,7 @@ export function parse(input: string, errors: YamlParseError[] = [], options: Par
 		}
 		const code = error.code === 'DUPLICATE_KEY' ? 'duplicate-key'
 			: error.code === 'MULTILINE_IMPLICIT_KEY' ? 'unexpected-indentation'
-			: error.code.toLowerCase().replaceAll('_', '-');
+				: error.code.toLowerCase().replaceAll('_', '-');
 		errors.push({ message: error.message, startOffset, endOffset, code });
 	}
 
