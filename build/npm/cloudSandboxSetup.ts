@@ -9,8 +9,8 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import path from 'node:path';
 import { setTimeout } from 'node:timers/promises';
-import { isCloudSandbox, prepareCloudSandbox, prepareCloudSandboxPnpm, raiseCloudSandboxFileLimit } from './cloudSandbox.ts';
-import { getPinnedPnpmVersion, getPnpmCommand } from '../lib/pnpm.ts';
+import { isCloudSandbox, prepareCloudSandbox, prepareCloudSandboxBun, raiseCloudSandboxFileLimit } from './cloudSandbox.ts';
+import { getPinnedBunVersion } from '../lib/toolchain.ts';
 import { getNodeGypHeadersDirectory } from './nodeGypHeaders.ts';
 
 const root = fs.realpathSync.native(path.dirname(path.dirname(import.meta.dirname)));
@@ -67,9 +67,9 @@ async function acquireSetupLock(lockFile: string): Promise<() => void> {
 
 function setupFingerprint(nodeVersion: string): string {
 	const hash = createHash('sha256')
-		.update(JSON.stringify([process.env.GITHUB_ENVIRONMENT_ID, nodeVersion, process.arch, getPinnedPnpmVersion(root)]));
+		.update(JSON.stringify([process.env.GITHUB_ENVIRONMENT_ID, nodeVersion, process.arch, getPinnedBunVersion(root)]));
 	for (const file of [
-		'build/lib/pnpm.ts', 'build/npm/cloudSandbox.ts', 'build/npm/cloudSandboxSetup.ts', 'build/npm/preinstall.ts',
+		'build/lib/toolchain.ts', 'build/npm/cloudSandbox.ts', 'build/npm/cloudSandboxSetup.ts', 'build/npm/preinstall.ts',
 	]) {
 		hash.update(file).update(fs.readFileSync(path.join(root, file)));
 	}
@@ -111,7 +111,7 @@ if (isCloudSandbox()) {
 			&& hasElectronHeaders();
 		if (!completed) {
 			node = prepareCloudSandbox()!;
-			prepareCloudSandboxPnpm({ env: { ...process.env, PATH: `${path.dirname(node)}${path.delimiter}${process.env.PATH ?? ''}` } });
+			prepareCloudSandboxBun({ env: { ...process.env, PATH: `${path.dirname(node)}${path.delimiter}${process.env.PATH ?? ''}` } });
 			fingerprint = setupFingerprint(execFileSync(node, ['--version'], { encoding: 'utf8' }).trim().replace(/^v/, ''));
 		}
 		// These limits belong to processes, not the cached checkout setup.
@@ -119,14 +119,12 @@ if (isCloudSandbox()) {
 		raiseCloudSandboxFileLimit(agentPid);
 		raiseCloudSandboxFileLimit(process.pid);
 		if (!completed) {
-			// pnpm runs the preinstall with the selected Node executable (first on PATH) and passes its node-gyp.
 			const env = { ...process.env, PATH: `${path.dirname(node)}${path.delimiter}${process.env.PATH ?? ''}` };
-			const pnpm = getPnpmCommand(env, process.platform, node);
-			execFileSync(pnpm.command, [...pnpm.args, 'run', 'preinstall'], { cwd: root, stdio: 'inherit', env, shell: pnpm.shell });
+			execFileSync(node, ['build/npm/preinstall.ts'], { cwd: root, stdio: 'inherit', env });
 			fs.mkdirSync(path.dirname(stateFile), { recursive: true });
 			fs.writeFileSync(stateFile, fingerprint);
 		}
-		console.log('Cloud Sandbox prerequisites are ready. pnpm install can now build native dependencies.');
+		console.log('Cloud Sandbox prerequisites are ready. bun install can now build native dependencies.');
 	} finally {
 		release();
 	}

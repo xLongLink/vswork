@@ -32,7 +32,7 @@ Build outputs are written to `out/` (desktop), `dist/` (web), and `notebook-out/
 
 2. **Build the package first**
 
-   The package exports files from `dist`, so VS Code does not consume its TypeScript sources directly. Run `pnpm build` once in `vscode-packages/vscode-team-tools/packages/markdown-editor`. For ongoing work, keep `pnpm dev` running there so `dist` stays up to date.
+   The package exports files from `dist`. Run `bun run build` once in `vscode-packages/vscode-team-tools/packages/markdown-editor`. For ongoing work, keep `bun run dev` running there so `dist` stays up to date.
 
 3. **Point the extension at your local package**
 
@@ -42,7 +42,7 @@ Build outputs are written to `out/` (desktop), `dist/` (web), and `notebook-out/
 
    ```powershell
    $env:VSCODE_MARKDOWN_EDITOR_PATH = 'D:\src\vscode-packages\vscode-team-tools\packages\markdown-editor'
-   pnpm run watch-markdown-editor
+   bun run watch-markdown-editor
    ```
 
    This overrides esbuild resolution for the package and all its exported subpaths, including CSS. Command contribution generation uses the same package selection. The watcher follows the selected package directory, including built output and source assets, but excludes its `node_modules` and `.git` directories. The build prints the selected real directory as `Markdown editor package override: ...`; `node_modules` still contains the installed dependency. No symlink, dependency-manifest edit, or lockfile edit is needed. Relative paths resolve against the build process's working directory. Invalid overrides fail explicitly instead of falling back to the installed package. Unset the variable to use the installed dependency (`Remove-Item Env:VSCODE_MARKDOWN_EDITOR_PATH` in PowerShell).
@@ -53,41 +53,33 @@ Build outputs are written to `out/` (desktop), `dist/` (web), and `notebook-out/
 
    **B. Use a `link:` dependency for a durable local setup**
 
-   Set the dependency in `extensions/markdown-language-features/package.json` to:
+   Run `bun link` in the Markdown editor package directory. In `extensions/markdown-language-features`, run `bun link --save @vscode/markdown-editor`. Restore the published dependency and lockfile before submitting changes.
 
-   ```json
-   "@vscode/markdown-editor": "link:../../../vscode-packages/vscode-team-tools/packages/markdown-editor"
-   ```
+   **C. Use `bun link` for a temporary setup**
 
-   Then run `pnpm install`. This updates `package.json` and `pnpm-lock.yaml`, creates a symlink to the local package, and survives later `pnpm install` runs. Use `link:` rather than `file:`: pnpm installs a `file:` directory as a copy, so later package builds would not reach VS Code. This is development-only; restore the dependency to a published version before submitting changes that should consume a release.
-
-   **C. Use `pnpm link` for a temporary setup**
-
-   In `vscode\extensions\markdown-language-features`, run:
+   Run `bun link` in the Markdown editor package directory. In `extensions/markdown-language-features`, run:
 
    ```bash
-   pnpm link ../../../vscode-packages/vscode-team-tools/packages/markdown-editor
+   bun link @vscode/markdown-editor
    ```
 
-   This leaves `package.json` unchanged, but adds a `link:` override to the root `pnpm-workspace.yaml` and updates `pnpm-lock.yaml`. Don't commit those changes; run `pnpm unlink @vscode/markdown-editor` to remove the link again.
-
-   Verify the resolved package from `extensions/markdown-language-features`:
+   Verify the resolved package:
 
    ```bash
-   pnpm list @vscode/markdown-editor
+   node -p "require('node:fs').realpathSync('node_modules/@vscode/markdown-editor')"
    ```
 
-   The output should show a `link:` to the local `vscode-packages/vscode-team-tools/packages/markdown-editor` directory.
+   The output should point to the local Markdown editor package.
 
 4. **Rebuild and run VS Code**
 
-   Source-built VS Code does not load `@vscode/markdown-editor` dynamically from `node_modules`. `esbuild.markdownEditor.mts` bundles it into `markdown-editor-out`, so keep both the package `pnpm dev` watcher and VS Code's **Ext - Build** task running. For a one-time build, run `pnpm run build-markdown-editor` in `extensions/markdown-language-features` after the package build completes.
+   Source-built VS Code does not load `@vscode/markdown-editor` dynamically from `node_modules`. `esbuild.markdownEditor.mts` bundles it into `markdown-editor-out`, so keep both the package `bun dev` watcher and VS Code's **Ext - Build** task running. For a one-time build, run `bun run build-markdown-editor` in `extensions/markdown-language-features` after the package build completes.
 
    Launch VS Code with the **Run VS Code** task. After the Markdown editor bundle is rebuilt, reload the development window or close and reopen the Markdown custom editor.
 
 5. **Update editor commands**
 
-   Markdown editor commands and their default keybindings are defined in `vscode-packages/vscode-team-tools/packages/markdown-editor/src/editorCommands.ts`. Do not manually edit entries marked with `"$generated": true` in this extension's `package.json` or their titles in `package.nls.json`: `pnpm run build-markdown-editor` and `pnpm run watch-markdown-editor` regenerate them while preserving manual entries. Run `pnpm run check-markdown-editor-package-json` to verify that the checked-in manifests are current without modifying them.
+   Markdown editor commands and their default keybindings are defined in `vscode-packages/vscode-team-tools/packages/markdown-editor/src/editorCommands.ts`. Do not manually edit entries marked with `"$generated": true` in this extension's `package.json` or their titles in `package.nls.json`: `bun run build-markdown-editor` and `bun run watch-markdown-editor` regenerate them while preserving manual entries. Run `bun run check-markdown-editor-package-json` to verify that the checked-in manifests are current without modifying them.
 
 ### Embedded code-block editor presentation
 
@@ -200,7 +192,7 @@ This extension depends on `vscode-markdown-languageserver` and connects to it fr
 2. Bump the server dependency in this extension (`extensions/markdown-language-features`) to the newly published version:
 
    ```bash
-   pnpm add vscode-markdown-languageserver@latest
+   bun add vscode-markdown-languageserver@latest
    ```
 
 ### Testing unpublished versions locally
@@ -218,10 +210,10 @@ npm link vscode-markdown-languageservice
 npm run compile
 
 
-# And finally in vscode, link in the server (this adds a `link:` override to
-# the root pnpm-workspace.yaml; undo it with `pnpm unlink vscode-markdown-languageserver`)
+# Register the server, then link it from the extension in VS Code
+bun link
 cd extensions/markdown-language-features
-pnpm link <path to your vscode-markdown-languageserver checkout>
+bun link vscode-markdown-languageserver
 ```
 
 ## Related Code

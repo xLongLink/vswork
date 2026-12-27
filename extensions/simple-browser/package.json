@@ -65,9 +65,9 @@
     ]
   },
   "scripts": {
-    "compile": "gulp compile-extension:simple-browser && pnpm run build-webview",
-    "watch": "pnpm run build-webview && gulp watch-extension:simple-browser",
-    "vscode:prepublish": "pnpm run build-ext && pnpm run build-webview",
+    "compile": "gulp compile-extension:simple-browser && bun run build-webview",
+    "watch": "bun run build-webview && gulp watch-extension:simple-browser",
+    "vscode:prepublish": "bun run build-ext && bun run build-webview",
     "build-ext": "node ../../node_modules/gulp/bin/gulp.js --gulpfile ../../build/gulpfile.extensions.mjs compile-extension:simple-browser ./tsconfig.json",
     "build-webview": "node ./esbuild.webview.mts",
     "compile-web": "npm-run-all2 -lp bundle-web typecheck-web",

@@ -137,7 +137,7 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 		this.emit('data', file);
 	}, function () {
 		if (!checkFormatting(formatPaths)) {
-			console.error('Run pnpm run format to fix formatting.');
+			console.error('Run bun run format to fix formatting.');
 			errorCount++;
 		}
 		this.emit('end');

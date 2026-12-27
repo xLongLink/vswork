@@ -31,7 +31,7 @@ test('each lockfile invalidates only its own install while shared native build c
 	git('init', '-q');
 	mkdirSync(join(cwd, 'build/npm'), { recursive: true });
 	mkdirSync(join(cwd, 'runtimes'));
-	writeFileSync(join(cwd, 'package.json'), '{"packageManager":"pnpm@12.0.0"}');
+	writeFileSync(join(cwd, 'package.json'), '{"packageManager":"bun@1.5.0"}');
 	git('add', 'package.json');
 	const keys = () => Object.fromEntries(execFileSync(process.execPath, [join(import.meta.dirname, 'installKey.ts')], { cwd, encoding: 'utf8' })
 		.trim().split('\n').map(line => line.split('=')));
@@ -42,8 +42,8 @@ test('each lockfile invalidates only its own install while shared native build c
 		const after = keys();
 		return Object.keys(before).filter(name => before[name] !== after[name]).sort();
 	};
-	assert.deepEqual(changed('pnpm-lock.yaml'), ['root']);
-	assert.deepEqual(changed('build/pnpm-lock.yaml'), ['build']);
-	assert.deepEqual(changed('runtimes/pnpm-lock.yaml'), ['runtimes']);
+	assert.deepEqual(changed('bun.lock'), ['root']);
+	assert.deepEqual(changed('build/bun.lock'), ['build']);
+	assert.deepEqual(changed('runtimes/bun.lock'), ['runtimes']);
 	assert.deepEqual(changed('build/npm/postinstall.ts'), ['build', 'root', 'runtimes']);
 });

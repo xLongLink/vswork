@@ -23,11 +23,11 @@
     "@types/node": "24.x"
   },
   "scripts": {
-    "prepublishOnly": "pnpm run clean && pnpm run compile",
-    "compile": "pnpm exec gulp compile-extension:json-language-features-server",
-    "watch": "pnpm exec gulp watch-extension:json-language-features-server",
+    "prepublishOnly": "bun run clean && bun run compile",
+    "compile": "gulp compile-extension:json-language-features-server",
+    "watch": "gulp watch-extension:json-language-features-server",
     "clean": "node -e \"require('node:fs').rmSync('out', { recursive: true, force: true, maxRetries: 3 })\"",
-    "update-dependencies": "pnpm install vscode-languageserver@latest && pnpm install vscode-json-languageservice@next",
+    "update-dependencies": "bun install vscode-languageserver@latest && bun install vscode-json-languageservice@next",
     "version": "git commit -m \"JSON Language Server $npm_package_version\" package.json"
   }
 }

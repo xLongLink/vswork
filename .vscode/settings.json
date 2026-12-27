@@ -60,7 +60,7 @@
 		"**/node_modules/**/*.*": true,
 		"**/yarn.lock": true,
 		"**/package-lock.json": true,
-		"**/pnpm-lock.yaml": true,
+		"**/bun.lock": true,
 		"**/Cargo.lock": true,
 		"out/**": true,
 		"out-build/**": true,
@@ -189,7 +189,7 @@
 	],
 	// --- Tools ---
 	"npm.exclude": "**/extensions/**",
-	"npm.packageManager": "pnpm",
+	"npm.packageManager": "bun",
 	// The oxc extension uses the repository's oxlint.config.ts.
 	"eslint.enable": false,
 	"oxc.enable.oxfmt": false,

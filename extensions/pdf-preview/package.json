@@ -157,9 +157,9 @@
 		]
 	},
 	"scripts": {
-		"compile": "gulp compile-extension:pdf-preview && pnpm run build-webview",
-		"watch": "pnpm run build-webview && gulp watch-extension:pdf-preview",
-		"vscode:prepublish": "pnpm run build-ext && pnpm run build-webview",
+		"compile": "gulp compile-extension:pdf-preview && bun run build-webview",
+		"watch": "bun run build-webview && gulp watch-extension:pdf-preview",
+		"vscode:prepublish": "bun run build-ext && bun run build-webview",
 		"build-ext": "node ../../node_modules/gulp/bin/gulp.js --gulpfile ../../build/gulpfile.extensions.mjs compile-extension:pdf-preview ./tsconfig.json",
 		"build-webview": "node ./esbuild.webview.mts",
 		"compile-web": "npm-run-all2 -lp bundle-web typecheck-web",

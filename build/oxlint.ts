@@ -192,7 +192,7 @@ function plural(count: number, noun: string, nouns = `${noun}s`): string {
 }
 
 /**
- * Lints like `pnpm run oxlint` with the given arguments, prints the problems, and returns how many there are.
+ * Lints like `bun run oxlint` with the given arguments, prints the problems, and returns how many there are.
  */
 export async function oxlint(args: readonly string[]): Promise<number> {
 	const started = Date.now();

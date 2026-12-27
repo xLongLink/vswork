@@ -50,7 +50,7 @@ if (-not (Test-Path $ossDir))     { throw "OSS scripts not found at $ossDir" }
 node (Join-Path $RepoRoot 'build/lib/licenses.ts')
 if ($LASTEXITCODE -ne 0) { throw "Failed to extract Component Governance files from LICENSE.txt" }
 if (-not (Test-Path (Join-Path $RepoRoot 'node_modules'))) {
-    Write-Warning "No node_modules at $RepoRoot - run 'pnpm install' there first or the presence index will be empty."
+    Write-Warning "No node_modules at $RepoRoot - run 'bun install' there first or the presence index will be empty."
 }
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
@@ -60,12 +60,12 @@ function Invoke-OssScript {
     Push-Location $ossDir
     try {
         Write-Host "==> tsx $Script $($ScriptArgs -join ' ')" -ForegroundColor Cyan
-        # pnpm/tsx write warnings to stderr; with ErrorActionPreference=Stop that
+        # bun/tsx write warnings to stderr; with ErrorActionPreference=Stop that
         # would become a terminating error. Scope it to Continue and rely on the
         # real exit code instead.
         $prevEAP = $ErrorActionPreference
         $ErrorActionPreference = 'Continue'
-        & pnpm dlx tsx $Script @ScriptArgs 2>&1 | Tee-Object -FilePath $runLog -Append
+        & bun $Script @ScriptArgs 2>&1 | Tee-Object -FilePath $runLog -Append
         $code = $LASTEXITCODE
         $ErrorActionPreference = $prevEAP
         if ($code -ne 0) { throw "$Script exited with code $code" }

@@ -4,11 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { spawnSync } from 'node:child_process';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const bun = path.join(path.dirname(createRequire(import.meta.url).resolve('bun/package.json')), 'bin', 'bun.exe');
 
 export function checkFormatting(paths: readonly string[], input?: Buffer): boolean {
 	let valid = true;
@@ -20,7 +18,7 @@ export function checkFormatting(paths: readonly string[], input?: Buffer): boole
 			length += paths[end++].length + 3;
 		}
 		const args = input ? ['--stdin-filepath', paths[start]] : paths.slice(start, end);
-		const result = spawnSync(bun, ['fmt', '--check', '--no-error-on-unmatched-pattern', ...args], {
+		const result = spawnSync('bun', ['fmt', '--check', '--no-error-on-unmatched-pattern', ...args], {
 			cwd: root, input, encoding: 'utf8', windowsHide: true
 		});
 		if (result.error || result.status === null || result.status > 1) {

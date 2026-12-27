@@ -5,14 +5,12 @@
 import path from 'path';
 import { spawn } from 'child_process';
 import { promises as fs } from 'fs';
-import { getPnpmCommand } from './pnpm.ts';
 
 const rootDir = path.resolve(import.meta.dirname, '..', '..');
 
-function runPnpm(args: ReadonlyArray<string>, env: NodeJS.ProcessEnv = process.env) {
-	const pnpm = getPnpmCommand();
+function runBun(args: ReadonlyArray<string>) {
 	return new Promise<void>((resolve, reject) => {
-		const child = spawn(pnpm.command, [...pnpm.args, ...args], { cwd: rootDir, stdio: 'inherit', env, shell: pnpm.shell });
+		const child = spawn('bun', args, { cwd: rootDir, stdio: 'inherit' });
 		child.on('exit', err => !err ? resolve() : process.exit(err ?? 1));
 		child.on('error', reject);
 	});
@@ -28,23 +26,21 @@ async function exists(subdir: string) {
 }
 
 async function ensureNodeModules() {
-	if (!(await exists('node_modules'))) {
-		// pnpm doesn't pass --frozen-lockfile on to the installs of the separate install roots that
-		// the postinstall runs; the environment variable reaches them.
-		await runPnpm(['install', '--frozen-lockfile'], { ...process.env, PNPM_CONFIG_FROZEN_LOCKFILE: 'true' });
+	if (!(await exists('node_modules/.bun'))) {
+		await runBun(['install', '--frozen-lockfile']);
 	}
 }
 
 async function getElectron() {
 	const { shouldDownloadElectron } = await import('./electronVersion.ts');
 	if (shouldDownloadElectron(rootDir)) {
-		await runPnpm(['run', 'electron']);
+		await runBun(['run', 'electron']);
 	}
 }
 
 async function ensureCompiled() {
 	if (!(await exists('out'))) {
-		await runPnpm(['run', 'compile']);
+		await runBun(['run', 'compile']);
 	}
 }
 

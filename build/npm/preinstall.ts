@@ -6,15 +6,9 @@ import path from 'path';
 import * as fs from 'fs';
 import * as os from 'os';
 import { isCloudSandbox } from './cloudSandbox.ts';
-import { checkPackageManager, getMinimumNodeVersion, getPinnedPnpmVersion, isSupportedNodeVersion } from '../lib/pnpm.ts';
+import { getMinimumNodeVersion, isSupportedNodeVersion } from '../lib/toolchain.ts';
 import { getNodeGypHeadersDirectory, installNodeGypHeaders } from './nodeGypHeaders.ts';
-import { headerOverlayDir, readNativeBuildConfig } from './pnpm/nativeBuildEnv.ts';
-
-if (!process.env.npm_config_node_gyp) {
-	// pnpm passes the node-gyp that it builds native modules with to the scripts it runs.
-	console.error('\x1b[1;31m*** Run this script with `pnpm run preinstall`: it installs the headers with the node-gyp that pnpm passes in npm_config_node_gyp ***\x1b[0;0m');
-	throw new Error();
-}
+import { headerOverlayDir, nodeGypPath, readNativeBuildConfig } from './nativeBuildEnv.ts';
 
 const root = path.join(import.meta.dirname, '..', '..');
 if (!process.env['VSCODE_SKIP_NODE_VERSION_CHECK']) {
@@ -23,14 +17,6 @@ if (!process.env['VSCODE_SKIP_NODE_VERSION_CHECK']) {
 		console.error(`\x1b[1;31m*** Please use Node.js v${requiredVersion} or newer with the same major version as specified in package.json (engines.node). Currently using v${process.versions.node}.\x1b[0;0m`);
 		throw new Error();
 	}
-}
-
-const packageManagerError = checkPackageManager(process.env.npm_config_user_agent, getPinnedPnpmVersion(root), process.env.pnpm_config_pm_on_fail);
-if (packageManagerError) {
-	for (const line of packageManagerError.split('\n')) {
-		console.error(`\x1b[1;31m*** ${line}\x1b[0;0m`);
-	}
-	throw new Error();
 }
 
 if (process.platform === 'win32') {
@@ -94,9 +80,7 @@ function hasSupportedVisualStudioVersion() {
 }
 
 async function installHeaders() {
-	// The headers are installed by the node-gyp that pnpm builds native modules with: the one
-	// bundled with pnpm, unless npm_config_node_gyp was already set when pnpm started.
-	const nodeGypScript = process.env.npm_config_node_gyp!;
+	const nodeGypScript = nodeGypPath(root);
 
 	const local = getHeaderInfo(path.join(import.meta.dirname, '..', '..'));
 	const remote = getHeaderInfo(path.join(import.meta.dirname, '..', '..', 'runtimes'));

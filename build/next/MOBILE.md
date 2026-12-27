@@ -4,7 +4,7 @@ The opt-in mobile target packages the dedicated Agents entry without adding
 it to the ordinary editor, Agents, desktop or server outputs.
 
 ```sh
-pnpm run bundle-mobile
+bun run bundle-mobile
 ```
 
 The output is `out-mobile/`, containing:
@@ -19,7 +19,7 @@ The build requires a source commit. In Git worktrees, supply it through the same
 environment variable used by CI:
 
 ```sh
-BUILD_SOURCEVERSION="$(git rev-parse HEAD)" pnpm run bundle-mobile
+BUILD_SOURCEVERSION="$(git rev-parse HEAD)" bun run bundle-mobile
 ```
 
 Local packages use quality `dev`. Product builds require the normal quality
@@ -99,7 +99,7 @@ for partial output.
 
 ```sh
 node --test build/next/test/mobile.test.ts build/next/test/resources.test.ts build/next/test/bundle.test.ts
-pnpm -C build run typecheck
+bun run --cwd build typecheck
 ```
 
 On macOS, use `TMPDIR=/private/tmp` for the tests so temporary file URLs have the
@@ -110,7 +110,7 @@ behavior; those require separate end-to-end validation.
 
 ## Release smoke test
 
-`pnpm run smoketest-mobile` loads the built `out-mobile/` package in headless
+`bun run smoketest-mobile` loads the built `out-mobile/` package in headless
 Chromium with a phone viewport. It serves the package from a minimal local host
 page, connects it to a scripted mock Agent Host, creates a session with the
 scripted `hello` prompt, and waits for the reply. Then it reloads the page and
@@ -119,10 +119,10 @@ and on dependency injection errors such as `UNKNOWN service`. It never signs in
 and blocks requests that leave the machine.
 
 ```sh
-BUILD_SOURCEVERSION="$(git rev-parse HEAD)" pnpm run bundle-mobile
-pnpm run transpile-client # the mock Agent Host runs from out/
-pnpm exec playwright install chromium
-pnpm run smoketest-mobile # add --headed to watch, --verbose for all console output
+BUILD_SOURCEVERSION="$(git rev-parse HEAD)" bun run bundle-mobile
+bun run transpile-client # the mock Agent Host runs from out/
+bun run playwright install chromium
+bun run smoketest-mobile # add --headed to watch, --verbose for all console output
 ```
 
 On failure, it prints the errors, the Agent Host output and an accessibility

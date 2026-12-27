@@ -106,8 +106,8 @@
     ]
   },
   "scripts": {
-    "compile": "pnpm run build-notebook",
-    "watch": "pnpm run build-notebook",
+    "compile": "bun run build-notebook",
+    "watch": "bun run build-notebook",
     "build-notebook": "node ./esbuild.notebook.mts"
   },
   "devDependencies": {

@@ -33,11 +33,11 @@ suite('findMissingNativeOptionalDep', () => {
 		// Flat: in the base package's own node_modules.
 		createPackage('nested', 'node_modules', '@openai', 'codex');
 		createPackage('nested', 'node_modules', '@openai', 'codex', 'node_modules', '@openai', 'codex-linux-x64');
-		// Symlinked (pnpm's isolated layout): next to the real folder of the base package.
-		createPackage('isolated', 'node_modules', '.pnpm', '@openai+codex@1.0.0', 'node_modules', '@openai', 'codex');
-		createPackage('isolated', 'node_modules', '.pnpm', '@openai+codex@1.0.0', 'node_modules', '@openai', 'codex-linux-x64');
+		// Symlinked (Bun's isolated layout): next to the real folder of the base package.
+		createPackage('isolated', 'node_modules', '.bun', '@openai+codex@1.0.0', 'node_modules', '@openai', 'codex');
+		createPackage('isolated', 'node_modules', '.bun', '@openai+codex@1.0.0', 'node_modules', '@openai', 'codex-linux-x64');
 		createPackage('isolated', 'node_modules', '@openai');
-		symlinkSync(path.join(root, 'isolated', 'node_modules', '.pnpm', '@openai+codex@1.0.0', 'node_modules', '@openai', 'codex'), path.join(root, 'isolated', 'node_modules', '@openai', 'codex'), 'junction');
+		symlinkSync(path.join(root, 'isolated', 'node_modules', '.bun', '@openai+codex@1.0.0', 'node_modules', '@openai', 'codex'), path.join(root, 'isolated', 'node_modules', '@openai', 'codex'), 'junction');
 		// Missing.
 		createPackage('missing', 'node_modules', '@openai', 'codex');
 

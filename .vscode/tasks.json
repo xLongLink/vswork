@@ -35,9 +35,9 @@
 		{
 			"label": "Install Dependencies",
 			"type": "shell",
-			"command": "pnpm install",
+			"command": "bun install",
 			"windows": {
-				"command": "cmd /c \"pnpm install\""
+				"command": "cmd /c \"bun install\""
 			},
 			"presentation": {
 				"reveal": "always",
@@ -49,7 +49,7 @@
 		{
 			"label": "Compile",
 			"type": "shell",
-			"command": "pnpm run compile",
+			"command": "bun run compile",
 			"presentation": {
 				"reveal": "always",
 				"group": "session",
@@ -60,9 +60,9 @@
 		{
 			"label": "Build Fast",
 			"type": "shell",
-			"command": "pnpm run build-fast",
+			"command": "bun run build-fast",
 			"windows": {
-				"command": "cmd /c \"pnpm run build-fast\""
+				"command": "cmd /c \"bun run build-fast\""
 			},
 			"presentation": {
 				"reveal": "always",
@@ -74,7 +74,7 @@
 		{
 			"label": "Watch",
 			"type": "shell",
-			"command": "pnpm run watch",
+			"command": "bun run watch",
 			"isBackground": true,
 			"presentation": {
 				"reveal": "always",
@@ -86,7 +86,7 @@
 		{
 			"label": "Watch Client Transpile",
 			"type": "shell",
-			"command": "pnpm run watch-client-transpile",
+			"command": "bun run watch-client-transpile",
 			"isBackground": true,
 			"presentation": {
 				"reveal": "always",
@@ -115,7 +115,7 @@
 		},
 		{
 			"type": "shell",
-			"command": "pnpm run watch-client-transpiled",
+			"command": "bun run watch-client-transpiled",
 			"label": "Core - Transpile",
 			"isBackground": true,
 			"presentation": {
@@ -145,7 +145,7 @@
 		},
 		{
 			"type": "shell",
-			"command": "pnpm run watch-clientd",
+			"command": "bun run watch-clientd",
 			"label": "Core - Typecheck",
 			"isBackground": true,
 			"presentation": {
@@ -176,7 +176,7 @@
 		},
 		{
 			"type": "shell",
-			"command": "pnpm run watch-extensionsd",
+			"command": "bun run watch-extensionsd",
 			"label": "Ext - Build",
 			"isBackground": true,
 			"presentation": {
@@ -218,7 +218,7 @@
 		},
 		{
 			"type": "shell",
-			"command": "pnpm run kill-watch-client-transpiled",
+			"command": "bun run kill-watch-client-transpiled",
 			"label": "Kill Core - Transpile",
 			"group": "build",
 			"presentation": {
@@ -230,7 +230,7 @@
 		},
 		{
 			"type": "shell",
-			"command": "pnpm run kill-watch-clientd",
+			"command": "bun run kill-watch-clientd",
 			"label": "Kill Core - Typecheck",
 			"group": "build",
 			"presentation": {
@@ -242,7 +242,7 @@
 		},
 		{
 			"type": "shell",
-			"command": "pnpm run kill-watch-extensionsd",
+			"command": "bun run kill-watch-extensionsd",
 			"label": "Kill Ext - Build",
 			"group": "build",
 			"presentation": {
@@ -285,7 +285,7 @@
 		},
 		{
 			"type": "shell",
-			"command": "pnpm run watch-webd",
+			"command": "bun run watch-webd",
 			"label": "Web Ext - Build",
 			"group": "build",
 			"isBackground": true,
@@ -312,7 +312,7 @@
 		},
 		{
 			"type": "shell",
-			"command": "pnpm run kill-watch-webd",
+			"command": "bun run kill-watch-webd",
 			"label": "Kill Web Ext - Build",
 			"group": "build",
 			"presentation": {
@@ -336,12 +336,12 @@
 		{
 			"label": "Transpile Client",
 			"type": "shell",
-			"command": "pnpm run transpile-client",
+			"command": "bun run transpile-client",
 			"problemMatcher": []
 		},
 		{
 			"type": "shell",
-			"command": "pnpm run electron",
+			"command": "bun run electron",
 			"label": "Download electron"
 		},
 		{
@@ -435,7 +435,7 @@
 		{
 			"label": "oxlint",
 			"type": "shell",
-			"command": "pnpm run oxlint",
+			"command": "bun run oxlint",
 			"problemMatcher": {
 				"source": "oxlint",
 				"base": "$eslint-compact"
@@ -452,7 +452,7 @@
 		},
 		{
 			"type": "shell",
-			"command": "pnpm run tsec-compile-check",
+			"command": "bun run tsec-compile-check",
 			"problemMatcher": [
 				{
 					"base": "$tsc",
@@ -467,7 +467,7 @@
 		{
 			"label": "Launch Monaco Editor Vite",
 			"type": "shell",
-			"command": "pnpm run dev",
+			"command": "bun run dev",
 			"options": {
 				"cwd": "./build/vite/"
 			},
@@ -560,7 +560,7 @@
 		},
 		{
 			"type": "shell",
-			"command": "pnpm run watch-client",
+			"command": "bun run watch-client",
 			"label": "Watch Client",
 			"isBackground": true,
 			"presentation": {
@@ -592,7 +592,7 @@
 		{
 			"label": "Component Explorer Server",
 			"type": "shell",
-			"command": "pnpm exec component-explorer serve -p ./test/componentFixtures/component-explorer.json -vv --kill-if-running",
+			"command": "bun run component-explorer serve -p ./test/componentFixtures/component-explorer.json -vv --kill-if-running",
 			"isBackground": true,
 			"inAgents": true,
 			"problemMatcher": {
@@ -614,9 +614,9 @@
 		{
 			"label": "Install & Watch",
 			"type": "shell",
-			"command": "pnpm install && pnpm run watch-transpile",
+			"command": "bun install && bun run watch-transpile",
 			"windows": {
-				"command": "cmd /c \"pnpm install && pnpm run watch-transpile\""
+				"command": "cmd /c \"bun install && bun run watch-transpile\""
 			},
 			"presentation": {
 				"focus": false,
@@ -626,7 +626,7 @@
 		{
 			"label": "Serve Out (rspack)",
 			"type": "shell",
-			"command": "pnpm run serve-out-rspack",
+			"command": "bun run serve-out-rspack",
 			"isBackground": true,
 			"problemMatcher": {
 				"owner": "rspack",

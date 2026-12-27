@@ -13,16 +13,16 @@
  *    2. isOsGatedShippedElsewhere - the predicate that decides whether a package
  *       is invisible on the build host yet ships on a platform we target (the
  *       @vscode/windows-ca-certs case), keyed on the host platform.
- *    3. getSection6SeedReason - seeds by `os`, or a production package that pnpm
+ *    3. getSection6SeedReason - seeds by `os`, or a production package that bun
  *       skipped on the host (the windows-foreground-love case).
- *    4. readPnpmSkippedPackages - reads `skipped` from node_modules/.modules.yaml.
+ *    4. readBunSkippedPackages - identifies packages built for another CPU.
  *--------------------------------------------------------------------------------------------*/
 
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { osAllows, isOsGatedShippedElsewhere, getSection6SeedReason, NPM_SHIPPED_OS } from './scan-licenses.ts';
-import { readPnpmSkippedPackages } from './pnpm-lockfile.ts';
+import { readBunSkippedPackages } from '../../lib/bunLock.ts';
 
 let passed = 0;
 let failed = 0;
@@ -95,7 +95,7 @@ const skipped = new Set(['windows-foreground-love@0.6.1', 'fsevents@2.3.3']);
 check('os:["win32"] -> seeded for its os',
 	getSection6SeedReason({ name: '@vscode/windows-ca-certs', version: '0.3.4', os: ['win32'], dev: false }, skipped, 'linux') === 'os:[win32]');
 check('no os, skipped production package -> seeded as skipped (the windows-foreground-love case)',
-	getSection6SeedReason({ name: 'windows-foreground-love', version: '0.6.1', dev: false }, skipped, 'linux') === 'skipped by pnpm on linux');
+	getSection6SeedReason({ name: 'windows-foreground-love', version: '0.6.1', dev: false }, skipped, 'linux') === 'skipped by bun on linux');
 check('no os, skipped dev-only package -> not seeded',
 	getSection6SeedReason({ name: 'fsevents', version: '2.3.3', dev: true }, skipped, 'linux') === undefined);
 check('no os, another version skipped -> not seeded',
@@ -105,18 +105,18 @@ check('no os, not skipped -> not seeded',
 check('os allows the host, not skipped -> not seeded',
 	getSection6SeedReason({ name: 'node-pty', version: '1.0.0', os: ['linux', 'darwin', 'win32'], dev: false }, new Set(), 'linux') === undefined);
 
-// -- 4. readPnpmSkippedPackages -------------------------------------------------
-console.log('readPnpmSkippedPackages:');
+// -- 4. readBunSkippedPackages -------------------------------------------------
+console.log('readBunSkippedPackages:');
 const installRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'section6-'));
 try {
-	check('not installed -> empty', readPnpmSkippedPackages(installRoot).size === 0);
-	fs.mkdirSync(path.join(installRoot, 'node_modules'));
-	// pnpm writes .modules.yaml as JSON-compatible YAML
-	fs.writeFileSync(path.join(installRoot, 'node_modules', '.modules.yaml'), JSON.stringify({ nodeLinker: 'hoisted', skipped: ['windows-foreground-love@0.6.1', '@esbuild/win32-x64@0.27.2'] }));
-	const read = readPnpmSkippedPackages(installRoot);
-	check('reads the skipped ids', read.size === 2 && read.has('windows-foreground-love@0.6.1') && read.has('@esbuild/win32-x64@0.27.2'));
-	fs.writeFileSync(path.join(installRoot, 'node_modules', '.modules.yaml'), 'nodeLinker: hoisted\n');
-	check('no skipped field -> empty', readPnpmSkippedPackages(installRoot).size === 0);
+	check('not installed -> empty', readBunSkippedPackages(installRoot).size === 0);
+	fs.mkdirSync(path.join(installRoot, 'node_modules', '.bun'), { recursive: true });
+	fs.writeFileSync(path.join(installRoot, 'bun.lock'), JSON.stringify({
+		lockfileVersion: 2, workspaces: { '': {} },
+		packages: { other: ['other@1.0.0', '', { cpu: 'other' }], host: ['host@1.0.0', '', { cpu: process.arch }] },
+	}));
+	const read = readBunSkippedPackages(installRoot);
+	check('skips only incompatible binaries', read.size === 1 && read.has('other@1.0.0'));
 } finally {
 	fs.rmSync(installRoot, { recursive: true, force: true });
 }

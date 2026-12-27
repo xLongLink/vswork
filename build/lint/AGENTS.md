@@ -1,6 +1,6 @@
 # Writing lint rules
 
-See [README.md](README.md) for how to add a rule. The rules here run in oxlint (CI, the pre-commit hook, `pnpm run oxlint`, the oxc editor extension and the rule tests, through oxlint's `RuleTester`), which loads them as JS plugins. They use oxlint's ESLint-compatible rule API with the types of `@oxlint/plugins`, imported with `import type`, and `oxlint.config.ts` configures them. Don't add a dependency on ESLint packages.
+See [README.md](README.md) for how to add a rule. The rules here run in oxlint (CI, the pre-commit hook, `bun run oxlint`, the oxc editor extension and the rule tests, through oxlint's `RuleTester`), which loads them as JS plugins. They use oxlint's ESLint-compatible rule API with the types of `@oxlint/plugins`, imported with `import type`, and `oxlint.config.ts` configures them. Don't add a dependency on ESLint packages.
 
 ## Keep rules fast
 

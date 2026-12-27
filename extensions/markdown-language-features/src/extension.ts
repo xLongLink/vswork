@@ -30,7 +30,7 @@ export async function activate(context: vscode.ExtensionContext) {
 function startServer(context: vscode.ExtensionContext, parser: IMdParser): Promise<MdLanguageClient> {
 	const isDebugBuild = context.extension.packageJSON.main.includes('/out/');
 
-	// The unbundled server is resolved like an import: the pnpm workspace usually installs it in a
+	// The unbundled server is resolved like an import: the bun workspace usually installs it in a
 	// parent node_modules folder rather than in this extension's.
 	const serverModule = isDebugBuild
 		? // For local non bundled version of vscode-markdown-languageserver

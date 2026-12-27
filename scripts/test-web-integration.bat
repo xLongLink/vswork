@@ -13,7 +13,7 @@ IF "%~1" == "" (
 	set EXT_PATH=%CD:\=/%/extensions
 
 	:: Download nodejs executable for remote
-	call pnpm run gulp node
+	call bun run gulp node
 ) else (
 	set AUTHORITY=%1
 	set EXT_PATH=%2
@@ -31,9 +31,9 @@ if "%VSCODE_REMOTE_SERVER_PATH%"=="" (
 
 if not exist ".\test\integration\browser\out\index.js" (
 	pushd test\integration\browser
-	call pnpm run compile
+	call bun run compile
 	popd
-	call pnpm run playwright-install
+	call bun run playwright-install
 )
 
 

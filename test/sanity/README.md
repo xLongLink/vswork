@@ -45,7 +45,7 @@ When installing the extension from the Marketplace fails in any UI test, `<test>
 To run CLI tests for all platforms on given commit of Insiders build, from the root directory run:
 
 ```bash
-pnpm run sanity-test --commit 19228f26df517fecbfda96c20956f7c521e072be --quality insider -g "cli*"
+bun run sanity-test --commit 19228f26df517fecbfda96c20956f7c521e072be --quality insider -g "cli*"
 ```
 
 ### Testing Unpublished Builds
@@ -56,7 +56,7 @@ passing `--artifacts-dir`, which resolves each target from downloaded build pipe
 as `<artifacts-dir>/<artifact-name>/<file>`:
 
 ```bash
-pnpm run sanity-test --commit <commit> --quality insider --artifacts-dir /tmp/artifacts -g "linux.*x64"
+bun run sanity-test --commit <commit> --quality insider --artifacts-dir /tmp/artifacts -g "linux.*x64"
 ```
 
 Every target has a `targetArtifacts` mapping in `src/context.ts`; an unmapped target fails with an

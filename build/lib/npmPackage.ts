@@ -10,7 +10,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { stripVTControlCharacters } from 'util';
 import { extract } from 'tar';
-import { collectImporterPackages, parsePackageKey, readPnpmLockfile } from './pnpmLock.ts';
+import { workspacePackages, readBunLockfile } from './bunLock.ts';
 
 type NpmPackError = NodeJS.ErrnoException & Partial<SpawnSyncReturns<string | Buffer>>;
 
@@ -22,9 +22,9 @@ export interface EnsureNpmPackageOptions {
 
 /**
  * Materializes an npm package from the version recorded in the adjacent
- * pnpm-lock.yaml (the lockfile of the install root that owns `nodeModulesRoot`)
+ * bun.lock (the lockfile of the install root that owns `nodeModulesRoot`)
  * when it is missing from node_modules, for example the package of another
- * platform. With pnpm's isolated linker, a package that pnpm installed but
+ * platform. With Bun's isolated linker, a package that bun installed but
  * didn't link there (one that isn't a direct dependency) is linked from the
  * virtual store instead.
  */
@@ -34,16 +34,16 @@ export function ensureNpmPackage(packageName: string, nodeModulesRoot = 'node_mo
 		return;
 	}
 
-	const lockFilePath = path.join(path.dirname(nodeModulesRoot), 'pnpm-lock.yaml');
+	const lockFilePath = path.join(path.dirname(nodeModulesRoot), 'bun.lock');
 	const lockPackage = readLockedPackage(lockFilePath, packageName);
 
-	// With pnpm's isolated linker, a package that isn't a direct dependency of the install root is
-	// only in the virtual store, which links one version of each package in `.pnpm/node_modules`.
-	const storeDir = path.join(nodeModulesRoot, '.pnpm', 'node_modules', ...packageName.split('/'));
+	// With Bun's isolated linker, a package that isn't a direct dependency of the install root is
+	// only in the virtual store, which links one version of each package in `.bun/node_modules`.
+	const storeDir = path.join(nodeModulesRoot, '.bun', 'node_modules', ...packageName.split('/'));
 	if (fs.existsSync(path.join(storeDir, 'package.json')) && JSON.parse(fs.readFileSync(path.join(storeDir, 'package.json'), 'utf8')).version === lockPackage.version) {
 		fs.mkdirSync(path.dirname(packageDir), { recursive: true });
 		fs.symlinkSync(fs.realpathSync(storeDir), packageDir, 'junction');
-		console.log(`[ensureNpmPackage] Linked ${packageName}@${lockPackage.version} from pnpm's virtual store in ${packageDir}`);
+		console.log(`[ensureNpmPackage] Linked ${packageName}@${lockPackage.version} from Bun's virtual store in ${packageDir}`);
 		return;
 	}
 
@@ -160,27 +160,20 @@ function getNpmPackErrorDetails(err: NpmPackError): string {
 
 /**
  * Returns the version and integrity of the one version of `packageName` that the root project of a
- * pnpm lockfile reaches.
+ * bun lockfile reaches.
  */
 function readLockedPackage(lockFilePath: string, packageName: string): { version: string; integrity: string | undefined } {
-	let lockfile: ReturnType<typeof readPnpmLockfile>;
+	let lockfile: ReturnType<typeof readBunLockfile>;
 	try {
-		lockfile = readPnpmLockfile(lockFilePath);
+		lockfile = readBunLockfile(lockFilePath);
 	} catch (err) {
 		throw new Error(`[ensureNpmPackage] Failed to read ${lockFilePath}: ${err instanceof Error ? err.message : String(err)}`);
 	}
-	const versions = new Set<string>();
-	for (const key of collectImporterPackages(lockfile, '.')) {
-		const parsed = parsePackageKey(key);
-		if (parsed.name === packageName) {
-			versions.add(parsed.version);
-		}
+	const matches = workspacePackages(lockfile, '').filter(entry => entry.name === packageName);
+	if (matches.length !== 1) {
+		throw new Error(`[ensureNpmPackage] Expected one version of ${packageName} in ${lockFilePath}, found ${matches.length}. Run bun install to refresh the lockfile.`);
 	}
-	if (versions.size !== 1) {
-		throw new Error(`[ensureNpmPackage] Expected one version of ${packageName} in ${lockFilePath}, found ${versions.size === 0 ? 'none' : [...versions].join(', ')}. Run pnpm install to refresh the lockfile.`);
-	}
-	const [version] = versions;
-	return { version, integrity: lockfile.packages?.[`${packageName}@${version}`]?.resolution.integrity };
+	return matches[0];
 }
 
 function verifyNpmIntegrity(tarballPath: string, integrity: string | undefined): void {

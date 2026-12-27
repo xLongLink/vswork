@@ -6,23 +6,23 @@ Make sure you are on **Node v12.x**.
 
 ```bash
 # Build extensions in the VS Code repo (if needed)
-pnpm install && pnpm run compile
+bun install && bun run compile
 
 # Dev (Electron)
-pnpm run smoketest
+bun run smoketest
 
 # Dev (Web - Must be run on distro)
-pnpm run smoketest --web --browser [chromium|webkit]
+bun run smoketest --web --browser [chromium|webkit]
 
 # Build (Electron)
-pnpm run smoketest --build <path to latest version>
-example: pnpm run smoketest --build /Applications/Visual\ Studio\ Code\ -\ Insiders.app
+bun run smoketest --build <path to latest version>
+example: bun run smoketest --build /Applications/Visual\ Studio\ Code\ -\ Insiders.app
 
 # Build (Web - read instructions below)
-pnpm run smoketest --build <path to server web build (ends in -web)> --web --browser [chromium|webkit]
+bun run smoketest --build <path to server web build (ends in -web)> --web --browser [chromium|webkit]
 
 # Remote (Electron)
-pnpm run smoketest --build <path to latest version> --remote
+bun run smoketest --build <path to latest version> --remote
 ```
 
 \* This step is necessary only when running without `--build` and OSS doesn't already exist in the `.build/electron` directory.
@@ -34,9 +34,9 @@ You must always run the smoketest version that matches the release you are testi
 ```bash
 git fetch
 git checkout release/1.22
-pnpm install && pnpm run compile
+bun install && bun run compile
 cd test/smoke
-pnpm install
+bun install
 ```
 
 #### Web
@@ -65,7 +65,7 @@ xattr -d com.apple.quarantine <path to server with web folder zip>
 
 ```bash
 cd test/smoke
-pnpm run watch
+bun run watch
 ```
 
 ## Troubleshooting

@@ -273,7 +273,7 @@ suite('dependencyReleaseAge', () => {
 			assert.throws(() => parseReleaseAgePolicy(text, 'pnpm-workspace.yaml'), Error, text);
 		}
 		// The policy that the check enforces must keep parsing as the files change.
-		for (const file of ['pnpm-workspace.yaml', 'build/pnpm-workspace.yaml', 'runtimes/pnpm-workspace.yaml']) {
+		for (const file of ['bunfig.toml', 'build/bunfig.toml', 'runtimes/bunfig.toml']) {
 			const parsed = parseReleaseAgePolicy(fs.readFileSync(path.join(repositoryRoot, file), 'utf8'), file);
 			assert.strictEqual(parsed.minimumReleaseAge, 10080, file);
 			assert.ok(parsed.exclude.includes('@vscode/*'), file);

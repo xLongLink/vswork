@@ -40,7 +40,7 @@ export function findMissingNativeOptionalDep(nodeModulesDir: string, basePackage
 	}
 	const platformPackage = `${basePackage}-${target}`;
 	// With a flat (hoisted) node_modules the platform package is either next to the base package or
-	// in the base package's own node_modules (when another version of it is hoisted). With pnpm's
+	// in the base package's own node_modules (when another version of it is hoisted). With bun's
 	// symlinked (isolated) layout it is next to the real folder of the base package.
 	const realNodeModulesDir = path.resolve(fs.realpathSync(path.join(nodeModulesDir, basePackage)), ...basePackage.split('/').map(() => '..'));
 	const candidates = [

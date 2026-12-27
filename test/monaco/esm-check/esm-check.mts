@@ -74,7 +74,7 @@ async function run() {
 
 async function bundle() {
 	if (!fs.existsSync(MONACO_ESM_DIR)) {
-		throw new Error(`${MONACO_ESM_DIR} does not exist. Run \`pnpm run gulp editor-distro\` first.`);
+		throw new Error(`${MONACO_ESM_DIR} does not exist. Run \`bun run gulp editor-distro\` first.`);
 	}
 	const { build } = await import('vite');
 	const { esmUrlPlugin } = await import('@vscode/rollup-plugin-esm-url');

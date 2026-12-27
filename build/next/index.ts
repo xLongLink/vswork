@@ -472,7 +472,7 @@ async function bundle(outDir: string, doMinify: boolean, doNls: boolean, doMangl
 		return bundleToOutput(outDir, doMinify, doNls, doManglePrivates, target, sourceMapBaseUrl);
 	}
 	if (!doMinify || !doNls || sourceMapBaseUrl) {
-		throw new Error('Mobile requires minification and isolated NLS, with local source maps. Use pnpm run bundle-mobile.');
+		throw new Error('Mobile requires minification and isolated NLS, with local source maps. Use bun run bundle-mobile.');
 	}
 	const release = await prepareMobile(REPO_ROOT, outDir);
 	try {

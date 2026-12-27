@@ -18,7 +18,7 @@ function code() {
 	NODE=$(node build/lib/node.ts)
 	if [ ! -e $NODE ];then
 		# Load remote node
-		pnpm run gulp node
+		bun run gulp node
 	fi
 
 	popd

@@ -281,7 +281,7 @@ fi
 prepare_suite() { # <name> <folder>
 	mkdir -p "$2/User"
 	cp "$VSCODEUSERDATADIR/User/settings.json" "$2/User/settings.json"
-	# .vscode-test.js also reads these arguments, for the suites that `pnpm run test-extension` runs.
+	# .vscode-test.js also reads these arguments, for the suites that `bun run test-extension` runs.
 	export API_TESTS_EXTRA_ARGS="$API_TESTS_BASE_ARGS --logsPath=$VSCODELOGSDIR/$1 --user-data-dir=$2"
 }
 
@@ -296,12 +296,12 @@ suite_api_workspace() {
 }
 
 suite_colorize() {
-	pnpm run test-extension -l vscode-colorize-tests "${GREP_ARGS[@]}"
+	bun run test-extension -l vscode-colorize-tests "${GREP_ARGS[@]}"
 	kill_app
 }
 
 suite_terminal_suggest() {
-	pnpm run test-extension -l terminal-suggest --enable-proposed-api=vscode.vscode-api-tests "${GREP_ARGS[@]}"
+	bun run test-extension -l terminal-suggest --enable-proposed-api=vscode.vscode-api-tests "${GREP_ARGS[@]}"
 	kill_app
 }
 
@@ -311,7 +311,7 @@ suite_typescript() {
 }
 
 suite_markdown() {
-	pnpm run test-extension -l markdown-language-features "${GREP_ARGS[@]}"
+	bun run test-extension -l markdown-language-features "${GREP_ARGS[@]}"
 	kill_app
 }
 
@@ -326,27 +326,27 @@ suite_git() {
 }
 
 suite_git_base() {
-	pnpm run test-extension -l git-base "${GREP_ARGS[@]}"
+	bun run test-extension -l git-base "${GREP_ARGS[@]}"
 	kill_app
 }
 
 suite_ipynb() {
-	pnpm run test-extension -l ipynb "${GREP_ARGS[@]}"
+	bun run test-extension -l ipynb "${GREP_ARGS[@]}"
 	kill_app
 }
 
 suite_notebook_renderers() {
-	pnpm run test-extension -l notebook-renderers "${GREP_ARGS[@]}"
+	bun run test-extension -l notebook-renderers "${GREP_ARGS[@]}"
 	kill_app
 }
 
 suite_configuration_editing() {
-	pnpm run test-extension -l configuration-editing "${GREP_ARGS[@]}"
+	bun run test-extension -l configuration-editing "${GREP_ARGS[@]}"
 	kill_app
 }
 
 suite_github_authentication() {
-	pnpm run test-extension -l github-authentication "${GREP_ARGS[@]}"
+	bun run test-extension -l github-authentication "${GREP_ARGS[@]}"
 	kill_app
 }
 

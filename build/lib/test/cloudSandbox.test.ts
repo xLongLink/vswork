@@ -9,9 +9,9 @@ import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import path from 'node:path';
 import { suite, test, type TestContext } from 'node:test';
-import { prepareCloudSandbox, prepareCloudSandboxPnpm, raiseCloudSandboxFileLimit, finishCloudSandbox } from '../../npm/cloudSandbox.ts';
+import { prepareCloudSandbox, prepareCloudSandboxBun, raiseCloudSandboxFileLimit, finishCloudSandbox } from '../../npm/cloudSandbox.ts';
 import { isExpectedElectronInstalled } from '../electronVersion.ts';
-import { getPnpmCommand } from '../pnpm.ts';
+
 
 const repositoryRoot = path.resolve(import.meta.dirname, '../../..');
 const packages = [
@@ -40,15 +40,6 @@ function fixture(t: TestContext): string {
 function copyRepositoryFile(root: string, file: string): void {
 	fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
 	fs.copyFileSync(path.join(repositoryRoot, file), path.join(root, file));
-}
-
-/**
- * Lets the cloud sandbox setup run the fixture's `build/npm/preinstall.ts` through `pnpm run preinstall`.
- */
-function addPreinstallScript(root: string): void {
-	const packageJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-	fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ ...packageJson, scripts: { preinstall: 'node build/npm/preinstall.ts' } }));
-	fs.writeFileSync(path.join(root, 'pnpm-workspace.yaml'), 'verifyDepsBeforeRun: false\n');
 }
 
 /**
@@ -469,16 +460,16 @@ suite('Cloud Sandbox install setup', () => {
 		assert.throws(() => prepareCloudSandbox({ ...options, arch: 'x64' }), /complete Node.js version/);
 	});
 
-	test('provides the pinned pnpm next to Node only when PATH selects another version', t => {
+	test('provides the pinned bun next to Node only when PATH selects another version', t => {
 		if (process.platform === 'win32') {
-			t.skip('The sandbox links pnpm with POSIX symlinks.');
+			t.skip('The sandbox links bun with POSIX symlinks.');
 			return;
 		}
 		const root = fixture(t);
-		fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ packageManager: 'pnpm@11.28.8' }));
-		const directory = path.join(root, '.local/share/vscode-cloud-sandbox/pnpm-11.28.8');
-		const installedPnpm = path.join(directory, 'node_modules/.bin/pnpm');
-		const linkedPnpm = path.join(root, 'host-bin/pnpm');
+		fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ packageManager: 'bun@11.28.8' }));
+		const directory = path.join(root, '.local/share/vscode-cloud-sandbox/bun-11.28.8');
+		const installedBun = path.join(directory, 'node_modules/.bin/bun');
+		const linkedBun = path.join(root, 'host-bin/bun');
 		let hostVersion = '11.28.8';
 		const calls: { command: string; args: readonly string[] }[] = [];
 		const options = {
@@ -487,43 +478,43 @@ suite('Cloud Sandbox install setup', () => {
 			run: (command: string, args: readonly string[]) => {
 				calls.push({ command, args });
 				if (command === 'npm') {
-					fs.mkdirSync(path.dirname(installedPnpm), { recursive: true });
-					fs.writeFileSync(installedPnpm, '', { mode: 0o755 });
+					fs.mkdirSync(path.dirname(installedBun), { recursive: true });
+					fs.writeFileSync(installedBun, '', { mode: 0o755 });
 					return '';
 				}
-				assert.equal(command, 'pnpm');
-				return fs.existsSync(linkedPnpm) && fs.readlinkSync(linkedPnpm) === installedPnpm ? '11.28.8\n' : `${hostVersion}\n`;
+				assert.equal(command, 'bun');
+				return fs.existsSync(linkedBun) && fs.readlinkSync(linkedBun) === installedBun ? '11.28.8\n' : `${hostVersion}\n`;
 			},
 		};
-		prepareCloudSandboxPnpm(options);
+		prepareCloudSandboxBun(options);
 		const matching = {
 			calls: calls.splice(0),
 			installed: fs.existsSync(path.join(root, '.local')),
 			hostBin: fs.readdirSync(path.join(root, 'host-bin')).sort(),
 		};
 		hostVersion = '10.0.0';
-		prepareCloudSandboxPnpm(options);
+		prepareCloudSandboxBun(options);
 		assert.deepStrictEqual({
 			matching,
 			mismatching: {
 				calls,
-				link: fs.readlinkSync(linkedPnpm),
+				link: fs.readlinkSync(linkedBun),
 				hostBin: fs.readdirSync(path.join(root, 'host-bin')).sort(),
 			},
 		}, {
 			matching: {
-				calls: [{ command: 'pnpm', args: ['--pm-on-fail=ignore', '--version'] }],
+				calls: [{ command: 'bun', args: ['--version'] }],
 				installed: false,
 				hostBin: ['node', 'npm', 'npx'],
 			},
 			mismatching: {
 				calls: [
-					{ command: 'pnpm', args: ['--pm-on-fail=ignore', '--version'] },
-					{ command: 'npm', args: ['install', '--prefix', directory, '--no-save', '--no-package-lock', '--no-audit', '--no-fund', 'pnpm@11.28.8'] },
-					{ command: 'pnpm', args: ['--pm-on-fail=ignore', '--version'] },
+					{ command: 'bun', args: ['--version'] },
+					{ command: 'npm', args: ['install', '--prefix', directory, '--no-save', '--no-package-lock', '--no-audit', '--no-fund', 'bun@11.28.8'] },
+					{ command: 'bun', args: ['--version'] },
 				],
-				link: installedPnpm,
-				hostBin: ['node', 'npm', 'npx', 'pnpm'],
+				link: installedBun,
+				hostBin: ['bun', 'node', 'npm', 'npx'],
 			},
 		});
 	});
@@ -547,8 +538,8 @@ suite('Cloud Sandbox install setup', () => {
 		finishCloudSandbox(options);
 		finishCloudSandbox({ ...options, env: { GITHUB_ENVIRONMENT_ID: 'replacement' } });
 		assert.deepStrictEqual(calls, [true, false, true, true].flatMap(withDeps => [
-			{ command: 'pnpm', args: ['run', 'electron', 'x64'] },
-			{ command: 'pnpm', args: ['exec', 'playwright', 'install', ...(withDeps ? ['--with-deps'] : [])] },
+			{ command: 'bun', args: ['run', 'electron', 'x64'] },
+			{ command: 'bun', args: ['run', 'playwright', 'install', ...(withDeps ? ['--with-deps'] : [])] },
 		]));
 	});
 
@@ -577,7 +568,7 @@ suite('Cloud Sandbox install setup', () => {
 			finishCloudSandbox({
 				root, platform: 'linux', arch: 'x64', env: { GITHUB_ENVIRONMENT_ID: 'environment' },
 				run: (command, args) => {
-					assert.equal(command, 'pnpm');
+					assert.equal(command, 'bun');
 					calls.push([...args]);
 					if (args.includes('electron') && version?.trim().replace(/^v/, '') === '43.7.7') {
 						throw new Error('Cached Electron must not need the network');
@@ -588,10 +579,10 @@ suite('Cloud Sandbox install setup', () => {
 			results.push({ expectedInstalled: isExpectedElectronInstalled(root), calls });
 		}
 		assert.deepStrictEqual(results, [
-			{ expectedInstalled: true, calls: [['exec', 'playwright', 'install', '--with-deps']] },
-			{ expectedInstalled: true, calls: [['exec', 'playwright', 'install']] },
-			{ expectedInstalled: false, calls: [['run', 'electron', 'x64'], ['exec', 'playwright', 'install']] },
-			{ expectedInstalled: false, calls: [['run', 'electron', 'x64'], ['exec', 'playwright', 'install']] },
+			{ expectedInstalled: true, calls: [['run', 'playwright', 'install', '--with-deps']] },
+			{ expectedInstalled: true, calls: [['run', 'playwright', 'install']] },
+			{ expectedInstalled: false, calls: [['run', 'electron', 'x64'], ['run', 'playwright', 'install']] },
+			{ expectedInstalled: false, calls: [['run', 'electron', 'x64'], ['run', 'playwright', 'install']] },
 		]);
 	});
 
@@ -607,7 +598,7 @@ suite('Cloud Sandbox install setup', () => {
 					calls.push([...args]);
 					throw new Error('Playwright prerequisites failed');
 				}
-				assert.equal(command, 'pnpm');
+				assert.equal(command, 'bun');
 				return '';
 			},
 		};
@@ -618,22 +609,22 @@ suite('Cloud Sandbox install setup', () => {
 			calls,
 			saved: fs.existsSync(path.join(root, '.build', 'cloud-sandbox-playwright-deps')),
 		}, {
-			calls: Array.from({ length: 2 }, () => ['exec', 'playwright', 'install', '--with-deps']),
+			calls: Array.from({ length: 2 }, () => ['run', 'playwright', 'install', '--with-deps']),
 			saved: false,
 		});
 	});
 
-	test('sandbox setup prepares cold pnpm install and pnpm install --frozen-lockfile before dependency scripts', t => {
+	test('cold and frozen installs prepare headers before building for Electron', t => {
 		const root = fixture(t);
 		const npmDirectory = path.join(root, 'build/npm');
-		for (const file of ['build/npm/preinstall.ts', 'build/npm/postinstall.ts', 'build/npm/nodeGypHeaders.ts', 'build/npm/pnpm/nativeBuildEnv.ts', 'build/lib/pnpm.ts', 'build/npm/headers/v8-source-location.h', 'build/npm/headers/v8config.h']) {
+		for (const file of ['build/npm/preinstall.ts', 'build/npm/postinstall.ts', 'build/npm/nodeGypHeaders.ts', 'build/npm/nativeBuildEnv.ts', 'build/lib/toolchain.ts', 'build/npm/headers/v8-source-location.h', 'build/npm/headers/v8config.h']) {
 			copyRepositoryFile(root, file);
 		}
 		fs.writeFileSync(path.join(npmDirectory, 'cloudSandbox.ts'), `
 			import fs from 'node:fs';
 			export function isCloudSandbox() { return Boolean(process.env.GITHUB_ENVIRONMENT_ID); }
 			export function prepareCloudSandbox() { fs.appendFileSync('calls', 'prepare\\n'); return process.execPath; }
-			export function prepareCloudSandboxPnpm() { fs.appendFileSync('calls', 'pnpm\\n'); }
+			export function prepareCloudSandboxBun() { fs.appendFileSync('calls', 'bun\\n'); }
 			export function raiseCloudSandboxFileLimit(pid) {
 				if (!Number.isSafeInteger(pid) || pid <= 1) { throw new Error('Invalid limit target'); }
 				fs.appendFileSync('calls', 'limit\\n');
@@ -644,45 +635,42 @@ suite('Cloud Sandbox install setup', () => {
 		fs.writeFileSync(path.join(npmDirectory, 'electronTypes.ts'), 'export async function ensureElectronTypes() {}');
 		fs.writeFileSync(path.join(npmDirectory, 'browserLibraries.ts'), '');
 		fs.writeFileSync(path.join(npmDirectory, 'dirs.ts'), `
-			export const workspaceMembers = [''], separateRoots = [], separateRootMembers = {}, distroRoots = [], dirs = [''];
+			export const separateRoots = [], distroRoots = [];
 		`);
 		fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({
 			name: 'sandbox-install-test', version: '1.0.0', type: 'module',
 			engines: { node: '^24.18.0' },
 			scripts: {
-				preinstall: 'node build/npm/preinstall.ts',
 				postinstall: 'node build/npm/postinstall.ts',
 			},
-			nativeBuild: { runtime: 'electron', target: '43.7.7', disturl: 'https://electronjs.org/headers' },
+			nativeBuild: { runtime: 'electron', target: '43.7.7', disturl: 'https://electronjs.org/headers', modules: [] },
 		}));
-		// pnpm passes npm_config_node_gyp on when it is set, instead of its bundled node-gyp. The preinstall installs the headers with it.
 		const nodeGyp = path.join(root, 'node-gyp.mjs');
-		const headersInstalled = path.join(root, 'headers-installed');
 		fs.writeFileSync(nodeGyp, `
 			import fs from 'node:fs';
 			import { getNodeGypHeadersDirectory } from './build/npm/nodeGypHeaders.ts';
-			fs.mkdirSync(getNodeGypHeadersDirectory(process.argv.at(-1)), { recursive: true });
-			fs.writeFileSync(${JSON.stringify(headersInstalled)}, '');
-			fs.appendFileSync(${JSON.stringify(path.join(root, 'calls'))}, 'headers\\n');
+			if (process.argv[2] === 'rebuild') {
+				if (process.env.npm_config_target !== '43.7.7') { throw new Error('Incorrect target'); }
+				fs.mkdirSync('build', { recursive: true });
+				fs.appendFileSync(${JSON.stringify(path.join(root, 'calls'))}, 'native\\n');
+			} else {
+				fs.mkdirSync(getNodeGypHeadersDirectory(process.argv.at(-1)), { recursive: true });
+				fs.appendFileSync(${JSON.stringify(path.join(root, 'calls'))}, 'headers\\n');
+			}
 		`);
-		// Like the repository, run root lifecycle scripts on every install, don't install before running scripts and trust the native dependency's build.
-		fs.writeFileSync(path.join(root, 'pnpm-workspace.yaml'), 'optimisticRepeatInstall: false\nverifyDepsBeforeRun: false\nallowBuilds:\n  \'sandbox-native-test@file:native\': true\n');
-		const pnpm = getPnpmCommand();
-		// Settings of a pnpm that runs these tests (e.g. `pnpm run test`) reach them as environment variables.
-		const inheritedEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(npm|pnpm)_config_/i.test(key)));
+		const inheritedEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(npm|bun)_config_/i.test(key)));
 		const env = {
 			...inheritedEnv, GITHUB_ENVIRONMENT_ID: '', VSCODE_SKIP_NODE_VERSION_CHECK: '', npm_config_user_agent: '',
 			// The preinstall checks for Visual Studio on Windows; any existing folder passes.
 			vs2026_install: root,
-			pnpm_config_offline: 'true', pnpm_config_store_dir: path.join(root, 'store'), pnpm_config_cache_dir: path.join(root, 'cache'),
 			npm_config_node_gyp: nodeGyp,
 			// node-gyp's header cache, where the preinstall overlays the custom headers.
 			...headerCacheEnv(root),
 		};
-		const options = { cwd: root, encoding: 'utf8' as const, timeout: 30_000, shell: pnpm.shell, env };
+		const options = { cwd: root, encoding: 'utf8' as const, timeout: 30_000, env };
 		// Keep lockfiles current, so that installs also succeed where CI makes them frozen by default.
 		const updateLockfile = (cwd: string) => {
-			const result = spawnSync(pnpm.command, [...pnpm.args, 'install', '--lockfile-only'], { ...options, cwd });
+			const result = spawnSync('bun', ['install', '--lockfile-only'], { ...options, cwd });
 			assert.equal(result.status, 0, result.stdout + result.stderr);
 		};
 		updateLockfile(root);
@@ -690,13 +678,10 @@ suite('Cloud Sandbox install setup', () => {
 		assert.equal(git.status, 0, git.stderr);
 		fs.mkdirSync(path.join(root, 'runtimes'));
 		fs.writeFileSync(path.join(root, 'runtimes', 'package.json'), '{}');
-		// The postinstall links .claude/CLAUDE.md and .claude/skills to these.
-		fs.mkdirSync(path.join(root, '.github'));
-		fs.writeFileSync(path.join(root, '.github', 'copilot-instructions.md'), '');
-		fs.mkdirSync(path.join(root, '.agents', 'skills'), { recursive: true });
+
 		const results = [];
 		for (const args of [['install'], ['install', '--frozen-lockfile']]) {
-			const result = spawnSync(pnpm.command, [...pnpm.args, ...args], options);
+			const result = spawnSync('bun', [...args], options);
 			assert.equal(result.status, 0, result.stdout + result.stderr);
 			results.push(fs.readFileSync(path.join(root, 'calls'), 'utf8'));
 			fs.unlinkSync(path.join(root, 'calls'));
@@ -708,26 +693,13 @@ suite('Cloud Sandbox install setup', () => {
 		}
 		const native = path.join(root, 'native');
 		fs.mkdirSync(native);
-		// pnpm copies the dependency into node_modules, where Node.js does not strip TypeScript types.
-		fs.writeFileSync(path.join(native, 'package.json'), JSON.stringify({
-			name: 'sandbox-native-test', version: '1.0.0', type: 'module',
-			scripts: { install: 'node install.js' },
-		}));
-		fs.writeFileSync(path.join(native, 'install.js'), `
-			import fs from 'node:fs';
-			const log = ${JSON.stringify(path.join(root, 'calls'))};
-			if (!fs.existsSync(${JSON.stringify(headersInstalled)})) {
-				throw new Error('Native prerequisite not prepared before dependency installation');
-			}
-			fs.appendFileSync(log, 'native\\n');
-		`);
+		fs.writeFileSync(path.join(native, 'package.json'), JSON.stringify({ name: 'sandbox-native-test', version: '1.0.0' }));
 		const packageJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+		packageJson.nativeBuild.modules = ['sandbox-native-test'];
 		packageJson.dependencies = { 'sandbox-native-test': 'file:./native' };
 		fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify(packageJson));
 		updateLockfile(root);
-		fs.unlinkSync(headersInstalled);
-		// pnpm runs the root preinstall, which installs the headers, before the install scripts of dependencies.
-		const coldInstall = spawnSync(pnpm.command, [...pnpm.args, 'install'], options);
+		const coldInstall = spawnSync('bun', ['install'], options);
 		assert.equal(coldInstall.status, 0, coldInstall.stdout + coldInstall.stderr);
 		assert.deepStrictEqual(fs.readFileSync(path.join(root, 'calls'), 'utf8').split('\n').filter(Boolean), ['headers', 'native', 'finish']);
 		fs.unlinkSync(path.join(root, 'calls'));
@@ -747,11 +719,11 @@ suite('Cloud Sandbox install setup', () => {
 				agent: process.pid, setupIsSeparateProcess: true,
 			});
 			fs.unlinkSync(path.join(root, 'limit-targets'));
-			const installAfterStartup = spawnSync(pnpm.command, [...pnpm.args, ...args], options);
+			const installAfterStartup = spawnSync('bun', [...args], options);
 			assert.equal(installAfterStartup.status, 0, installAfterStartup.stdout + installAfterStartup.stderr);
 			// The setup runs the preinstall once per fingerprint; every install runs it again.
 			assert.deepStrictEqual(fs.readFileSync(path.join(root, 'calls'), 'utf8').split('\n').filter(Boolean), [
-				...(index === 0 ? ['prepare', 'pnpm'] : []), 'limit', 'limit', ...(index === 0 ? ['headers'] : []), 'headers', 'native', 'finish',
+				...(index === 0 ? ['prepare', 'bun'] : []), 'limit', 'limit', ...(index === 0 ? ['headers'] : []), 'headers', 'native', 'finish',
 			]);
 			fs.unlinkSync(path.join(root, 'calls'));
 			fs.rmSync(path.join(root, 'node_modules'), { recursive: true, force: true });
@@ -798,7 +770,7 @@ suite('Cloud Sandbox install setup', () => {
 		const npmDirectory = path.join(root, 'build/npm');
 		fs.mkdirSync(path.join(root, 'runtimes'));
 		fs.writeFileSync(path.join(root, 'runtimes/package.json'), '{}');
-		// pnpm runs the preinstall with the first node on PATH.
+		// Run the header setup with the selected Node executable.
 		const selectedNode = path.join(root, 'selected', 'node');
 		fs.mkdirSync(path.dirname(selectedNode));
 		const quote = (value: string) => `'${value.replaceAll('\'', '\'\\\'\'')}'`;
@@ -808,14 +780,14 @@ exec ${quote(process.execPath)} "$@"
 `, { mode: 0o755 });
 		copyRepositoryFile(root, 'build/npm/cloudSandboxSetup.ts');
 		copyRepositoryFile(root, 'build/npm/nodeGypHeaders.ts');
-		copyRepositoryFile(root, 'build/lib/pnpm.ts');
-		addPreinstallScript(root);
+		copyRepositoryFile(root, 'build/lib/toolchain.ts');
+
 		fs.writeFileSync(path.join(npmDirectory, 'cloudSandbox.ts'), `
 			export function isCloudSandbox() { return true; }
 			export function prepareCloudSandbox() { return ${JSON.stringify(selectedNode)}; }
-			export function prepareCloudSandboxPnpm({ env }) {
+			export function prepareCloudSandboxBun({ env }) {
 				if (env.PATH.split(${JSON.stringify(path.delimiter)})[0] !== ${JSON.stringify(path.dirname(selectedNode))}) {
-					throw new Error('pnpm must be provided next to the selected Node executable');
+					throw new Error('bun must be provided next to the selected Node executable');
 				}
 			}
 			export function raiseCloudSandboxFileLimit() {}
@@ -846,8 +818,8 @@ exec ${quote(process.execPath)} "$@"
 			fs.writeFileSync(path.join(root, 'runtimes/package.json'), '{}');
 			copyRepositoryFile(root, 'build/npm/cloudSandboxSetup.ts');
 			copyRepositoryFile(root, 'build/npm/nodeGypHeaders.ts');
-			copyRepositoryFile(root, 'build/lib/pnpm.ts');
-			addPreinstallScript(root);
+			copyRepositoryFile(root, 'build/lib/toolchain.ts');
+
 			fs.writeFileSync(path.join(npmDirectory, 'cloudSandbox.ts'), `
 				import fs from 'node:fs';
 				export function isCloudSandbox() { return true; }
@@ -858,7 +830,7 @@ exec ${quote(process.execPath)} "$@"
 					fs.unlinkSync('mutation');
 					return process.execPath;
 				}
-				export function prepareCloudSandboxPnpm() { fs.appendFileSync('calls', 'pnpm\\n'); }
+				export function prepareCloudSandboxBun() { fs.appendFileSync('calls', 'bun\\n'); }
 				export function raiseCloudSandboxFileLimit() { fs.appendFileSync('calls', 'limit\\n'); }
 			`);
 			fs.writeFileSync(path.join(npmDirectory, 'preinstall.ts'), `
@@ -898,14 +870,14 @@ exec ${quote(process.execPath)} "$@"
 			const expectedSetups = failFirst ? 2 : 1;
 			assert.deepStrictEqual({
 				prepares: calls().filter(call => call === 'prepare').length,
-				pnpms: calls().filter(call => call === 'pnpm').length,
+				buns: calls().filter(call => call === 'bun').length,
 				headers: calls().filter(call => call === 'headers').length,
 				limits: calls().filter(call => call === 'limit').length,
 				mutationLeft: fs.existsSync(path.join(root, 'mutation')),
 				lockLeft: fs.existsSync(path.join(root, '.local/share/vscode-cloud-sandbox/setup.lock')),
 				completed: fs.existsSync(path.join(root, '.build/cloud-sandbox-setup')),
 			}, {
-				prepares: expectedSetups, pnpms: expectedSetups, headers: expectedSetups, limits: 6,
+				prepares: expectedSetups, buns: expectedSetups, headers: expectedSetups, limits: 6,
 				mutationLeft: false, lockLeft: false, completed: true,
 			});
 

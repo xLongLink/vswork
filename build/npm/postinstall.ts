@@ -10,11 +10,10 @@ import * as child_process from 'child_process';
 import { separateRoots, distroRoots } from './dirs.ts';
 import { ensureElectronTypes } from './electronTypes.ts';
 import { finishCloudSandbox } from './cloudSandbox.ts';
-import { getNativeBuildEnv, nativeBuildKeys } from './pnpm/nativeBuildEnv.ts';
-import { getPinnedPnpmVersion, getPnpmCommand } from '../lib/pnpm.ts';
+import { getNativeBuildEnv, nativeBuildKeys, nodeGypPath, readNativeBuildConfig } from './nativeBuildEnv.ts';
+import { getPinnedBunVersion } from '../lib/toolchain.ts';
 
 const root = fs.realpathSync.native(path.dirname(path.dirname(import.meta.dirname)));
-const pnpm = getPnpmCommand();
 
 function log(dir: string, message: string) {
 	if (process.stdout.isTTY) {
@@ -57,14 +56,7 @@ function spawnAsync(command: string, args: string[], opts: child_process.SpawnOp
 	});
 }
 
-/**
- * Installs a separate pnpm install root. The install is frozen when the install that runs this
- * script is: in CI (pnpm's default), `pnpm ci` (passed on by the root `.pnpmfile.mjs`), or with
- * `pnpm_config_frozen_lockfile=true` or `PNPM_CONFIG_FROZEN_LOCKFILE=true`. Otherwise it updates an
- * outdated lockfile, also when the outer install is a local `pnpm install --frozen-lockfile`: pnpm
- * doesn't pass that option on to scripts.
- */
-async function pnpmInstallAsync(dir: string, env: NodeJS.ProcessEnv): Promise<void> {
+async function bunInstallAsync(dir: string, env: NodeJS.ProcessEnv): Promise<void> {
 	if (process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_NAME'] && (dir === 'runtimes' || dir === '.build/distro/npm/remote')) {
 		const syncOpts: child_process.SpawnSyncOptions = {
 			env,
@@ -73,15 +65,12 @@ async function pnpmInstallAsync(dir: string, env: NodeJS.ProcessEnv): Promise<vo
 			shell: true,
 		};
 		const userinfo = os.userInfo();
-		const pnpmVersion = getPinnedPnpmVersion(root);
-		if (!pnpmVersion) {
-			throw new Error('The root package.json must pin pnpm in its packageManager field.');
+		const bunVersion = getPinnedBunVersion(root);
+		if (!bunVersion) {
+			throw new Error('The root package.json must pin bun in its packageManager field.');
 		}
-		// The container gets the pinned pnpm in the mounted musl Node.js and keeps its own store
-		// inside the mounted repository, so it never writes to the host's pnpm store. The container
-		// doesn't see the CI variables, so the side-effects cache is turned off explicitly, as the
-		// pnpmfile hooks do elsewhere in CI (see createNativeBuildHooks).
-		const storeDir = '/root/vscode/.build/pnpm-store-container';
+		const storeDir = '/root/vscode/.build/bun-store-container';
+		const buildServer = dir === 'runtimes' ? ' && node /root/vscode/build/npm/postinstall.ts --server-native' : '';
 		const containerPlatform = process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_PLATFORM'];
 		log(dir, `Installing dependencies inside container ${process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_NAME']}...`);
 
@@ -94,19 +83,22 @@ async function pnpmInstallAsync(dir: string, env: NodeJS.ProcessEnv): Promise<vo
 			'-v', `${process.env['VSCODE_NPMRC_PATH']}:/root/.npmrc`,
 			'-w', path.resolve('/root/vscode', dir),
 			process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_NAME'],
-			'sh', '-c', `\"chown -R root:root ${path.resolve('/root/vscode', dir)} && export PATH="/root/vscode/.build/nodejs-musl/usr/local/bin:$PATH" && npm i -g node-gyp-build pnpm@${pnpmVersion} && pnpm install --frozen-lockfile --no-side-effects-cache --store-dir ${storeDir}\"`
+			'sh', '-c', `\"chown -R root:root ${path.resolve('/root/vscode', dir)} && export PATH="/root/vscode/.build/nodejs-musl/usr/local/bin:$PATH" && npm i -g node-gyp-build bun@${bunVersion} && bun install --frozen-lockfile --cache-dir ${storeDir}${buildServer}\"`
 		], syncOpts);
 		run('sudo', ['chown', '-R', `${userinfo.uid}:${userinfo.gid}`, `${path.resolve(root, dir)}`], syncOpts);
-		if (fs.existsSync(path.join(root, '.build', 'pnpm-store-container'))) {
-			run('sudo', ['chown', '-R', `${userinfo.uid}:${userinfo.gid}`, path.join(root, '.build', 'pnpm-store-container')], syncOpts);
+		if (fs.existsSync(path.join(root, '.build', 'bun-store-container'))) {
+			run('sudo', ['chown', '-R', `${userinfo.uid}:${userinfo.gid}`, path.join(root, '.build', 'bun-store-container')], syncOpts);
 		}
 	} else {
 		log(dir, 'Installing dependencies...');
-		const output = await spawnAsync(pnpm.command, [...pnpm.args, 'install'], { env, cwd: path.join(root, dir), shell: pnpm.shell });
+		const output = await spawnAsync('bun', ['install', '--frozen-lockfile'], { env, cwd: path.join(root, dir) });
 		if (output.trim()) {
 			for (const line of output.trim().split('\n')) {
 				log(dir, line);
 			}
+		}
+		if (dir === 'runtimes') {
+			await buildNativeModules(path.join(root, dir), env);
 		}
 	}
 }
@@ -125,10 +117,6 @@ function applyEnv(env: NodeJS.ProcessEnv, values: Record<string, string | undefi
 	return env;
 }
 
-/**
- * Removes the native build variables that the workspace's `.pnpmfile.mjs` passed to this script,
- * for roots without a pnpmfile that don't build for Electron.
- */
 function clearNativeBuildEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 	for (const key of nativeBuildKeys) {
 		delete env[`npm_config_${key}`];
@@ -181,7 +169,43 @@ async function runWithConcurrency(tasks: (() => Promise<void>)[], concurrency: n
 	}
 }
 
+async function buildNativeModules(dir: string, env: NodeJS.ProcessEnv) {
+	const nativeBuild = readNativeBuildConfig(dir);
+	if (!nativeBuild?.modules) {
+		throw new Error(`Missing nativeBuild.modules in ${dir}/package.json`);
+	}
+	const modules = path.join(dir, dir === root ? '' : 'server', 'node_modules');
+	const nodeGyp = nodeGypPath(root);
+	applyEnv(env, getNativeBuildEnv(dir));
+	for (const name of nativeBuild.modules) {
+		if (name === '@vscode/windows-ca-certs' && process.platform !== 'win32') {
+			continue;
+		}
+		const cwd = fs.realpathSync(path.join(modules, name));
+		const stamp = path.join(cwd, 'build', '.vswork-target');
+		const target = JSON.stringify([nativeBuild.target, env.npm_config_arch ?? process.arch, nativeBuild.msBuildId, process.platform]);
+		if (fs.existsSync(stamp) && fs.readFileSync(stamp, 'utf8') === target) {
+			continue;
+		}
+		log(dir, 'Building ' + name);
+		await spawnAsync(process.execPath, [nodeGyp, 'rebuild', '--jobs=4'], { cwd, env });
+		if (name === 'node-pty') {
+			await spawnAsync(process.execPath, ['scripts/post-install.js'], { cwd, env });
+		}
+		fs.writeFileSync(stamp, target);
+	}
+}
+
 async function main() {
+	if (process.argv[2] === '--server-native') {
+		await buildNativeModules(path.join(root, 'runtimes'), getRemoteEnv());
+		return;
+	}
+	const pinned = getPinnedBunVersion(root);
+	if (pinned && process.env.npm_config_user_agent?.split(' ')[0] !== `bun/${pinned}`) {
+		throw new Error(`Run bun install with Bun ${pinned}.`);
+	}
+	await import('./preinstall.ts');
 	await ensureElectronTypes();
 
 	// Older branches, such as release branches, skip their install scripts when
@@ -195,28 +219,27 @@ async function main() {
 	const parallelTasks: (() => Promise<void>)[] = [];
 	const cached = new Set(process.env.VSWORK_CACHED_ROOTS?.split(','));
 
+	if (!cached.has('root') && !process.env.VSWORK_SKIP_DESKTOP_NATIVE) {
+		nativeTasks.push(() => buildNativeModules(root, { ...process.env }));
+	}
 	for (const dir of [...separateRoots, ...distroRoots]) {
 		if (cached.has(dir)) {
 			continue;
 		}
-		const install = (env: NodeJS.ProcessEnv) => () => pnpmInstallAsync(dir, env);
+		const install = (env: NodeJS.ProcessEnv) => () => bunInstallAsync(dir, env);
 
 		if (dir === 'build') {
-			// build/.pnpmfile.mjs sets the native module build variables: the `nativeBuild` field of
-			// build/package.json, the running Node.js version and the host architecture.
-			const env: NodeJS.ProcessEnv = { ...process.env };
+			const env = applyEnv({ ...process.env }, getNativeBuildEnv(path.join(root, dir), { hostArch: true, runningNodeTarget: true }));
 			if (process.env['CC']) { env.CC = 'gcc'; }
 			if (process.env['CXX']) { env.CXX = 'g++'; }
 			if (process.env['CXXFLAGS']) { env.CXXFLAGS = ''; }
 			if (process.env['LDFLAGS']) { env.LDFLAGS = ''; }
 			nativeTasks.push(install(env));
 		} else if (dir === 'runtimes') {
-			// runtimes/.pnpmfile.mjs sets the native module build variables of runtimes/package.json.
 			if (process.env['VSCODE_SKIP_REMOTE_INSTALL'] !== '1') {
 				nativeTasks.push(install(getRemoteEnv()));
 			}
 		} else if (dir === '.build/distro/npm/remote') {
-			// Distro roots have no `nativeBuild` field or pnpmfile: build for the remote server like runtimes/.
 			nativeTasks.push(install(applyEnv(getRemoteEnv(), getNativeBuildEnv(path.join(root, 'runtimes')))));
 		} else {
 			parallelTasks.push(install(clearNativeBuildEnv({ ...process.env })));
@@ -230,13 +253,13 @@ async function main() {
 	// finishes before a failure is reported.
 	let nativeResults: PromiseSettledResult<void>[];
 	if (process.env['VSCODE_SEQUENTIAL_NATIVE_INSTALLS']) {
-		log('.', `Running ${nativeTasks.length} native pnpm installs one at a time (VSCODE_SEQUENTIAL_NATIVE_INSTALLS)...`);
+		log('.', `Running ${nativeTasks.length} native bun installs one at a time (VSCODE_SEQUENTIAL_NATIVE_INSTALLS)...`);
 		nativeResults = [];
 		for (const task of nativeTasks) {
 			nativeResults.push(...await Promise.allSettled([task()]));
 		}
 	} else {
-		log('.', `Running ${nativeTasks.length} native pnpm installs in parallel...`);
+		log('.', `Running ${nativeTasks.length} native bun installs in parallel...`);
 		nativeResults = await Promise.allSettled(nativeTasks.map(task => task()));
 	}
 	const nativeFailures = nativeResults.filter(result => result.status === 'rejected');
@@ -249,7 +272,7 @@ async function main() {
 
 	// JS-only roots run in parallel
 	const concurrency = Math.min(os.cpus().length, 8);
-	log('.', `Running ${parallelTasks.length} pnpm installs with concurrency ${concurrency}...`);
+	log('.', `Running ${parallelTasks.length} bun installs with concurrency ${concurrency}...`);
 	await runWithConcurrency(parallelTasks, concurrency);
 
 	// CI generates these after unpacking all three installations on the test runner.

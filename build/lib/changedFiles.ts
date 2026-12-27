@@ -32,10 +32,10 @@ export type CheckScope =
 const lintFullCheckPaths = [
 	// Read by oxlint.config.ts.
 	'build/lint/',
-	'build/pnpm-lock.yaml',
+	'build/bun.lock',
 	// The plugin and parser versions. local/code-amd-node-module also reads package.json.
 	'package.json',
-	'pnpm-lock.yaml',
+	'bun.lock',
 	// Read by local/code-translation-remind.
 	'build/lib/i18n.resources.json',
 	'build/filters.ts',
@@ -66,7 +66,7 @@ const typeAwareLintInputs = [
 	'extensions/package.json',
 	// The versions of the extensions' dependencies, and of the TypeScript and typescript-eslint that
 	// run the type-aware lint.
-	'pnpm-lock.yaml',
+	'bun.lock',
 ];
 
 /**
@@ -82,8 +82,8 @@ const hygieneFullCheckPaths = [
 	'.editorconfig',
 	'build/stylelint.ts',
 	'build/lib/stylelint/',
-	// The Bun version that checks formatting.
-	'pnpm-lock.yaml',
+	'package.json',
+	'bun.lock',
 	'build/lib/changedFiles.ts',
 ];
 

@@ -47,5 +47,5 @@ if not "%INSTALLED_ELECTRON_VERSION%"=="%EXPECTED_ELECTRON_VERSION%" goto downlo
 exit /b 0
 
 :download_electron
-call pnpm run electron
+call bun run electron
 exit /b %errorlevel%

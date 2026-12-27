@@ -111,8 +111,8 @@ suite('Runtime versions', () => {
 			assert.deepStrictEqual(messages, [
 				`The nativeBuild field of ${path.join('<root>', 'package.json')} must have the runtime "electron", a target and an msBuildId.`,
 				`The nativeBuild field of ${path.join('<root>', 'package.json')} must have the runtime "electron", a target and an msBuildId.`,
-				`Invalid nativeBuild field in ${path.join('<root>', 'package.json')}: "target" must be a string. See NativeBuildConfig in build/npm/pnpm/nativeBuildEnv.ts.`,
-				`Invalid nativeBuild field in ${path.join('<root>', 'package.json')}: unknown property "ms_build_id". See NativeBuildConfig in build/npm/pnpm/nativeBuildEnv.ts.`,
+				`Invalid nativeBuild field in ${path.join('<root>', 'package.json')}: "target" must be a string. See NativeBuildConfig in build/npm/nativeBuildEnv.ts.`,
+				`Invalid nativeBuild field in ${path.join('<root>', 'package.json')}: unknown property "ms_build_id". See NativeBuildConfig in build/npm/nativeBuildEnv.ts.`,
 			]);
 		} finally {
 			await fs.rm(repoRoot, { recursive: true, force: true });

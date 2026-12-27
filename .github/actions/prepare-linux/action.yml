@@ -101,28 +101,27 @@ runs:
       run: |
         # Check nested installs before the root install starts compiling native modules.
         while IFS= read -r -d '' lock; do
-          pnpm -C "${lock%/*}" install --lockfile-only --frozen-lockfile --ignore-scripts
-        done < <(git ls-files -z '*/pnpm-lock.yaml')
+          bun install --cwd "${lock%/*}" --lockfile-only --frozen-lockfile --ignore-scripts
+        done < <(git ls-files -z '*/bun.lock')
     - if: steps.validate.outcome == 'success'
       id: store
       uses: actions/cache/restore@v4
       with:
-        path: ~/.local/share/pnpm/store
-        key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/pnpm-lock.yaml') }}
-        restore-keys: pnpm-${{ runner.os }}-${{ runner.arch }}-
+        path: ~/.bun/install/cache
+        key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/bun.lock') }}
+        restore-keys: bun-${{ runner.os }}-${{ runner.arch }}-
     - if: steps.validate.outcome == 'success'
       id: native
       uses: actions/cache/restore@v4
       with:
         path: ~/.cache/ccache
-        key: native-ubuntu24-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'build/pnpm-lock.yaml', 'runtimes/pnpm-lock.yaml', 'build/checksums/*', 'build/npm/headers/**') }}
+        key: native-ubuntu24-${{ runner.arch }}-${{ hashFiles('bun.lock', 'build/bun.lock', 'runtimes/bun.lock', 'build/checksums/*', 'build/npm/headers/**') }}
         restore-keys: native-ubuntu24-${{ runner.arch }}-
     - if: steps.validate.outcome == 'success'
       shell: bash
       env:
         VSWORK_CACHED_ROOTS: ${{ steps.plan.outputs.cached }}
         VSCODE_SKIP_REMOTE_INSTALL: ${{ inputs.build-only == 'true' && '1' || '0' }}
-        PNPM_CONFIG_FROZEN_LOCKFILE: 'true'
         PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
         CCACHE_COMPILERCHECK: content
         CCACHE_MAXSIZE: 300M
@@ -133,13 +132,10 @@ runs:
         export PATH="/usr/lib/ccache:$PATH"
         export CCACHE_DIR="$HOME/.cache/ccache"
         ccache --zero-stats
-        npm install -g node-gyp
-        export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
         if [[ "$VSWORK_CACHED_ROOTS" == *root* ]]; then
-          pnpm run preinstall
-          pnpm run postinstall
+          bun run postinstall
         else
-          pnpm install --frozen-lockfile
+          bun install --frozen-lockfile
         fi
         ccache --show-stats
     - if: inputs.prepare != 'true' || inputs.unpack == 'true'
@@ -200,4 +196,4 @@ runs:
       uses: actions/cache/save@v4
       with:
         key: ${{ steps.store.outputs.cache-primary-key }}
-        path: ~/.local/share/pnpm/store
+        path: ~/.bun/install/cache

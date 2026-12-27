@@ -11,7 +11,7 @@
  *  Section 3: cgmanifest.json git components CG can't harvest from ClearlyDefined
  *  Section 4: Cargo.lock crates missing or stubbed in CG (crates.io + repo LICENSE)
  *  Section 5: Platform-specific binary packages (arch optionalDependencies)
- *  Section 6: OS-gated or pnpm-skipped whole packages missing on the build host (lockfile)
+ *  Section 6: OS-gated or bun-skipped whole packages missing on the build host (lockfile)
  *  Section 7: Pre-built built-in extension deps (disk extensionsCG/<name>/, else
  *             self-fetched from the extension's public package-lock.json)
  *
@@ -30,7 +30,7 @@ import https from 'https';
 import { fetchUriText } from './apply-overrides.ts';
 import { parseNoticeFile } from './parse-notices.ts';
 import { parseArgs } from './utils.ts';
-import { readPnpmLockfileImporters, readPnpmSkippedPackages, type PnpmLockfilePackageEntry } from './pnpm-lockfile.ts';
+import { readBunLockfileImporters, readBunSkippedPackages, type BunLockfilePackageEntry } from '../../lib/bunLock.ts';
 
 interface LicenseEntry {
 	name: string;
@@ -550,15 +550,15 @@ function collectPackagesInNodeModules(nmDir: string): string[] {
 /**
  * Returns the packages installed in the node_modules folder `nmDir`, each as its name in a
  * node_modules folder (scoped names included) and its folder: the top-level packages of `nmDir`,
- * then, when pnpm installed `nmDir` with the isolated linker, the packages of its virtual store
- * (`.pnpm`), or, for a member of a pnpm workspace, the packages that its links reach in the store of
+ * then, when Bun installed `nmDir` with the isolated linker, the packages of its virtual store
+ * (`.bun`), or, for a member of a Bun workspace, the packages that its links reach in the store of
  * the workspace root.
  *
- * With pnpm's hoisted linker, every package of an install root has a folder in its node_modules
- * folders, and `.pnpm` holds no packages. With the isolated linker, the top level holds only the
+ * With Bun's hoisted linker, every package of an install root has a folder in its node_modules
+ * folders, and `.bun` holds no packages. With the isolated linker, the top level holds only the
  * project's direct dependencies (links into the store), and the packages are in
- * `.pnpm/<id>/node_modules/<name>`, next to links to their dependencies. Callers keep the first
- * folder that they find for a name, so the store's hoisting folder (`.pnpm/node_modules`, which
+ * `.bun/<id>/node_modules/<name>`, next to links to their dependencies. Callers keep the first
+ * folder that they find for a name, so the store's hoisting folder (`.bun/node_modules`, which
  * links one version of each package) comes before the package folders of the store. The store of
  * a workspace holds the packages of all of its members, so a member lists only those that its own
  * dependencies reach, nearest first.
@@ -566,7 +566,7 @@ function collectPackagesInNodeModules(nmDir: string): string[] {
 export function collectInstalledPackages(nmDir: string): Array<{ name: string; dir: string }> {
 	const inFolder = (folder: string) => collectPackagesInNodeModules(folder).map(name => ({ name, dir: path.join(folder, ...name.split('/')) }));
 	const result = inFolder(nmDir);
-	const store = path.join(nmDir, '.pnpm');
+	const store = path.join(nmDir, '.bun');
 	if (!fs.existsSync(store)) {
 		return [...result, ...collectReachedStorePackages(result)];
 	}
@@ -581,9 +581,9 @@ export function collectInstalledPackages(nmDir: string): Array<{ name: string; d
 }
 
 /**
- * Returns the packages in pnpm's virtual store that the links `packages` reach, breadth first,
+ * Returns the packages in Bun's virtual store that the links `packages` reach, breadth first,
  * without the packages themselves: the dependencies of a package in the store are the links next
- * to it, in `.pnpm/<id>/node_modules`. Packages that aren't in a store (the hoisted layout) reach
+ * to it, in `.bun/<id>/node_modules`. Packages that aren't in a store (the hoisted layout) reach
  * nothing.
  */
 function collectReachedStorePackages(packages: ReadonlyArray<{ name: string; dir: string }>): Array<{ name: string; dir: string }> {
@@ -606,7 +606,7 @@ function collectReachedStorePackages(packages: ReadonlyArray<{ name: string; dir
 			result.push({ name, dir: realDir });
 		}
 		const nodeModules = path.resolve(realDir, ...name.split('/').map(() => '..'));
-		if (path.basename(nodeModules) !== 'node_modules' || path.basename(path.dirname(path.dirname(nodeModules))) !== '.pnpm') {
+		if (path.basename(nodeModules) !== 'node_modules' || path.basename(path.dirname(path.dirname(nodeModules))) !== '.bun') {
 			continue;
 		}
 		for (const dependency of collectPackagesInNodeModules(nodeModules)) {
@@ -739,17 +739,14 @@ export function isOsGatedShippedElsewhere(osList: string[], hostPlatform: string
 /**
  * Returns why Section 6 seeds a lockfile package into the presence index, or `undefined` if it
  * doesn't: its `os` constraint excludes the build host but includes a platform VS Code ships (see
- * {@link isOsGatedShippedElsewhere}), or it is a production package that pnpm skipped installing on
- * the host (`skipped`: the ids from `node_modules/.modules.yaml`). pnpm skips some packages whose
- * lockfile entry records no `os`, such as `windows-foreground-love`, so the `os` check alone misses
- * them.
+ * {@link isOsGatedShippedElsewhere}), or the production package targets another CPU.
  */
-export function getSection6SeedReason(entry: Pick<PnpmLockfilePackageEntry, 'name' | 'version' | 'os' | 'dev'>, skipped: ReadonlySet<string>, hostPlatform: string): string | undefined {
+export function getSection6SeedReason(entry: Pick<BunLockfilePackageEntry, 'name' | 'version' | 'os' | 'dev'>, skipped: ReadonlySet<string>, hostPlatform: string): string | undefined {
 	if (entry.os && isOsGatedShippedElsewhere([...entry.os], hostPlatform)) {
 		return `os:[${entry.os.join(', ')}]`;
 	}
 	if (!entry.dev && skipped.has(`${entry.name}@${entry.version}`)) {
-		return `skipped by pnpm on ${hostPlatform}`;
+		return `skipped by bun on ${hostPlatform}`;
 	}
 	return undefined;
 }
@@ -1239,7 +1236,7 @@ async function main(): Promise<void> {
 	// would make the presence index complete; until then the
 	// presence index is best-effort and the stale-override signal is warn-only.
 
-	// `extensions` and the extensions are members of the root pnpm workspace. With
+	// `extensions` and the extensions are members of the root Bun workspace. With
 	// the isolated layout, their node_modules folders hold links into the store of
 	// the root node_modules, and each one lists the packages that its links reach
 	// (see collectInstalledPackages). The nested node_modules folders of
@@ -1945,13 +1942,10 @@ async function main(): Promise<void> {
 	// even though it ships in the win32 product. The legacy OSS tool caught these
 	// because it walked the lockfile, not the installed tree.
 	//
-	// Fix: read the pnpm-lock.yaml files (the manifest of EVERY dependency,
+	// Fix: read the bun.lock files (the manifest of EVERY dependency,
 	// installed or not) and seed any package that (a) will not install on the
 	// host but (b) ships on a platform we target into the presence index. A
-	// package qualifies by its `os` field, or because pnpm skipped a production
-	// package on the host (`skipped` in node_modules/.modules.yaml): pnpm skips
-	// some packages whose lockfile entry records no `os`, such as
-	// windows-foreground-love. The cglicenses.json override then supplies the
+	// package qualifies by its `os` or `cpu` constraint. The cglicenses.json override supplies the
 	// human-authored license text; if
 	// no override exists the package surfaces as "present but unlicensed" (loud,
 	// shift-left) instead of vanishing (silent). Arch-suffixed binaries
@@ -1970,12 +1964,12 @@ async function main(): Promise<void> {
 	// the root workspace (the root lockfile also records the other workspace
 	// members, which are covered elsewhere).
 	const s6Projects = [
-		{ lockPath: path.join(repoRoot, 'pnpm-lock.yaml'), importer: '.' },
-		{ lockPath: path.join(repoRoot, 'runtimes', 'pnpm-lock.yaml'), importer: 'server' },
-		{ lockPath: path.join(repoRoot, 'build', 'pnpm-lock.yaml'), importer: '.' },
-		{ lockPath: path.join(repoRoot, 'pnpm-lock.yaml'), importer: 'extensions' },
+		{ lockPath: path.join(repoRoot, 'bun.lock'), importer: '.' },
+		{ lockPath: path.join(repoRoot, 'runtimes', 'bun.lock'), importer: 'server' },
+		{ lockPath: path.join(repoRoot, 'build', 'bun.lock'), importer: '.' },
+		{ lockPath: path.join(repoRoot, 'bun.lock'), importer: 'extensions' },
 	];
-	const s6Importers = new Map<string, Map<string, PnpmLockfilePackageEntry[]>>();
+	const s6Importers = new Map<string, Map<string, BunLockfilePackageEntry[]>>();
 	let s6Seeded = 0;
 	let s6AlreadyResolved = 0;
 	let s6AlreadyPresent = 0;
@@ -1984,11 +1978,11 @@ async function main(): Promise<void> {
 		if (!fs.existsSync(lockPath)) {
 			continue;
 		}
-		let rootPackages: PnpmLockfilePackageEntry[];
+		let rootPackages: BunLockfilePackageEntry[];
 		try {
 			let importers = s6Importers.get(lockPath);
 			if (!importers) {
-				importers = readPnpmLockfileImporters(lockPath);
+				importers = readBunLockfileImporters(lockPath);
 				s6Importers.set(lockPath, importers);
 			}
 			rootPackages = importers.get(importer) ?? [];
@@ -1998,9 +1992,9 @@ async function main(): Promise<void> {
 		}
 		let skipped: Set<string>;
 		try {
-			skipped = readPnpmSkippedPackages(path.dirname(lockPath));
+			skipped = readBunSkippedPackages(path.dirname(lockPath));
 		} catch (err) {
-			console.warn(`  WARN: could not read the packages pnpm skipped in ${path.dirname(lockPath)}: ${(err as Error).message}`);
+			console.warn(`  WARN: could not read the packages bun skipped in ${path.dirname(lockPath)}: ${(err as Error).message}`);
 			skipped = new Set();
 		}
 		for (const meta of rootPackages) {
