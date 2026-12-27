@@ -1,10 +1,5 @@
 ARG WORDCRAFT_VERSION=0.22.0
 
-# Keep npm dependencies cached across application source changes.
-FROM node:24.22.3-bookworm AS dependencies
-WORKDIR /build
-RUN npm install esbuild@0.28.2 --no-audit --no-fund
-
 # Build the editor-only web app from the same release as the native CLI.
 FROM rust:1-slim-trixie@sha256:bdf548b9314415469f081d13981d641e7720fb716ca288af2006993cdf8fd819 AS editor-base
 RUN apt-get update && apt-get install -y --no-install-recommends git clang pkg-config && rustup target add wasm32-unknown-unknown
@@ -158,21 +153,19 @@ COPY --from=wordcraft /web web/wordcraft
 COPY --from=office /editors web/
 
 # Each document gets fresh bindings without pinning a module URL per tab.
-FROM dependencies AS bindings
-RUN --mount=from=downloads,source=/opt/crafts/web,target=/web \
-    node_modules/.bin/esbuild /web/*/*.js --bundle --minify --format=iife --global-name=editor \
-    --banner:js='export default function createEditor() { const moduleUrl = import.meta.url;' \
-    --define:import.meta.url=moduleUrl --footer:js='return editor; }' \
-    --log-override:duplicate-object-key=silent --outdir=/bindings
+FROM oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8 AS bindings
+RUN --network=none --mount=from=downloads,source=/opt/crafts/web,target=/web \
+    bun build /web/*/*.js --root=/web --outdir=/bindings --minify --target=browser --format=cjs \
+    --banner='export default function createEditor() { const moduleUrl = import.meta.url; const module = {};' \
+    --define import.meta.url:moduleUrl --footer='return module.exports; }'
 
 # Bake TextureCraft's default reflections with its own WASM renderer.
 RUN --network=none --mount=from=downloads,source=/opt/crafts/web,target=/web \
-    node --input-type=module <<'EOF'
-import { readFileSync, writeFileSync } from 'node:fs';
+    bun - <<'EOF'
 import createEditor from '/bindings/texturecraft/texturecraft.js';
 const editor = createEditor();
-editor.initSync({ module: readFileSync('/web/texturecraft/texturecraft_bg.wasm') });
-writeFileSync('/bindings/texturecraft/studio.bin', editor.bake_studio());
+editor.initSync({ module: await Bun.file('/web/texturecraft/texturecraft_bg.wasm').arrayBuffer() });
+await Bun.write('/bindings/texturecraft/studio.bin', editor.bake_studio());
 EOF
 FROM downloads AS assets
 COPY --from=bindings /bindings/ web/
