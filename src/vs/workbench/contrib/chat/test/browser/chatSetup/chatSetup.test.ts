@@ -78,39 +78,54 @@ function parseRedirectUrl(url: string): { returnTo: string; redirectHost: string
 suite('buildUpgradeUrlWithRedirect', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
+	test('omits the return URL without a chat extension to handle it', () => {
+		const url = 'https://github.com/github-copilot/upgrade';
+		assert.strictEqual(buildUpgradeUrlWithRedirect(url, 'vswork', undefined, ''), url);
+	});
+
 	test('stable quality uses vscode.dev host', () => {
-		const result = buildUpgradeUrlWithRedirect('https://github.com/github-copilot/upgrade?utm_source=vscode', 'vscode', 'stable');
+		const result = buildUpgradeUrlWithRedirect('https://github.com/github-copilot/upgrade?utm_source=vscode', 'vscode', 'stable', 'GitHub.copilot-chat');
 		const { redirectHost, vscodeUri } = parseRedirectUrl(result);
 		assert.strictEqual(redirectHost, 'vscode.dev');
 		assert.strictEqual(vscodeUri, 'vscode://GitHub.copilot-chat/upgrade-success');
 	});
 
 	test('insider quality uses insiders.vscode.dev host', () => {
-		const result = buildUpgradeUrlWithRedirect('https://github.com/github-copilot/upgrade?utm_source=vscode', 'vscode-insiders', 'insider');
+		const result = buildUpgradeUrlWithRedirect(
+			'https://github.com/github-copilot/upgrade?utm_source=vscode',
+			'vscode-insiders',
+			'insider',
+			'GitHub.copilot-chat'
+		);
 		const { redirectHost, vscodeUri } = parseRedirectUrl(result);
 		assert.strictEqual(redirectHost, 'insiders.vscode.dev');
 		assert.strictEqual(vscodeUri, 'vscode-insiders://GitHub.copilot-chat/upgrade-success');
 	});
 
 	test('undefined quality defaults to insiders.vscode.dev host', () => {
-		const result = buildUpgradeUrlWithRedirect('https://github.com/github-copilot/upgrade?utm_source=vscode', 'code-oss', undefined);
+		const result = buildUpgradeUrlWithRedirect('https://github.com/github-copilot/upgrade?utm_source=vscode', 'code-oss', undefined, 'GitHub.copilot-chat');
 		const { redirectHost, vscodeUri } = parseRedirectUrl(result);
 		assert.strictEqual(redirectHost, 'insiders.vscode.dev');
 		assert.strictEqual(vscodeUri, 'code-oss://GitHub.copilot-chat/upgrade-success');
 	});
 
 	test('appends with & when base URL already has query params', () => {
-		const result = buildUpgradeUrlWithRedirect('https://github.com/github-copilot/upgrade?utm_source=vscode', 'vscode', 'stable');
+		const result = buildUpgradeUrlWithRedirect('https://github.com/github-copilot/upgrade?utm_source=vscode', 'vscode', 'stable', 'GitHub.copilot-chat');
 		assert.ok(result.startsWith('https://github.com/github-copilot/upgrade?utm_source=vscode&return_to='));
 	});
 
 	test('appends with ? when base URL has no query params', () => {
-		const result = buildUpgradeUrlWithRedirect('https://github.com/github-copilot/upgrade', 'vscode', 'stable');
+		const result = buildUpgradeUrlWithRedirect('https://github.com/github-copilot/upgrade', 'vscode', 'stable', 'GitHub.copilot-chat');
 		assert.ok(result.startsWith('https://github.com/github-copilot/upgrade?return_to='));
 	});
 
 	test('GHE URL is handled correctly', () => {
-		const result = buildUpgradeUrlWithRedirect('https://github.example.com/github-copilot/upgrade?utm_source=vscode', 'vscode', 'stable');
+		const result = buildUpgradeUrlWithRedirect(
+			'https://github.example.com/github-copilot/upgrade?utm_source=vscode',
+			'vscode',
+			'stable',
+			'GitHub.copilot-chat'
+		);
 		assert.ok(result.startsWith('https://github.example.com/github-copilot/upgrade?utm_source=vscode&return_to='));
 		const { vscodeUri } = parseRedirectUrl(result);
 		assert.strictEqual(vscodeUri, 'vscode://GitHub.copilot-chat/upgrade-success');

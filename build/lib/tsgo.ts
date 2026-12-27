@@ -5,7 +5,6 @@
 
 import ansiColors from 'ansi-colors';
 import * as cp from 'child_process';
-import { through } from './streams.ts';
 import fancyLog from 'fancy-log';
 import { createRequire } from 'module';
 import * as path from 'path';
@@ -80,16 +79,4 @@ export function spawnTsgo(projectPath: string, config: { taskName: string; noEmi
 			reject(err);
 		});
 	});
-}
-
-export function createTsgoStream(projectPath: string, config: { taskName: string; noEmit?: boolean }): NodeJS.ReadWriteStream {
-	const stream = through();
-
-	spawnTsgo(projectPath, config).then(() => {
-		stream.emit('end');
-	}).catch(err => {
-		stream.emit('error', err);
-	});
-
-	return stream;
 }

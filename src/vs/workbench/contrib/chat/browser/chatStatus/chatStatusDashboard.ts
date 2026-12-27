@@ -56,10 +56,10 @@ import { ILevelUpOpenOptions, LEVEL_UP_ENABLED_SETTING_ID, LevelUpOpenSource, OP
 import { isNewUser } from './chatStatus.js';
 import { IChatStatusItemService, ChatStatusEntry } from './chatStatusItemService.js';
 import { GitHubPaths, IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
-import product from '../../../../../platform/product/common/product.js';
+import { IProductService } from '../../../../../platform/product/common/productService.js';
+import { IDefaultChatAgent } from '../../../../../base/common/product.js';
 import { isCompletionsEnabled } from '../../../../../editor/common/services/completionsEnablement.js';
 
-const defaultChat = product.defaultChatAgent;
 const completionsConfigurationTargets = [
 	ConfigurationTarget.WORKSPACE_FOLDER,
 	ConfigurationTarget.WORKSPACE,
@@ -121,6 +121,7 @@ export interface IChatStatusDashboardOptions {
 }
 
 export class ChatStatusDashboard extends DomWidget {
+	private readonly defaultChat!: IDefaultChatAgent;
 	private static readonly QUICK_SETTINGS_COLLAPSED_KEY = 'chatStatusDashboard.quickSettingsCollapsed';
 
 	readonly element = $('div.chat-status-bar-entry-tooltip');
@@ -132,6 +133,7 @@ export class ChatStatusDashboard extends DomWidget {
 
 	constructor(
 		private readonly options: IChatStatusDashboardOptions | undefined,
+		@IProductService productService: IProductService,
 		@IChatEntitlementService private readonly chatEntitlementService: ChatEntitlementService,
 		@IChatStatusItemService private readonly chatStatusItemService: IChatStatusItemService,
 		@ICommandService private readonly commandService: ICommandService,
@@ -152,6 +154,11 @@ export class ChatStatusDashboard extends DomWidget {
 	) {
 		super();
 
+		if (!productService.defaultChatAgent) {
+			this.element.hidden = true;
+			return;
+		}
+		this.defaultChat = productService.defaultChatAgent;
 		this.render();
 	}
 
@@ -563,7 +570,7 @@ export class ChatStatusDashboard extends DomWidget {
 		if (statusEl) {
 			this._store.add(
 				this.configurationService.onDidChangeConfiguration(e => {
-					if (e.affectsConfiguration(defaultChat.completionsEnablementSetting)) {
+					if (e.affectsConfiguration(this.defaultChat.completionsEnablementSetting)) {
 						statusEl!.textContent = getStatusText();
 					}
 				})
@@ -712,10 +719,10 @@ export class ChatStatusDashboard extends DomWidget {
 				localize(
 					{ key: 'activeDescriptionAnonymous', comment: ['{Locked="]({2})"}', '{Locked="]({3})"}'] },
 					"By continuing with {0} Copilot, you agree to {1}'s [Terms]({2}) and [Privacy Statement]({3})",
-					defaultChat.provider.default.name,
-					defaultChat.provider.default.name,
-					defaultChat.termsStatementUrl,
-					defaultChat.privacyStatementUrl
+					this.defaultChat.provider.default.name,
+					this.defaultChat.provider.default.name,
+					this.defaultChat.termsStatementUrl,
+					this.defaultChat.privacyStatementUrl
 				),
 				{ isTrusted: true }
 			);
@@ -1170,7 +1177,7 @@ export class ChatStatusDashboard extends DomWidget {
 
 			const overriddenHint = globalSetting.appendChild($('span.setting-overridden'));
 			const updateOverriddenHint = () => {
-				const obj = this.configurationService.getValue<Record<string, boolean>>(defaultChat.completionsEnablementSetting);
+				const obj = this.configurationService.getValue<Record<string, boolean>>(this.defaultChat.completionsEnablementSetting);
 				const configuredValue = modeId ? this.findConfiguredCompletionsValue(modeId) : undefined;
 				const hasOverride = modeId && configuredValue && isObject(obj) && Boolean(configuredValue.value[modeId]) !== Boolean(obj['*']);
 				overriddenHint.textContent = hasOverride ? localize('settings.overridden', '(overridden)') : '';
@@ -1244,11 +1251,11 @@ export class ChatStatusDashboard extends DomWidget {
 	}
 
 	private createInlineSuggestionsSetting(container: HTMLElement, label: string, modeId: string | undefined): void {
-		this.createSetting(container, [defaultChat.completionsEnablementSetting], label, this.getCompletionsSettingAccessor(modeId));
+		this.createSetting(container, [this.defaultChat.completionsEnablementSetting], label, this.getCompletionsSettingAccessor(modeId));
 	}
 
 	private createTriStateLanguageSetting(container: HTMLElement, label: string, modeId: string, onStateChange: () => void): void {
-		const settingId = defaultChat.completionsEnablementSetting;
+		const settingId = this.defaultChat.completionsEnablementSetting;
 
 		const getState = (): boolean | 'mixed' => {
 			const configuredValue = this.findConfiguredCompletionsValue(modeId);
@@ -1358,7 +1365,7 @@ export class ChatStatusDashboard extends DomWidget {
 	}
 
 	private findConfiguredCompletionsValues(modeId?: string): { target: ConfigurationTarget; value: Record<string, boolean> }[] {
-		const inspected = this.configurationService.inspect<Record<string, boolean>>(defaultChat.completionsEnablementSetting);
+		const inspected = this.configurationService.inspect<Record<string, boolean>>(this.defaultChat.completionsEnablementSetting);
 		const result: { target: ConfigurationTarget; value: Record<string, boolean> }[] = [];
 		for (const target of completionsConfigurationTargets) {
 			const value = getConfigValueInTarget(inspected, target);
@@ -1370,7 +1377,7 @@ export class ChatStatusDashboard extends DomWidget {
 	}
 
 	private getCompletionsSettingAccessor(modeId = '*'): ISettingsAccessor {
-		const settingId = defaultChat.completionsEnablementSetting;
+		const settingId = this.defaultChat.completionsEnablementSetting;
 
 		return {
 			readSetting: () => isCompletionsEnabled(this.configurationService, modeId),
@@ -1392,8 +1399,8 @@ export class ChatStatusDashboard extends DomWidget {
 	}
 
 	private createNextEditSuggestionsSetting(container: HTMLElement, label: string, completionsSettingAccessor: ISettingsAccessor): void {
-		const nesSettingId = defaultChat.nextEditSuggestionsSetting;
-		const completionsSettingId = defaultChat.completionsEnablementSetting;
+		const nesSettingId = this.defaultChat.nextEditSuggestionsSetting;
+		const completionsSettingId = this.defaultChat.completionsEnablementSetting;
 		const resource = EditorResourceAccessor.getOriginalUri(this.editorService.activeEditor, { supportSideBySide: SideBySideEditor.PRIMARY });
 
 		const checkbox = this.createSetting(container, [nesSettingId, completionsSettingId], label, {
@@ -1501,7 +1508,7 @@ export class ChatStatusDashboard extends DomWidget {
 
 		this._store.add(
 			this.configurationService.onDidChangeConfiguration(e => {
-				if (e.affectsConfiguration(defaultChat.completionsEnablementSetting)) {
+				if (e.affectsConfiguration(this.defaultChat.completionsEnablementSetting)) {
 					button.enabled = isEnabled();
 				}
 				updateIntervalTimer();

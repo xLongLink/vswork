@@ -6,14 +6,12 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
-import { merge } from './streams.ts';
-import { rename } from './gulp/facade.ts';
-import vfs from 'vinyl-fs';
-import * as ext from './extensions.ts';
+import { createHash } from 'node:crypto';
+import extract from 'extract-zip';
+import { fetchGithub, fetchUrl } from './fetch.ts';
 import { getCurrentExtensionTarget, getPlatformSpecificAssetName } from './extensionTarget.ts';
 import fancyLog from 'fancy-log';
 import ansiColors from 'ansi-colors';
-import { Readable, Stream } from 'stream';
 
 export interface IExtensionDefinition {
 	name: string;
@@ -53,12 +51,8 @@ function log(...messages: string[]): void {
 	}
 }
 
-function getExtensionPath(extension: IExtensionDefinition): string {
-	return path.join(root, '.build', 'builtInExtensions', extension.name);
-}
-
-function isUpToDate(extension: IExtensionDefinition): boolean {
-	const packagePath = path.join(getExtensionPath(extension), 'package.json');
+function isUpToDate(destination: string, version: string): boolean {
+	const packagePath = path.join(destination, 'package.json');
 
 	if (!fs.existsSync(packagePath)) {
 		return false;
@@ -68,33 +62,41 @@ function isUpToDate(extension: IExtensionDefinition): boolean {
 
 	try {
 		const diskVersion = JSON.parse(packageContents).version;
-		return (diskVersion === extension.version);
+		return diskVersion === version;
 	} catch (err) {
 		return false;
 	}
 }
 
-function getExtensionDownloadStream(extension: IExtensionDefinition) {
-	let input: Stream;
+const baseHeaders = {
+	'X-Market-Client-Id': 'VSCode Build',
+	'User-Agent': 'VSCode Build',
+	'X-Market-User-Id': '291C1CD0-051A-4123-9B4B-30D60EF52EE2',
+};
 
+async function downloadExtension(extension: IExtensionDefinition) {
+	const { name, version, sha256, repo } = extension;
 	if (extension.vsix) {
-		input = ext.fromVsix(path.join(root, extension.vsix), extension);
-	} else if (extension.platformSpecific) {
-		// A platform-specific extension publishes its VSIX assets on a GitHub release using a
-		// specific asset naming convention, so it is always downloaded from GitHub and never falls
-		// back to the Marketplace (which does not serve those assets) even when a gallery is configured.
-		const asset = resolvePlatformSpecificAsset(extension);
-		if (!asset) {
-			return Readable.from([]);
+		const contents = await fs.promises.readFile(path.resolve(root, extension.vsix));
+		if (createHash('sha256').update(contents).digest('hex') !== sha256) {
+			throw new Error(`Checksum mismatch for ${extension.vsix}`);
 		}
-		input = ext.fromGithub(extension, { asset });
-	} else if (productjson.extensionsGallery?.serviceUrl) {
-		input = ext.fromMarketplace(productjson.extensionsGallery.serviceUrl, extension);
-	} else {
-		input = ext.fromGithub(extension);
+		return contents;
 	}
-
-	return input.pipe(rename(p => p.dirname = `${extension.name}/${p.dirname}`));
+	const serviceUrl = productjson.extensionsGallery?.serviceUrl;
+	if (!extension.platformSpecific && serviceUrl) {
+		const [publisher, id] = name.split('.');
+		return fetchUrl(`${serviceUrl}/publishers/${publisher}/vsextensions/${id}/${version}/vspackage`, {
+			nodeFetchOptions: { headers: baseHeaders }, checksumSha256: sha256
+		});
+	}
+	const asset = extension.platformSpecific ? resolvePlatformSpecificAsset(extension) : undefined;
+	if (extension.platformSpecific && !asset) {
+		return undefined;
+	}
+	return fetchGithub(new URL(repo).pathname, {
+		version, name: asset ? asset.assetName : name => name.endsWith('.vsix'), checksumSha256: asset?.sha256 ?? sha256
+	});
 }
 
 function resolvePlatformSpecificAsset(extension: IExtensionDefinition): { assetName: string; sha256: string } | undefined {
@@ -116,62 +118,80 @@ function resolvePlatformSpecificAsset(extension: IExtensionDefinition): { assetN
 	return { assetName: getPlatformSpecificAssetName(extension.name, target), sha256 };
 }
 
-export function getExtensionStream(extension: IExtensionDefinition) {
-	// if the extension exists on disk, use those files instead of downloading anew
-	if (isUpToDate(extension)) {
-		log('[extensions]', `${extension.name}@${extension.version} up to date`, ansiColors.green('✔︎'));
-		return vfs.src(['**'], { cwd: getExtensionPath(extension), dot: true })
-			.pipe(rename(p => p.dirname = `${extension.name}/${p.dirname}`));
+export async function ensureBuiltInExtension(extension: IExtensionDefinition, parent = path.join(root, '.build', 'builtInExtensions')): Promise<string | undefined> {
+	if (!/^[\w-]+\.[\w-]+$/.test(extension.name)) {
+		throw new Error(`Invalid built-in extension name: ${extension.name}`);
 	}
-
-	return getExtensionDownloadStream(extension);
+	const destination = path.join(parent, extension.name);
+	if (isUpToDate(destination, extension.version)) {
+		return destination;
+	}
+	log('Downloading extension:', extension.name, extension.version);
+	const contents = await downloadExtension(extension);
+	if (!contents) {
+		return undefined;
+	}
+	await fs.promises.mkdir(parent, { recursive: true });
+	const temp = await fs.promises.mkdtemp(path.join(parent, '.vsix-'));
+	try {
+		const archive = path.join(temp, 'download.vsix');
+		const dir = path.join(temp, 'unpacked');
+		await fs.promises.writeFile(archive, contents);
+		await extract(archive, {
+			dir,
+			onEntry(entry) {
+				if (((entry.externalFileAttributes >>> 16) & fs.constants.S_IFMT) === fs.constants.S_IFLNK) {
+					throw new Error(`Unexpected symlink in ${extension.name}: ${entry.fileName}`);
+				}
+			}
+		});
+		const source = path.join(dir, 'extension');
+		const manifest = path.join(source, 'package.json');
+		const data = JSON.parse(await fs.promises.readFile(manifest, 'utf8'));
+		if (data.version !== extension.version) {
+			throw new Error(`Unexpected version for ${extension.name}: ${data.version}`);
+		}
+		data.__metadata = extension.metadata;
+		await fs.promises.writeFile(manifest, JSON.stringify(data, null, 2));
+		await fs.promises.rm(destination, { recursive: true, force: true, maxRetries: 3 });
+		await fs.promises.rename(source, destination);
+		return destination;
+	} finally {
+		await fs.promises.rm(temp, { recursive: true, force: true });
+	}
 }
 
-function syncMarketplaceExtension(extension: IExtensionDefinition): Stream {
-	const galleryServiceUrl = productjson.extensionsGallery?.serviceUrl;
-	const source = ansiColors.blue(galleryServiceUrl ? '[marketplace]' : '[github]');
-	if (isUpToDate(extension)) {
-		log(source, `${extension.name}@${extension.version}`, ansiColors.green('✔︎'));
-		return Readable.from([]);
-	}
-
-	fs.rmSync(getExtensionPath(extension), { recursive: true, force: true, maxRetries: 3 });
-
-	return getExtensionDownloadStream(extension)
-		.pipe(vfs.dest('.build/builtInExtensions'))
-		.on('end', () => log(source, extension.name, ansiColors.green('✔︎')));
-}
-
-function syncExtension(extension: IExtensionDefinition, controlState: 'disabled' | 'marketplace'): Stream {
+async function syncExtension(extension: IExtensionDefinition, controlState: 'disabled' | 'marketplace'): Promise<void> {
 	if (extension.platforms) {
 		const platforms = new Set(extension.platforms);
 
 		if (!platforms.has(process.platform)) {
 			log(ansiColors.gray('[skip]'), `${extension.name}@${extension.version}: Platform '${process.platform}' not supported: [${extension.platforms}]`, ansiColors.green('✔︎'));
-			return Readable.from([]);
+			return;
 		}
 	}
 
 	switch (controlState) {
 		case 'disabled':
 			log(ansiColors.blue('[disabled]'), ansiColors.gray(extension.name));
-			return Readable.from([]);
+			return;
 
 		case 'marketplace':
-			return syncMarketplaceExtension(extension);
+			await ensureBuiltInExtension(extension);
+			return;
 
 		default:
 			if (!fs.existsSync(controlState)) {
 				log(ansiColors.red(`Error: Built-in extension '${extension.name}' is configured to run from '${controlState}' but that path does not exist.`));
-				return Readable.from([]);
+				return;
 
 			} else if (!fs.existsSync(path.join(controlState, 'package.json'))) {
 				log(ansiColors.red(`Error: Built-in extension '${extension.name}' is configured to run from '${controlState}' but there is no 'package.json' file in that directory.`));
-				return Readable.from([]);
+				return;
 			}
 
 			log(ansiColors.blue('[local]'), `${extension.name}: ${ansiColors.cyan(controlState)}`, ansiColors.green('✔︎'));
-			return Readable.from([]);
+			return;
 	}
 }
 
@@ -192,27 +212,23 @@ function writeControlFile(control: IControlFile): void {
 	fs.writeFileSync(controlFilePath, JSON.stringify(control, null, 2));
 }
 
-export function getBuiltInExtensions(): Promise<void> {
+export async function getBuiltInExtensions(): Promise<void> {
 	log('Synchronizing built-in extensions...');
 	log(`You can manage built-in extensions with the ${ansiColors.cyan('--builtin')} flag`);
 
 	const control = readControlFile();
-	const streams: Stream[] = [];
+	const tasks: Promise<void>[] = [];
 
 	for (const extension of [...builtInExtensions, ...webBuiltInExtensions]) {
 		const controlState = control[extension.name] || 'marketplace';
 		control[extension.name] = controlState;
 
-		streams.push(syncExtension(extension, controlState));
+		tasks.push(syncExtension(extension, controlState));
 	}
 
 	writeControlFile(control);
 
-	return new Promise((resolve, reject) => {
-		merge(streams)
-			.on('error', reject)
-			.on('end', resolve);
-	});
+	await Promise.all(tasks);
 }
 
 if (import.meta.main) {

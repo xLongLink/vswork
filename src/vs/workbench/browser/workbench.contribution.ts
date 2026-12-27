@@ -433,16 +433,16 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 				'type': 'string',
 				'enum': [ModernUIDensity.Default, ModernUIDensity.Compact],
 				'enumDescriptions': [
-					localize('windowDensityLayout.default', 'Uses the standard spacing between workbench parts and a taller title bar in the Agents window.'),
+					localize('windowDensityLayout.default', 'Uses the standard spacing between workbench parts.'),
 					localize(
 						'windowDensityLayout.compact',
-						'Removes the gaps between workbench parts and reduces their internal spacing to provide more room for content. Uses a shorter title bar in the Agents window.'
+						'Removes the gaps between workbench parts and reduces their internal spacing to provide more room for content.'
 					)
 				],
 				'default': ModernUIDensity.Default,
 				'markdownDescription': localize(
 					{ key: 'windowDensityLayout', comment: ['{0} is a placeholder for a setting identifier.'] },
-					'Controls the spacing density of the workbench layout. Applies in the Agents window and when {0} is enabled in the editor window.',
+					'Controls the spacing density of the workbench layout when {0} is enabled.',
 					'`#workbench.experimental.modernUI#`'
 				),
 				layoutOverridable: true
@@ -1249,7 +1249,7 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 				'default': true,
 				'description': localize(
 					'modernUI',
-					'Controls whether the Modern UI Update is enabled. When on, the side bars and bottom panel are shown as floating cards with rounded corners and gaps, and a set of refreshed workbench styles is applied, matching the Agents window design.'
+					'Controls whether the Modern UI Update is enabled. When on, the side bars and bottom panel are shown as floating cards with rounded corners and gaps.'
 				),
 				experiment: { mode: 'auto' }
 			},
@@ -1270,7 +1270,7 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 				included: isNative,
 				markdownDescription: localize(
 					{ key: 'modernUIFrostedGlass', comment: ['{0} and {1} are placeholders for setting identifiers.'] },
-					"Adds a softly blurred background to menus, the Command Palette, and other pop-ups. Available in the Agents window and in editor windows with {0} enabled. Always respects reduced transparency in your operating system's accessibility settings, as well as {1}. Uses solid backgrounds in high contrast themes or when the effect isn't supported. Turn this off if you notice display or performance issues. Your operating system's own menus and dialogs are unchanged.",
+					"Adds a softly blurred background to menus, the Command Palette, and other pop-ups when {0} is enabled. Always respects reduced transparency in your operating system's accessibility settings, as well as {1}. Uses solid backgrounds in high contrast themes or when the effect isn't supported. Turn this off if you notice display or performance issues. Your operating system's own menus and dialogs are unchanged.",
 					'`#workbench.experimental.modernUI#`',
 					'`#workbench.reduceTransparency#`'
 				)

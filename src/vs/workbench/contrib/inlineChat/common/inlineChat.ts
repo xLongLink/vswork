@@ -5,9 +5,7 @@
 
 import { localize } from '../../../../nls.js';
 import { MenuId } from '../../../../platform/actions/common/actions.js';
-import { Extensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
 import { ContextKeyExpr, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
-import { Registry } from '../../../../platform/registry/common/platform.js';
 import {
 	diffInserted,
 	diffRemoved,
@@ -32,50 +30,6 @@ export const enum InlineChatConfigKeys {
 	FixDiagnostics = 'inlineChat.fixDiagnostics',
 	AskInChat = 'inlineChat.askInChat'
 }
-
-Registry.as<IConfigurationRegistry>(Extensions.Configuration).registerConfiguration({
-	id: 'editor',
-	properties: {
-		[InlineChatConfigKeys.NotebookAgent]: {
-			markdownDescription: localize('notebookAgent', 'Enable agent-like behavior for inline chat widget in notebooks.'),
-			default: false,
-			type: 'boolean',
-			tags: ['experimental'],
-			experiment: {
-				mode: 'startup'
-			}
-		},
-		[InlineChatConfigKeys.Affordance]: {
-			description: localize('affordance', 'Controls whether an inline chat affordance is shown when text is selected.'),
-			default: 'off',
-			type: 'string',
-			enum: ['off', 'editor'],
-			enumDescriptions: [
-				localize('affordance.off', 'No affordance is shown.'),
-				localize('affordance.editor', 'Show an affordance in the editor at the cursor position.')
-			],
-			experiment: {
-				mode: 'auto'
-			},
-			tags: ['experimental'],
-			agentsWindow: { default: 'editor' }
-		},
-		[InlineChatConfigKeys.FixDiagnostics]: {
-			description: localize('fixDiagnostics', 'Controls whether the Fix action is shown for diagnostics in the editor.'),
-			default: true,
-			type: 'boolean',
-			experiment: {
-				mode: 'auto'
-			},
-			tags: ['experimental']
-		},
-		[InlineChatConfigKeys.AskInChat]: {
-			description: localize('askInChat', 'Controls whether files in a chat editing session use Ask in Chat instead of Inline Chat.'),
-			default: true,
-			type: 'boolean'
-		}
-	}
-});
 
 export const INLINE_CHAT_ID = 'editor.contrib.inlineChatController';
 

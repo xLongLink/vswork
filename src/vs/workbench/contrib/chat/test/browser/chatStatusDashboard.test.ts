@@ -20,7 +20,8 @@ import { IDefaultAccountService } from '../../../../../platform/defaultAccount/c
 import { IMarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
 import { INotificationService } from '../../../../../platform/notification/common/notification.js';
 import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import product from '../../../../../platform/product/common/product.js';
+import { IProductService } from '../../../../../platform/product/common/productService.js';
+import { testChatAgent as defaultChat } from '../../../../test/common/testChatAgent.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { TestExperimentTriggerTelemetryService } from '../../../../../platform/telemetry/test/common/experimentTriggerTestUtils.js';
 import { ChatEntitlement, IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
@@ -266,6 +267,7 @@ suite('ChatStatusDashboard', () => {
 		);
 
 		instantiationService.stub(IChatEntitlementService, entitlementService);
+		instantiationService.stub(IProductService, { defaultChatAgent: defaultChat });
 		instantiationService.stub(IChatStatusItemService, {
 			_serviceBrand: undefined,
 			onDidChange: Event.None,
@@ -364,9 +366,6 @@ suite('ChatStatusDashboard', () => {
 	}
 
 	test('preserves inline suggestion language setting state across writes', async () => {
-		const defaultChat = product.defaultChatAgent;
-		assert.ok(defaultChat);
-
 		const configurationService = new TestCompletionsConfigurationService(
 			defaultChat.completionsEnablementSetting,
 			{ '*': true, markdown: false },
@@ -488,9 +487,6 @@ suite('ChatStatusDashboard', () => {
 	});
 
 	test('removes inherited language overrides from every configured scope', async () => {
-		const defaultChat = product.defaultChatAgent;
-		assert.ok(defaultChat);
-
 		const configurationService = new TestCompletionsConfigurationService(
 			defaultChat.completionsEnablementSetting,
 			{ '*': true, markdown: false },
@@ -549,9 +545,6 @@ suite('ChatStatusDashboard', () => {
 	});
 
 	test('restores the override hint when the final queued write fails', async () => {
-		const defaultChat = product.defaultChatAgent;
-		assert.ok(defaultChat);
-
 		const configurationService = new TestCompletionsConfigurationService(
 			defaultChat.completionsEnablementSetting,
 			{ '*': true, markdown: false },

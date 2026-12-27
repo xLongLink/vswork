@@ -7,9 +7,7 @@ import { ILocalGitService } from '../../../../platform/git/common/localGitServic
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { registerSharedProcessRemoteService } from '../../../../platform/ipc/electron-browser/services.js';
 import { IPluginGitService } from '../common/plugins/pluginGitService.js';
-import { AgentHostEditorActivity, IAgentHostEditorActivityService } from './agentSessions/agentHostEditorActivity.js';
 import { NativePluginGitCommandService } from './pluginGitCommandService.js';
 
 registerSingleton(IPluginGitService, NativePluginGitCommandService, InstantiationType.Delayed);
-registerSingleton(IAgentHostEditorActivityService, AgentHostEditorActivity, InstantiationType.Delayed);
 registerSharedProcessRemoteService(ILocalGitService, 'localGit');

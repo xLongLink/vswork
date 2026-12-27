@@ -39,110 +39,6 @@
     ],
     "policies": [
         {
-            "key": "chat.agent.sandbox.allowUnsandboxedCommands",
-            "name": "ChatAgentSandboxAllowUnsandboxedCommands",
-            "category": "IntegratedTerminal",
-            "minimumVersion": "1.116",
-            "localization": {
-                "description": {
-                    "key": "agentSandbox.allowUnsandboxedCommandsPolicy",
-                    "value": "Deprecated. Controls whether Local agent terminal commands can run outside the sandbox after user confirmation when sandbox restrictions would block the command. Use the sandbox.allowBypass managed setting to control sandbox bypass in Copilot Agent Host."
-                }
-            },
-            "type": "boolean",
-            "default": true,
-            "included": true,
-            "agentHost": {
-                "status": "notApplicable"
-            }
-        },
-        {
-            "key": "chat.agent.sandbox.enabled",
-            "name": "ChatAgentSandboxEnabled",
-            "category": "IntegratedTerminal",
-            "minimumVersion": "1.116",
-            "localization": {
-                "description": {
-                    "key": "agentSandbox.enabledPolicy",
-                    "value": "Deprecated. Controls whether the Local agent uses sandboxing to restrict what tools can do. In Copilot Agent Host, this legacy policy supplies an overridable sandbox default, not a mandatory requirement. Use the runtime-native sandbox.enabled managed setting to require sandboxing in Copilot Agent Host."
-                },
-                "enumDescriptions": [
-                    {
-                        "key": "agentSandbox.enabledSetting.offDescription",
-                        "value": "Disable sandboxing for agent mode tools."
-                    },
-                    {
-                        "key": "agentSandbox.enabledSetting.onDescription",
-                        "value": "Enable sandboxing for agent mode tools."
-                    }
-                ]
-            },
-            "type": "string",
-            "default": "off",
-            "enum": [
-                "off",
-                "on"
-            ],
-            "included": true,
-            "agentHost": {
-                "status": "notApplicable"
-            }
-        },
-        {
-            "key": "chat.agent.sandbox.network.allowNetwork",
-            "name": "ChatAgentSandboxAllowNetwork",
-            "category": "IntegratedTerminal",
-            "minimumVersion": "1.127",
-            "localization": {
-                "description": {
-                    "key": "agentSandbox.allowNetworkPolicy",
-                    "value": "Deprecated. Controls whether the Local agent sandbox allows outbound connections to all network domains while preserving file system restrictions. Use the sandbox.userPolicy.network.allowOutbound managed setting to enforce outbound network restrictions in Copilot Agent Host."
-                }
-            },
-            "type": "boolean",
-            "default": true,
-            "included": true,
-            "agentHost": {
-                "status": "notApplicable"
-            }
-        },
-        {
-            "key": "chat.temporaryDefaultToLocalHarness",
-            "name": "ChatTemporaryDefaultToLocalHarness",
-            "category": "InteractiveSession",
-            "minimumVersion": "1.142",
-            "localization": {
-                "description": {
-                    "key": "chat.temporaryDefaultToLocalHarness.policy",
-                    "value": "Temporarily keeps Local available and prevents automatic selection of the Copilot harness, overriding rollout settings and managed sandbox and permission routing. Local does not enforce runtime-only sandbox and permission settings."
-                }
-            },
-            "type": "boolean",
-            "default": false,
-            "included": false,
-            "agentHost": {
-                "status": "enforced"
-            }
-        },
-        {
-            "key": "chat.tools.terminal.enableAutoApprove",
-            "name": "ChatToolsTerminalEnableAutoApprove",
-            "category": "IntegratedTerminal",
-            "minimumVersion": "1.104",
-            "localization": {
-                "description": {
-                    "key": "autoApproveMode.description",
-                    "value": "Controls whether to allow auto approval in the run in terminal tool."
-                }
-            },
-            "type": "boolean",
-            "default": true,
-            "included": true,
-            "agentHost": {
-                "status": "partial"
-            }
-        },
-        {
             "key": "extensions.allowed",
             "name": "AllowedExtensions",
             "category": "Extensions",
@@ -429,24 +325,6 @@
             },
             "type": "boolean",
             "default": false,
-            "included": true,
-            "agentHost": {
-                "status": "enforced"
-            }
-        },
-        {
-            "key": "workbench.browser.enableChatTools",
-            "name": "BrowserChatTools",
-            "category": "InteractiveSession",
-            "minimumVersion": "1.110",
-            "localization": {
-                "description": {
-                    "key": "browser.enableChatTools",
-                    "value": "When enabled, chat agents can use browser tools to open and interact with pages in the Integrated Browser."
-                }
-            },
-            "type": "boolean",
-            "default": true,
             "included": true,
             "agentHost": {
                 "status": "enforced"

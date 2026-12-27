@@ -54,6 +54,7 @@ import {
 import { AbstractPolicyService, IPolicyService, PolicyDefinition, PolicyValue, PolicyValueSource } from '../../../../../platform/policy/common/policy.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { TestContextService, TestProductService, TestStorageService } from '../../../../test/common/workbenchTestServices.js';
+import { testChatAgent } from '../../../../test/common/testChatAgent.js';
 import { getComputedDefaultSessionType, getDefaultNewChatSessionType } from '../../../../contrib/chat/common/constants.js';
 import { localChatSessionType, SessionType } from '../../../../contrib/chat/common/chatSessionsService.js';
 import { storeUserSelectedSessionType } from '../../../../contrib/chat/common/chatSessionTypePreference.js';
@@ -130,6 +131,18 @@ suite('AccountPolicyService', () => {
 		'title': 'a',
 		'type': 'object',
 		'properties': {
+			[TemporaryDefaultToLocalHarnessSettingId]: {
+				type: 'boolean',
+				default: false,
+				policy: {
+					name: 'ChatTemporaryDefaultToLocalHarness',
+					category: PolicyCategory.InteractiveSession,
+					minimumVersion: '1.142',
+					localization: { description: { key: '', value: '' } },
+					value: managedSettingValue(COPILOT_TEMPORARY_DEFAULT_TO_LOCAL_HARNESS_KEY),
+					managedSettings: { [COPILOT_TEMPORARY_DEFAULT_TO_LOCAL_HARNESS_KEY]: { type: 'boolean' } }
+				}
+			},
 			'setting.A': {
 				'type': 'string',
 				'default': 'defaultValueA',
@@ -1456,7 +1469,7 @@ suite('AccountPolicyService', () => {
 					return accountInitialized.p;
 				}
 			})(BASE_DEFAULT_ACCOUNT);
-			const accountService = disposables.add(new DefaultAccountService(TestProductService));
+			const accountService = disposables.add(new DefaultAccountService({ ...TestProductService, defaultChatAgent: testChatAgent }));
 			accountService.setDefaultAccountProvider(provider);
 			const managed = disposables.add(new FakeManagedPolicyService());
 			if (scenario === 'unresolved' || scenario === 'signedOut') {
@@ -1558,7 +1571,7 @@ suite('AccountPolicyService', () => {
 						}
 						return account;
 					}
-				})(TestProductService)
+				})({ ...TestProductService, defaultChatAgent: testChatAgent })
 			);
 			accountService.setDefaultAccountProvider(
 				new (class extends DefaultAccountProvider {
