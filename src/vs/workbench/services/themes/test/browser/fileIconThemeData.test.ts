@@ -84,7 +84,7 @@ suite('FileIconThemeData', () => {
 	}
 
 	test('modern themes have matching coverage and glyphs, with legible monochrome logo cutouts', async () => {
-		const directory = URI.joinPath(FileAccess.asFileUri(''), '../extensions/theme-modern-icons/fileicons');
+		const directory = URI.joinPath(FileAccess.asFileUri(''), '../src/extensions/theme-modern-icons/fileicons');
 		interface ModernIconTheme {
 			readonly fileExtensions: Record<string, string>;
 			readonly iconDefinitions: Record<string, { iconPath: string; iconMaskPath?: string }>;
@@ -198,7 +198,7 @@ suite('FileIconThemeData', () => {
 	});
 
 	test('modern color icon tints remain visible on dark and light surfaces', async () => {
-		const directory = URI.joinPath(FileAccess.asFileUri(''), '../extensions/theme-modern-icons/fileicons');
+		const directory = URI.joinPath(FileAccess.asFileUri(''), '../src/extensions/theme-modern-icons/fileicons');
 		interface ModernIconTheme {
 			readonly iconDefinitions: Record<string, { iconPath: string }>;
 		}
@@ -238,7 +238,7 @@ suite('FileIconThemeData', () => {
 	});
 
 	test('modern Windows icons have transparent gaps at file-icon size', async () => {
-		const directory = URI.joinPath(FileAccess.asFileUri(''), '../extensions/theme-modern-icons/fileicons');
+		const directory = URI.joinPath(FileAccess.asFileUri(''), '../src/extensions/theme-modern-icons/fileicons');
 		const results = await Promise.all(
 			['images/windows.svg', 'images-color/windows.svg'].map(async path => {
 				const pixels = await rasterizeIcon(directory, path, 16);
@@ -272,7 +272,7 @@ suite('FileIconThemeData', () => {
 	});
 
 	test('modern logo tiles and text marks use consistent optical bounds', async () => {
-		const directory = URI.joinPath(FileAccess.asFileUri(''), '../extensions/theme-modern-icons/fileicons');
+		const directory = URI.joinPath(FileAccess.asFileUri(''), '../src/extensions/theme-modern-icons/fileicons');
 		const alphaBounds = async (path: string) => {
 			const size = 160;
 			const pixels = await rasterizeIcon(directory, path, size);
@@ -331,7 +331,7 @@ suite('FileIconThemeData', () => {
 	});
 
 	test('modern TypeScript and JavaScript tiles match their monochrome cutouts', async () => {
-		const directory = URI.joinPath(FileAccess.asFileUri(''), '../extensions/theme-modern-icons/fileicons');
+		const directory = URI.joinPath(FileAccess.asFileUri(''), '../src/extensions/theme-modern-icons/fileicons');
 		const paths = ['images-color/javascript.svg', 'images/javascript.svg', 'images-color/typescript.svg', 'images/typescript.svg'];
 		// Color fills and masks can rasterize their edges differently.
 		const documents = await Promise.all(
@@ -508,7 +508,7 @@ suite('FileIconThemeData', () => {
 	});
 
 	test('modern color ignore icons keep their logos while their slashes follow the foreground', async () => {
-		const directory = URI.joinPath(FileAccess.asFileUri(''), '../extensions/theme-modern-icons/fileicons');
+		const directory = URI.joinPath(FileAccess.asFileUri(''), '../src/extensions/theme-modern-icons/fileicons');
 		const location = URI.joinPath(directory, 'vscode-modern-color-icons-icon-theme.json');
 		const document: {
 			fileNames: Record<string, string>;
@@ -590,7 +590,7 @@ suite('FileIconThemeData', () => {
 	});
 
 	test('modern color CSS, Less, JavaScript and TypeScript icons render their selected artwork and mappings', async () => {
-		const directory = URI.joinPath(FileAccess.asFileUri(''), '../extensions/theme-modern-icons/fileicons');
+		const directory = URI.joinPath(FileAccess.asFileUri(''), '../src/extensions/theme-modern-icons/fileicons');
 		const location = URI.joinPath(directory, 'vscode-modern-color-icons-icon-theme.json');
 		const document: {
 			fileExtensions: Record<string, string>;
