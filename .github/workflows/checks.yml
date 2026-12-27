@@ -14,6 +14,8 @@ on:
       - '**/.npmrc'
       - '**/*.patch'
       - 'build/lib/electron*'
+      - 'build/lib/date.ts'
+      - 'build/lib/prepareClient.ts'
       - 'build/checksums/**'
       - 'build/next/**'
       - 'build/ripple/**'
