@@ -3,10 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-const path = require('path');
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
 const WarningsToErrorsPlugin = require('warnings-to-errors-webpack-plugin');
 
-module.exports = {
+export default {
 	mode: 'production',
 	entry: {
 		'core': './core.js',
@@ -15,7 +18,7 @@ module.exports = {
 	output: {
 		globalObject: 'self',
 		filename: '[name].bundle.js',
-		path: path.resolve(__dirname, './dist')
+		path: path.resolve(import.meta.dirname, './dist')
 	},
 	module: {
 		rules: [
@@ -39,7 +42,7 @@ module.exports = {
 	},
 	resolve: {
 		alias: {
-			'monaco-editor-core': path.resolve(__dirname, '../../out-monaco-editor-core/esm/vs/editor/editor.main.js'),
+			'monaco-editor-core': path.resolve(import.meta.dirname, '../../out-monaco-editor-core/esm/vs/editor/editor.main.js'),
 		}
 	},
 	stats: {

@@ -484,7 +484,7 @@
 			"type": "node",
 			"request": "launch",
 			"name": "HTML Server Unit Tests",
-			"program": "${workspaceFolder}/extensions/html-language-features/server/test/index.js",
+			"program": "${workspaceFolder}/extensions/html-language-features/server/test/index.mts",
 			"stopOnEntry": false,
 			"cwd": "${workspaceFolder}/extensions/html-language-features/server",
 			"outFiles": [
@@ -499,7 +499,7 @@
 			"type": "node",
 			"request": "launch",
 			"name": "CSS Server Unit Tests",
-			"program": "${workspaceFolder}/extensions/css-language-features/server/test/index.js",
+			"program": "${workspaceFolder}/extensions/css-language-features/server/test/index.mts",
 			"stopOnEntry": false,
 			"cwd": "${workspaceFolder}/extensions/css-language-features/server",
 			"outFiles": [
@@ -612,7 +612,7 @@
 			"type": "node",
 			"request": "launch",
 			"name": "Launch Smoke Test",
-			"program": "${workspaceFolder}/test/smoke/test/index.js",
+			"program": "${workspaceFolder}/test/smoke/test/index.mts",
 			"cwd": "${workspaceFolder}/test/smoke",
 			"timeout": 240000,
 			"args": [

@@ -3,8 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// @ts-check
-
 /**
  * Compile .scenario.md files into .commands.json using Copilot CLI.
  *
@@ -16,14 +14,14 @@
  * 5. Writes the compiled commands to a .commands.json file
  *
  * Usage:
- *   node generate.cjs                    # compile all scenarios
- *   node generate.cjs 01-repo-picker     # compile matching scenario(s)
+ *   node generate.mts                    # compile all scenarios
+ *   node generate.mts 01-repo-picker     # compile matching scenario(s)
  */
 
-const fs = require('fs');
-const path = require('path');
-const cp = require('child_process');
-const {
+import fs from 'node:fs';
+import path from 'node:path';
+import cp from 'node:child_process';
+import {
 	APP_ROOT,
 	discoverScenarios,
 	runPlaywrightCli,
@@ -31,7 +29,7 @@ const {
 	startServer,
 	waitForServer,
 	commandsPathForScenario,
-} = require('./common.cjs');
+} from './common.mts';
 
 const PORT = 9100 + Math.floor(Math.random() * 900);
 const BASE_URL = `http://localhost:${PORT}/?skip-sessions-welcome`;
@@ -71,7 +69,7 @@ const SYSTEM_PROMPT = [
 // Ask Copilot CLI to translate a step
 // ---------------------------------------------------------------------------
 
-function askCopilot(step, snapshot) {
+function askCopilot(step: string, snapshot: string) {
 	const prompt = `Snapshot:\n\`\`\`\n${snapshot}\n\`\`\`\n\nStep: ${step}\n\nOutput the semantic commands:`;
 
 	const result = cp.spawnSync('copilot', ['-p', `${SYSTEM_PROMPT}\n\n${prompt}`, '--model', 'claude-sonnet-4.6'], {
@@ -97,7 +95,7 @@ function askCopilot(step, snapshot) {
 // Resolve a semantic command to a ref-based command using a snapshot
 // ---------------------------------------------------------------------------
 
-function resolveSemanticCommand(cmd, snapshotText) {
+function resolveSemanticCommand(cmd: string, snapshotText: string) {
 	// Match: <action> <role> "<label>"
 	const match = cmd.match(/^(click|focus)\s+(\w+)\s+"([^"]+)"$/);
 	if (!match) { return cmd; }
@@ -126,7 +124,7 @@ function resolveSemanticCommand(cmd, snapshotText) {
 // Compile a single scenario
 // ---------------------------------------------------------------------------
 
-function compileScenario(scenario) {
+function compileScenario(scenario: ReturnType<typeof discoverScenarios>[number]) {
 	console.log(`\n▶ Compiling: ${scenario.name}`);
 
 	const compiledSteps = [];
@@ -162,8 +160,9 @@ function compileScenario(scenario) {
 
 			cp.spawnSync('sleep', ['1']);
 		} catch (err) {
-			console.error(`    ✗ ${err.message}`);
-			compiledSteps.push({ description: step, commands: [], error: err.message });
+			const message = err instanceof Error ? err.message : String(err);
+			console.error(`    ✗ ${message}`);
+			compiledSteps.push({ description: step, commands: [], error: message });
 		}
 	}
 
@@ -235,7 +234,7 @@ async function main() {
 	console.log('\nDone.');
 }
 
-function cleanup(server) {
+function cleanup(server: cp.ChildProcess) {
 	runPlaywrightCli('close');
 	server.kill('SIGTERM');
 }

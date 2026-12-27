@@ -6,9 +6,9 @@
   "private": true,
   "scripts": {
     "compile": "node ../../node_modules/typescript/bin/tsc6",
-    "bundle-webpack": "webpack --config ./webpack.config.js --bail",
-    "esm-check": "node esm-check/esm-check.js",
-    "test": "node runner.js"
+    "bundle-webpack": "webpack --config ./webpack.config.mts --bail",
+    "esm-check": "node esm-check/esm-check.mts",
+    "test": "node runner.mts"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",
