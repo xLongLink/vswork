@@ -11,9 +11,9 @@ import { test } from 'node:test';
 const { selectShard } = createRequire(import.meta.url)('../../test/unit/electron/testFiles.ts');
 
 test('Electron shards cover each file once regardless of discovery order and separate slow files', () => {
-	const files = ['slow', 'new', 'fast', 'slowest', 'empty', 'another'];
+	const files = ['slow', 'new', 'fast', 'slowest', 'empty', 'another', 'small', 'large'];
 	const timings = { slow: 900, slowest: 1000, fast: 50, empty: 0 };
-	for (const count of [1, 2, 4, 6]) {
+	for (const count of [1, 2, 4, 6, 8]) {
 		const shards = Array.from({ length: count }, (_, i) =>
 			[...selectShard(i % 2 ? files.toReversed() : files, `${i + 1}/${count}`, timings)]);
 		assert.deepEqual(shards.flat().sort(), files.toSorted());
