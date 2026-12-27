@@ -10,7 +10,7 @@ import { SourceMapConsumer } from 'source-map';
 export const desktopWorkbenchEntryPoint = 'vs/workbench/workbench.desktop.main';
 export const bundleAssetLoaders = { '.ttf': 'file', '.svg': 'file', '.png': 'file', '.sh': 'file' } satisfies Record<string, esbuild.Loader>;
 
-const fileHeader = `/*!--------------------------------------------------------
+export const fileHeader = `/*!--------------------------------------------------------
  * Copyright (C) Microsoft Corporation. All rights reserved.
  *--------------------------------------------------------*/`;
 

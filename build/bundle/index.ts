@@ -17,11 +17,11 @@ import packageJson from '../../package.json' with { type: 'json' };
 import { copyResources } from './resources.ts';
 import { optimizeSvgFiles } from './svg.ts';
 import { assertOneByteStartupBundle, bundleAssetLoaders, desktopWorkbenchEntryPoint, getBundleOptions } from './bundle.ts';
-import { compileStandaloneFiles } from './standalone.ts';
+import { compileEarlyBootstraps, compileStandaloneFiles } from './standalone.ts';
 import { copyMobileLibraries, mobileDirectory, mobilePlugin, mobileQuality, packageMobileExtensions, prepareMobile, writeMobileManifest } from './mobile.ts';
 import { parseArgs } from 'node:util';
 import { bundleDirectory, getBootstrapEntryPointsForTarget, getEntryPointsForTarget, getCssBundleEntryPointsForTarget, isBundleTarget, isExtensionHostBundle, type BuildTarget } from './targets.ts';
-import { cssExternalPlugin, inlineMinimistPlugin, mainImplExternalPlugin, fileContentMapperPlugin } from './plugins.ts';
+import { cssExternalPlugin, inlineMinimistPlugin, fileContentMapperPlugin } from './plugins.ts';
 
 const REPO_ROOT = path.dirname(path.dirname(import.meta.dirname));
 const commit = getVersion(REPO_ROOT);
@@ -113,21 +113,21 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 		buildResults.push(...await Promise.all([...groups].map(([css, entries]) => bundleEntries(entries, css))));
 	}
 
-	// Bundle bootstrap files (with minimist inlined) directly from TypeScript source
-	for (const entry of bootstrapEntryPoints) {
+	const { early, localized } = Object.groupBy(bootstrapEntryPoints, entry =>
+		entry === 'main' || entry === 'bootstrap-fork' ? 'early' : 'localized');
+	if (early) {
+		await compileEarlyBootstraps(early.map(entry => path.join(REPO_ROOT, SRC_DIR, `${entry}.ts`)), outDirPath, doMinify, sourceMaps, sourceMapBaseUrl);
+	}
+
+	for (const entry of localized ?? []) {
 		const entryPath = path.join(REPO_ROOT, SRC_DIR, `${entry}.ts`);
 		const outPath = path.join(REPO_ROOT, outDir, `${entry}.js`);
-
-		const bootstrapPlugins: esbuild.Plugin[] = [localization, inlineMinimistPlugin(), contentMapperPlugin];
-		if (entry === 'main') {
-			bootstrapPlugins.push(mainImplExternalPlugin());
-		}
 
 		const result = await esbuild.build({
 			...getBundleOptions(doMinify, 'node', sourceMaps),
 			entryPoints: [entryPath],
 			outfile: outPath,
-			plugins: bootstrapPlugins,
+			plugins: [localization, inlineMinimistPlugin(), contentMapperPlugin],
 		});
 
 		buildResults.push(result);

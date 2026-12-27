@@ -89,18 +89,6 @@ export function cssExternalPlugin(): esbuild.Plugin {
 	};
 }
 
-export function mainImplExternalPlugin(): esbuild.Plugin {
-	return {
-		name: 'main-impl-external',
-		setup(build) {
-			build.onResolve({ filter: /^\.\/mainImpl\.js$/ }, args => ({
-				path: args.path,
-				external: true,
-			}));
-		},
-	};
-}
-
 /**
  * esbuild plugin that transforms source files to inject build-time configuration.
  * This runs during onLoad so the transformation happens before esbuild processes the content,

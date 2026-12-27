@@ -15,7 +15,7 @@ import * as vm from 'vm';
 import { SourceMapConsumer, type RawSourceMap } from 'source-map';
 import { type BuildFile, readFiles, writeFiles } from '../../lib/buildFiles.ts';
 import { filter } from '../../lib/fileTransforms.ts';
-import { compileStandaloneFiles } from '../standalone.ts';
+import { compileEarlyBootstraps, compileStandaloneFiles } from '../standalone.ts';
 import { transpileFiles } from '../../client/transpile.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..');
@@ -37,6 +37,20 @@ const preloads = [
 	},
 ];
 const javascriptFiles = preloads.map(({ file }) => file.replace(/\.ts$/, '.js')).sort();
+
+test('early bootstraps load external entry points after initializing the cache and product metadata', async t => {
+	const root = await temporaryDirectory(t);
+	const out = path.join(root, 'out');
+	await compileEarlyBootstraps([path.join(srcDir, 'main.ts'), path.join(srcDir, 'bootstrap-fork.ts')], out, true, true, sourceMapBaseUrl);
+	await Bun.write(path.join(root, 'package.json'), JSON.stringify({ type: 'module', version: '1.2.3' }));
+	await Bun.write(path.join(root, 'product.json'), JSON.stringify({ nameShort: 'Fixture' }));
+	await Bun.write(path.join(out, 'mainImpl.js'), 'console.log(process._vscodeNodeCompileCacheStatus.kind)');
+	await Bun.write(path.join(out, 'child.js'), 'console.log(globalThis._VSCODE_PRODUCT_JSON.nameShort, globalThis._VSCODE_PACKAGE_JSON.version)');
+	const env = { ...process.env, VSCODE_DEV: '1', VSCODE_ESM_ENTRYPOINT: 'child', VSCODE_PARENT_PID: undefined };
+	const run = (file: string) => Bun.$`${process.execPath} ${file}`.cwd(out).env(env).text();
+	assert.strictEqual((await run('main.js')).trim(), 'main');
+	assert.strictEqual((await run('bootstrap-fork.js')).trim(), 'Fixture 1.2.3');
+});
 
 suite('standalone preloads', () => {
 	for (const minify of [false, true]) {
