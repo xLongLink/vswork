@@ -26,15 +26,38 @@ const transformOptions: esbuild.TransformOptions = {
 	}),
 };
 
-export async function transpileFile(srcPath: string, destPath: string): Promise<void> {
-	const source = await fs.promises.readFile(srcPath, 'utf-8');
+const oxc = process.versions.bun ? import('oxc-transform') : undefined;
+
+async function transformSource(srcPath: string, source: string): Promise<string> {
+	if (oxc) {
+		const result = await (await oxc).transform(srcPath, source, {
+			sourceType: 'module',
+			target: 'es2024',
+			sourcemap: true,
+			decorator: { legacy: true },
+			assumptions: { setPublicClassFields: true },
+			typescript: { removeClassFieldsWithoutInitializer: true },
+		});
+		// Unbundled windows and workers cannot resolve Oxc's runtime helper imports.
+		if (!result.errors.length && result.map && !Object.keys(result.helpersUsed).length) {
+			delete result.map.sourcesContent;
+			const map = Buffer.from(JSON.stringify(result.map)).toString('base64');
+			return `${result.code}//# sourceMappingURL=data:application/json;base64,${map}\n`;
+		}
+	}
+
 	const result = await esbuild.transform(source, {
 		...transformOptions,
 		sourcefile: srcPath,
 	});
+	return result.code;
+}
 
+export async function transpileFile(srcPath: string, destPath: string): Promise<void> {
+	const source = await fs.promises.readFile(srcPath, 'utf-8');
+	const code = await transformSource(srcPath, source);
 	await fs.promises.mkdir(path.dirname(destPath), { recursive: true });
-	await fs.promises.writeFile(destPath, adjustEsmUrl(result.code));
+	await fs.promises.writeFile(destPath, adjustEsmUrl(code));
 }
 
 export async function copyFile(srcPath: string, destPath: string): Promise<void> {

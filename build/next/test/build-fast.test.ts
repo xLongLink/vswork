@@ -380,6 +380,40 @@ suite('build-fast Git discovery', () => {
 });
 
 suite('incremental client output', () => {
+	test('runs decorated modules without runtime imports and preserves class field initialization', async () => {
+		const repoRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'vscode-build-fast-'));
+		try {
+			await write(repoRoot, 'src/service.ts', `
+				let parameter = -1;
+				function inject(_target: unknown, _key: unknown, index: number) { parameter = index; }
+				class Service { constructor(@inject readonly id: number) {} }
+				export const value = new Service(42).id + parameter;
+			`);
+			await write(repoRoot, 'src/client.ts', `
+				class Client {
+					readonly value = this.id;
+					constructor(readonly id: number) {}
+				}
+				export const value = new Client(42).value;
+				export const worker = './worker.ts?esm';
+			`);
+			await applyIncrementalClientChanges(repoRoot, 'out', ['src/service.ts', 'src/client.ts']);
+			for (const name of ['service', 'client']) {
+				const code = await fs.promises.readFile(path.join(repoRoot, `out/${name}.js`), 'utf8');
+				const module = await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
+				assert.strictEqual(module.value, 42);
+				if (name === 'client') {
+					assert.strictEqual(module.worker, './worker.js?esm');
+				}
+				const map = JSON.parse(Buffer.from(code.split('sourceMappingURL=data:application/json;base64,')[1], 'base64').toString());
+				assert.ok(map.mappings.length);
+				assert.strictEqual(map.sourcesContent, undefined);
+			}
+		} finally {
+			await fs.promises.rm(repoRoot, { recursive: true, force: true });
+		}
+	});
+
 	test('transpiles TypeScript, copies resources and declarations, and removes deleted outputs', async () => {
 		const repoRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'vscode-build-fast-'));
 		try {
