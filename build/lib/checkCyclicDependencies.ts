@@ -5,7 +5,8 @@
 
 import fs from 'fs';
 import path from 'path';
-import * as ts from 'typescript';
+
+const scanner = new Bun.Transpiler({ loader: 'js' });
 
 // --- Graph (extracted from build/lib/tsb/utils.ts) ---
 
@@ -87,32 +88,23 @@ export function normalize(p: string): string {
 }
 
 export function collectJsFiles(dir: string): string[] {
-	const results: string[] = [];
-	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-		const full = path.join(dir, entry.name);
-		if (entry.isDirectory()) {
-			results.push(...collectJsFiles(full));
-		} else if (entry.isFile() && entry.name.endsWith('.js')) {
-			results.push(full);
-		}
-	}
-	return results;
+	return Array.from(new Bun.Glob('**/*.js').scanSync({ cwd: dir, dot: true }), file => path.join(dir, file));
 }
 
 export function processFile(filename: string, graph: Graph): void {
 	const content = fs.readFileSync(filename, 'utf-8');
-	const info = ts.preProcessFile(content, true);
+	// The output also contains non-module test fixtures with invalid JavaScript.
+	if (!content.includes('import') && !content.includes('export')) {
+		return;
+	}
 
-	for (const ref of info.importedFiles) {
-		if (!ref.fileName.startsWith('.')) {
-			continue; // skip node_modules
-		}
-		if (ref.fileName.endsWith('.css')) {
+	const dir = path.dirname(filename);
+	for (const { kind, path: specifier } of scanner.scanImports(content)) {
+		if ((kind !== 'import-statement' && kind !== 'dynamic-import') || !specifier.startsWith('.') || specifier.endsWith('.css')) {
 			continue;
 		}
 
-		const dir = path.dirname(filename);
-		let resolvedPath = path.resolve(dir, ref.fileName);
+		let resolvedPath = path.resolve(dir, specifier);
 		if (resolvedPath.endsWith('.js')) {
 			resolvedPath = resolvedPath.slice(0, -3);
 		}
@@ -129,7 +121,7 @@ export function processFile(filename: string, graph: Graph): void {
 function main(): void {
 	const folder = process.argv[2];
 	if (!folder) {
-		console.error('Usage: node build/lib/checkCyclicDependencies.ts <folder>');
+		console.error('Usage: bun build/lib/checkCyclicDependencies.ts <folder>');
 		process.exit(1);
 	}
 
@@ -168,6 +160,6 @@ function main(): void {
 	}
 }
 
-if (process.argv[1] && normalize(path.resolve(process.argv[1])).endsWith('checkCyclicDependencies.ts')) {
+if (import.meta.main) {
 	main();
 }
