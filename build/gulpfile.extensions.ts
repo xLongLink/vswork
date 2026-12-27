@@ -14,14 +14,14 @@ import { gulp } from './lib/gulp/facade.ts';
 import * as ext from './lib/extensions.ts';
 import * as task from './lib/gulp/task.ts';
 import * as util from './lib/util.ts';
-import { extensionProjects } from './lib/extensionProjects.ts';
+import { extensionProjectName, extensionProjects } from './lib/extensionProjects.ts';
 import { buildExtension } from './next/extensions.ts';
 
 const root = path.dirname(import.meta.dirname);
 
 export function createExtensionTasks(tsconfigFile: string, repoRoot = root) {
 	const project = path.join(repoRoot, tsconfigFile);
-	const name = path.dirname(tsconfigFile.replace(/^(.*\/)?extensions\//i, '')).replace(/\//g, '-');
+	const name = extensionProjectName(tsconfigFile);
 	const transpileTask = task.define('transpile-extension:' + name, () => buildExtension(project, 'transpile'));
 	const compileTask = task.define('compile-extension:' + name, () => buildExtension(project, 'compile'));
 	const watchTask = task.define('watch-extension:' + name, () => buildExtension(project, 'watch'));
@@ -73,10 +73,7 @@ const bundleMarketplaceExtensionsBuildTask = task.define('bundle-marketplace-ext
  * Compiles the non-native extensions for the build
  * @note this does not clean the directory ahead of it. See {@link cleanExtensionsBuildTask} for that.
  */
-export const compileNonNativeExtensionsBuildTask = task.define('compile-non-native-extensions-build', task.series(
-	bundleMarketplaceExtensionsBuildTask,
-	task.define('bundle-non-native-extensions-build', () => ext.packageNonNativeLocalExtensionsStream(false).pipe(gulp.dest('.build')))
-));
+export const compileNonNativeExtensionsBuildTask = task.define('compile-non-native-extensions-build', ext.packageNonNativeExtensions);
 task.task(compileNonNativeExtensionsBuildTask);
 
 /**

@@ -10,7 +10,7 @@ import fancyLog from 'fancy-log';
 import ts from 'typescript';
 import { BuildLifecycle } from '../lib/buildEvents.ts';
 import { buildExtensionMedia } from '../lib/extensionMedia.ts';
-import { extensionProjects } from '../lib/extensionProjects.ts';
+import { extensionProjectName, extensionProjects } from '../lib/extensionProjects.ts';
 import { copyCodicons } from '../lib/prepareClient.ts';
 import { createTransform } from '../lib/tsb/esbuild.ts';
 import { readTsConfig } from '../lib/tsconfigUtils.ts';
@@ -85,10 +85,17 @@ export async function buildExtension(project: string, mode: 'transpile' | 'compi
 	});
 }
 
-export async function buildExtensions(mode: 'transpile' | 'compile' | 'watch') {
+export async function buildExtensions(mode: 'transpile' | 'compile' | 'watch', names: string[] = []) {
+	const projects = names.length ? [...new Set(names)].map(name => {
+		const project = extensionProjects.find(file => extensionProjectName(file) === name);
+		if (!project) {
+			throw new Error(`Unknown extension project: ${name}`);
+		}
+		return project;
+	}) : extensionProjects;
 	await Promise.all([
 		buildExtensionMedia(mode === 'watch'),
-		...extensionProjects.map(project => buildExtension(path.resolve(project), mode))
+		...projects.map(project => buildExtension(path.resolve(project), mode))
 	]);
 }
 
@@ -100,7 +107,7 @@ if (import.meta.main) {
 	if (mode === 'compile') {
 		copyCodicons();
 	}
-	buildExtensions(mode).catch(error => {
+	buildExtensions(mode, process.argv.slice(3)).catch(error => {
 		console.error(error);
 		process.exit(1);
 	});

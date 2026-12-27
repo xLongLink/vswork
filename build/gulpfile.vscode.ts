@@ -25,13 +25,12 @@ import { config } from './lib/electron.ts';
 import { createAsar } from './lib/asar.ts';
 import minimist from 'minimist';
 import { compileNonNativeExtensionsBuildTask, compileNativeExtensionsBuildTask, compileAllExtensionsBuildTask, compileExtensionMediaBuildTask, cleanExtensionsBuildTask } from './gulpfile.extensions.ts';
-import { checkApiProposalNamesTask, copyCodiconsTask } from './lib/compilation.ts';
+import { copyCodiconsTask } from './lib/compilation.ts';
 import { getRipgrepExcludeFilter } from './lib/ripgrep.ts';
 import { ensureOSProxyResolverPlatformPackage, getOSProxyResolverExcludeFilter, getOSProxyResolverPlatformFiles } from './lib/osProxyResolver.ts';
 import { readDictationRuntimeResults } from './dictation-runtime/common.ts';
 import { patchWin32Dependencies } from './lib/win32Resources.ts';
-import { spawnTsgo } from './lib/tsgo.ts';
-import { runEsbuildTranspile, runEsbuildBundle, getBootstrapEntryPointsForTarget } from './lib/esbuild.ts';
+import { runEsbuildBundle, getBootstrapEntryPointsForTarget } from './lib/esbuild.ts';
 import { generateNodeCompileCache, shouldGenerateNodeCompileCache } from './lib/nodeCompileCache.ts';
 
 
@@ -42,31 +41,8 @@ const isCI = !!process.env['CI'] || !!process.env['BUILD_ARTIFACTSTAGINGDIRECTOR
 const useCdnSourceMapsForPackagingTasks = isCI;
 const stripSourceMapsInPackagingTasks = isCI;
 
-const coreCIOutBuildTask = task.series(
-	checkApiProposalNamesTask,
-	copyCodiconsTask,
-	compileNonNativeExtensionsBuildTask,
-	compileExtensionMediaBuildTask,
-	writeISODate('out-build'),
-	// Type-check with tsgo (no emit)
-	task.define('tsgo-typecheck', () => spawnTsgo(path.join(root, 'src', 'tsconfig.json'), { taskName: 'tsgo-typecheck', noEmit: true })),
-	// Transpile individual files to out-build first (for unit tests)
-	task.define('esbuild-out-build', () => runEsbuildTranspile('out-build', false)),
-);
-
-// Pull request CI does not use the minified bundles, so it stops after transpiling to out-build.
-// The product builds run core-ci, which also builds the bundles.
-task.task(task.define('core-ci-pr', coreCIOutBuildTask));
-
-task.task(task.define('core-ci', task.series(
-	coreCIOutBuildTask,
-	// Then bundle for shipping (bundles also write NLS files to out-build)
-	task.parallel(
-		task.define('esbuild-vscode-min', () => runEsbuildBundle('out-vscode-min', true, true, 'desktop', `${sourceMappingURLBase}/core`)),
-		task.define('esbuild-vscode-reh-min', () => runEsbuildBundle('out-vscode-reh-min', true, true, 'server', `${sourceMappingURLBase}/core`)),
-		task.define('esbuild-vscode-reh-web-min', () => runEsbuildBundle('out-vscode-reh-web-min', true, true, 'server-web', `${sourceMappingURLBase}/core`)),
-	)
-)));
+task.task('core-ci-pr', async () => (await import('./ci/core.ts')).runCoreCI(true));
+task.task('core-ci', async () => (await import('./ci/core.ts')).runCoreCI(false));
 
 /**
  * Compute checksums for some files.
