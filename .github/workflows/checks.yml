@@ -264,10 +264,6 @@ jobs:
           ref: ${{ inputs.revision || github.sha }}
           fetch-depth: ${{ matrix.suite == 'quality' && 2 || 1 }}
           persist-credentials: false
-      - uses: actions/setup-node@v4
-        if: matrix.suite == 'build'
-        with:
-          node-version-file: package.json
       - uses: actions/download-artifact@v4
         if: (needs.prepare.outputs.selected == 'true' && (matrix.suite == 'node' || matrix.suite == 'integration')) || (startsWith(matrix.suite, 'electron-') && needs.prepare.outputs.plan == 'true')
         with:

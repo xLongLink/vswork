@@ -50,7 +50,7 @@
     "pretypecheck": "bun run copy-policy-dto",
     "typecheck": "bun check --no-script -p tsconfig.json --incremental",
     "watch": "bun run copy-policy-dto && bun watch.ts",
-    "test": "bun test --parallel=4 --timeout 30000 ./ci/ ./lib/ ./client/ ./bundle/ ./npm/ ./tools/oss/ && node --test 'lint/tests/*.test.ts'"
+    "test": "bun test --parallel=4 --timeout 30000 ./ci/ ./lib/ ./client/ ./bundle/ ./npm/ ./tools/oss/ ./lint/tests/"
   },
   "workspaces": [
     "lint",
