@@ -25,14 +25,32 @@ const lifecycle = new BuildLifecycle(
 const typescript = /\.[cm]?ts$/;
 type BuildMode = 'transpile' | 'compile' | 'watch';
 
+function bundleFormat(options: ts.CompilerOptions, files: string[]) {
+	if (options.declaration || options.composite || !files.every(file => file.endsWith('.ts'))) {
+		return undefined;
+	}
+	if (options.module === ts.ModuleKind.ESNext) {
+		return 'esm';
+	}
+	if (options.module !== ts.ModuleKind.Node16 && options.module !== ts.ModuleKind.NodeNext) {
+		return undefined;
+	}
+	const formats = new Set(files.map(file => ts.getImpliedNodeFormatForFile(file, undefined, ts.sys, options)));
+	if (formats.size !== 1) {
+		return undefined;
+	}
+	return formats.has(ts.ModuleKind.CommonJS) ? 'cjs' : formats.has(ts.ModuleKind.ESNext) ? 'esm' : undefined;
+}
+
 async function emit(config: ts.ParsedCommandLine, project: string, source: string, out: string, mode: BuildMode) {
 	const check = mode !== 'transpile';
-	if (mode === 'watch' && config.options.module === ts.ModuleKind.ESNext) {
+	if (mode === 'watch' && config.options.module !== ts.ModuleKind.CommonJS) {
 		config = readTsConfig(project);
 	}
 	const files = config.fileNames.filter(file => typescript.test(file) && !/\.d\.[cm]?ts$/.test(file) && !file.includes('/node_modules/'));
-	const { module, rootDir, declaration, composite } = config.options;
-	if (module === ts.ModuleKind.ESNext && rootDir && !declaration && !composite && files.every(file => file.endsWith('.ts'))) {
+	const { rootDir } = config.options;
+	const format = bundleFormat(config.options, files);
+	if (format && rootDir) {
 		if (check) {
 			await runTypeScript(project, 'extensions');
 		}
@@ -43,6 +61,11 @@ async function emit(config: ts.ParsedCommandLine, project: string, source: strin
 				entrypoints: files,
 				tsconfig: project,
 				target: 'node',
+				format,
+				// Bun otherwise embeds the absolute source path in the generated module.
+				define: format === 'cjs'
+					? { __dirname: 'module.path', __filename: 'module.filename' }
+					: { __dirname: 'import.meta.dirname', __filename: 'import.meta.filename' },
 				external: ['*'],
 				sourcemap: check ? 'linked' : 'inline',
 			});
