@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as cp from 'child_process';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -131,36 +130,20 @@ export async function validateNodeCompileCache(rootDirectory: string, architectu
 	return totalCacheEntryCount;
 }
 
-function runCacheGeneration(application: string, cacheDirectory: string, env: NodeJS.ProcessEnv): Promise<void> {
-	return new Promise((resolve, reject) => {
-		const child = cp.spawn(application, [], {
-			env,
-			stdio: ['ignore', 'pipe', 'pipe']
-		});
-		let output = '';
-		let didTimeOut = false;
-		const timeout = setTimeout(() => {
-			didTimeOut = true;
-			child.kill();
-		}, 120_000);
-
-		child.stdout.on('data', chunk => output += chunk.toString());
-		child.stderr.on('data', chunk => output += chunk.toString());
-		child.on('error', error => {
-			clearTimeout(timeout);
-			reject(error);
-		});
-		child.on('close', (code, signal) => {
-			clearTimeout(timeout);
-			if (didTimeOut) {
-				const missingKinds = nodeCompileCacheKinds.filter(kind => !fs.existsSync(path.join(cacheDirectory, kind, '.ready')));
-				const missingKindsMessage = missingKinds.length > 0 ? ` Missing readiness markers: ${missingKinds.join(', ')}.` : '';
-				reject(new Error(`Node.js compile cache generation timed out.${missingKindsMessage}\n${output}`));
-			} else if (code !== 0) {
-				reject(new Error(`Node.js compile cache generation exited with code ${code} and signal ${signal ?? 'none'}.\n${output}`));
-			} else {
-				resolve();
-			}
-		});
-	});
+async function runCacheGeneration(application: string, cacheDirectory: string, env: NodeJS.ProcessEnv): Promise<void> {
+	const signal = AbortSignal.timeout(120_000);
+	const child = Bun.spawn([application], { env, signal, stdio: ['ignore', 'pipe', 'pipe'] });
+	const [code, stdout, stderr] = await Promise.all([
+		child.exited,
+		Bun.readableStreamToText(child.stdout),
+		Bun.readableStreamToText(child.stderr)
+	]);
+	if (signal.aborted) {
+		const missingKinds = nodeCompileCacheKinds.filter(kind => !fs.existsSync(path.join(cacheDirectory, kind, '.ready')));
+		const missingKindsMessage = missingKinds.length > 0 ? ` Missing readiness markers: ${missingKinds.join(', ')}.` : '';
+		throw new Error(`Node.js compile cache generation timed out.${missingKindsMessage}\n${stdout}${stderr}`);
+	}
+	if (code !== 0) {
+		throw new Error(`Node.js compile cache generation exited with code ${child.exitCode} and signal ${child.signalCode ?? 'none'}.\n${stdout}${stderr}`);
+	}
 }
