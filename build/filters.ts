@@ -124,6 +124,7 @@ export const indentationFilter = Object.freeze<string[]>([
 	// except multiple specific files
 	'!**/package.json',
 	'!**/package-lock.json',
+	'!**/bun.lock',
 	'!**/Cargo.lock',
 
 	// except multiple specific folders
