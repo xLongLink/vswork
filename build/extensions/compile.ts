@@ -14,7 +14,7 @@ import { extensionProjectName, extensionProjects } from '../lib/extensionProject
 import { copyCodicons } from '../lib/prepareClient.ts';
 import { createTransform } from '../lib/tsb/esbuild.ts';
 import { readTsConfig } from '../lib/tsconfigUtils.ts';
-import { spawnTsgo } from '../lib/tsgo.ts';
+import { runTypeScript } from '../lib/typescript.ts';
 import { watchBuild } from '../lib/watchBuild.ts';
 import { mapWithConcurrency } from '../client/transpile.ts';
 
@@ -51,7 +51,7 @@ export async function buildExtension(project: string, mode: 'transpile' | 'compi
 		dereference: true,
 		filter: file => !typescript.test(file)
 	});
-	const compile = () => spawnTsgo(project, { taskName: 'extensions' });
+	const compile = () => runTypeScript(project, 'extensions', { emit: true });
 	if (mode !== 'watch') {
 		await resources();
 		return mode === 'transpile' ? transpile(config, project, source, out) : compile();

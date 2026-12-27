@@ -11,7 +11,7 @@ import { writeApiProposalNames } from '../lib/apiProposalNames.ts';
 import { writeExtensionPointNames } from '../lib/extractExtensionPoints.ts';
 import { MonacoGenerator } from '../lib/monacoGenerator.ts';
 import { copyCodicons } from '../lib/prepareClient.ts';
-import { spawnTsgo } from '../lib/tsgo.ts';
+import { runTypeScript } from '../lib/typescript.ts';
 import { buildExtensions } from '../extensions/compile.ts';
 import { clientFiles, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, needsBomAdded, transpileFiles, UTF8_BOM } from './transpile.ts';
 
@@ -47,10 +47,10 @@ export async function compileClient() {
 	writeApiProposalNames();
 	writeExtensionPointNames();
 	new MonacoGenerator(false).execute();
-	await Promise.all([emitClient(), spawnTsgo(project, { taskName: 'compile-src', noEmit: true })]);
+	await Promise.all([emitClient(), runTypeScript(project, 'compile-src')]);
 }
 
-export const checkMonaco = () => spawnTsgo(path.resolve('src/tsconfig.monaco.json'), { taskName: 'monaco', noEmit: true });
+export const checkMonaco = () => runTypeScript(path.resolve('src/tsconfig.monaco.json'), 'monaco');
 
 if (import.meta.main) {
 	Promise.all([compileClient(), checkMonaco(), buildExtensions('compile')]).catch(error => {

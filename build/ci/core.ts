@@ -7,7 +7,7 @@ import { transpileClient } from '../client/index.ts';
 import { buildExtensionMedia } from '../lib/extensionMedia.ts';
 import { getVersion } from '../lib/getVersion.ts';
 import { copyCodicons } from '../lib/prepareClient.ts';
-import { spawnTsgo } from '../lib/tsgo.ts';
+import { runTypeScript } from '../lib/typescript.ts';
 
 const root = path.resolve(import.meta.dirname, '../..');
 
@@ -18,7 +18,7 @@ const steps = {
 		await packageNonNativeExtensions();
 		await buildExtensionMedia(false, '.build/extensions');
 	},
-	typecheck: () => spawnTsgo(path.join(root, 'src/tsconfig.json'), { taskName: 'typecheck', noEmit: true }),
+	typecheck: () => runTypeScript(path.join(root, 'src/tsconfig.json'), 'typecheck'),
 	transpile: () => transpileClient('out-build'),
 	bundle: runBundle
 };
