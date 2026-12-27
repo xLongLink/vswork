@@ -6,6 +6,7 @@
 			"DOM"
 		],
 		"types": [
+			"bun",
 			"node",
 			"mocha"
 		],

@@ -775,6 +775,7 @@
       "name": "vscode-unit-test-runner",
       "devDependencies": {
         "@playwright/test": "^1.61.1",
+        "@types/bun": "1.5.0",
         "@types/minimist": "^1.2.1",
         "@types/mocha": "^10.0.10",
         "@types/node": "24.x",
@@ -787,7 +788,6 @@
         "minimist": "^1.2.8",
         "mocha": "^10.8.2",
         "mocha-junit-reporter": "^2.2.1",
-        "yaserver": "^0.4.0",
       },
     },
   },
@@ -3090,8 +3090,6 @@
     "yargs-parser": ["yargs-parser@20.2.9", "", {}, "sha512-y11nGElTIV+CT3Zv9t7VKl+Q3hTQoT9a1Qzezhhl6Rp21gJ/IVTW7Z3y9EWXhuUBC2Shnf+DX0antecpAwSP8w=="],
 
     "yargs-unparser": ["yargs-unparser@2.0.0", "", { "dependencies": { "camelcase": "6.3.0", "decamelize": "4.0.0", "flat": "5.0.2", "is-plain-obj": "2.1.0" } }, "sha512-7pRTIA9Qc1caZ0bZ6RYRGbHJthJWuakf+WmHK0rVeLkNrrGhfoabBNdue6kdINI6r4if7ocq9aD/n7xwKOdzOA=="],
-
-    "yaserver": ["yaserver@0.4.0", "", { "bin": { "yaserver": "bin/yaserver" } }, "sha512-98Vj4sgqB1fLcpf2wK7h3dFCaabISHU9CXZHaAx3QLkvTTCD31MzMcNbw5V5jZFBK7ffkFqfWig6B20KQt4wtA=="],
 
     "yauzl": ["yauzl@3.3.1", "", { "dependencies": { "buffer-crc32": "0.2.13", "pend": "1.2.0" } }, "sha512-RNPCUkiE/ZgO4w8i9U5yDQVHaFDdnzaFANElRvpJteCspvmv2VqrRb9lvS6odVD+jqI/zDsxAHJVsafpcheVQQ=="],
 

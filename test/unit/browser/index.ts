@@ -24,9 +24,6 @@ const {
 	trackTestFiles,
 	distributeClaimedTestFiles
 }: typeof import('../parallel.mts') = require('../parallel.mts');
-const yaserver = require('yaserver');
-const http: typeof import('http') = require('http');
-const { randomBytes } = require('crypto');
 const minimist = require('minimist');
 const { promisify }: typeof import('node:util') = require('node:util');
 const { execFile }: typeof import('node:child_process') = require('node:child_process');
@@ -245,94 +242,79 @@ function consoleLogFn(msg: import('@playwright/test').ConsoleMessage) {
 	return console.log;
 }
 
-async function createServer(claims: ReturnType<typeof createTestFileClaims> | undefined) {
+function createServer(claims: ReturnType<typeof createTestFileClaims> | undefined) {
 	// Demand a prefix to avoid issues with other services on the
 	// machine being able to access the test server.
-	const prefix = '/' + randomBytes(16).toString('hex');
-	const serveStatic = await yaserver.createServer({ rootDir });
+	const prefix = '/' + crypto.randomUUID();
 
 	/** Handles a request for a remote method call, invoking `fn` and returning the result */
-	const remoteMethod = async <T extends unknown[]>(
-		req: import('http').IncomingMessage,
-		response: import('http').ServerResponse,
-		fn: (...args: T) => unknown
-	) => {
-		const params = await new Promise<T>((resolve, reject) => {
-			const body: Buffer[] = [];
-			req.on('data', chunk => body.push(chunk));
-			req.on('end', () => resolve(JSON.parse(Buffer.concat(body).toString())));
-			req.on('error', reject);
-		});
+	const remoteMethod = async <T extends unknown[]>(req: Request, fn: (...args: T) => unknown) => {
+		if (req.method !== 'POST') {
+			return new Response(null, { status: 405 });
+		}
 		try {
+			const params = (await req.json()) as T;
 			const result = await fn(...params);
-			response.writeHead(200, { 'Content-Type': 'application/json' });
-			response.end(JSON.stringify(result));
+			return Response.json(result ?? null);
 		} catch (err) {
-			response.writeHead(500);
-			response.end(err.message);
+			return new Response(err.message, { status: 500 });
 		}
 	};
 
-	const server = http.createServer((request, response) => {
-		if (!request.url?.startsWith(prefix)) {
-			return response.writeHead(404).end();
+	function massagePath(p: string) {
+		return p.replace(/\\/g, '/').replace(prefix, rootDir);
+	}
+
+	async function handle(request: Request) {
+		const { pathname } = new URL(request.url);
+		if (!pathname.startsWith(prefix + '/')) {
+			return new Response(null, { status: 404 });
 		}
 
-		// rewrite the URL so the static server can handle the request correctly
-		request.url = request.url.slice(prefix.length);
-
-		function massagePath(p: string) {
-			// TODO@jrieken FISHY but it enables snapshot
-			// in ESM browser tests
-			p = String(p).replace(/\\/g, '/').replace(prefix, rootDir);
-			return p;
-		}
-
-		switch (request.url) {
+		const route = pathname.slice(prefix.length);
+		switch (route) {
 			case '/remoteMethod/__readFileInTests':
-				return remoteMethod(request, response, (p: string) => fs.promises.readFile(massagePath(p), 'utf-8'));
+				return remoteMethod(request, (p: string) => fs.promises.readFile(massagePath(p), 'utf-8'));
 			case '/remoteMethod/__writeFileInTests':
-				return remoteMethod(request, response, (p: string, contents: string) => fs.promises.writeFile(massagePath(p), contents));
+				return remoteMethod(request, (p: string, contents: string) => fs.promises.writeFile(massagePath(p), contents));
 			case '/remoteMethod/__readDirInTests':
-				return remoteMethod(request, response, (p: string) => fs.promises.readdir(massagePath(p)));
+				return remoteMethod(request, (p: string) => fs.promises.readdir(massagePath(p)));
 			case '/remoteMethod/__unlinkInTests':
-				return remoteMethod(request, response, (p: string) => fs.promises.unlink(massagePath(p)));
+				return remoteMethod(request, (p: string) => fs.promises.unlink(massagePath(p)));
 			case '/remoteMethod/__mkdirPInTests':
-				return remoteMethod(request, response, (p: string) => fs.promises.mkdir(massagePath(p), { recursive: true }));
+				return remoteMethod(request, (p: string) => fs.promises.mkdir(massagePath(p), { recursive: true }));
 		}
 
 		// see createTestFileClaims in renderer.html, which parses every result, so none is `undefined`
-		if (claims && request.url.startsWith('/testFileClaims/')) {
-			switch (request.url.slice('/testFileClaims/'.length)) {
+		if (claims && route.startsWith('/testFileClaims/')) {
+			switch (route.slice('/testFileClaims/'.length)) {
 				case 'start':
-					return remoteMethod(request, response, (fileCount: number) => {
+					return remoteMethod(request, (fileCount: number) => {
 						claims.start(fileCount);
 						return null;
 					});
 				case 'claim':
-					return remoteMethod(request, response, (file: string) => claims.claim(file));
+					return remoteMethod(request, (file: string) => claims.claim(file));
 				case 'claimAll':
-					return remoteMethod(request, response, () => claims.claimAll());
+					return remoteMethod(request, () => claims.claimAll());
 				case 'recordRun':
-					return remoteMethod(request, response, (files: string[]) => {
+					return remoteMethod(request, (files: string[]) => {
 						claims.recordRun(files);
 						return null;
 					});
 			}
 		}
 
-		return serveStatic.handle(request, response);
-	});
+		const filePath = path.resolve(rootDir, decodeURIComponent(route.slice(1)));
+		if (!filePath.startsWith(rootDir + path.sep)) {
+			return new Response(null, { status: 404 });
+		}
+		const file = Bun.file(filePath);
+		return (await file.exists()) ? new Response(file) : new Response(null, { status: 404 });
+	}
 
-	return new Promise<{ dispose(): void; url: string }>((resolve, reject) => {
-		server.listen(0, 'localhost', () => {
-			resolve({
-				dispose: () => server.close(),
-				url: `http://localhost:${(server.address() as import('net').AddressInfo).port}${prefix}`
-			});
-		});
-		server.on('error', reject);
-	});
+	const server = Bun.serve({ hostname: '127.0.0.1', port: 0, fetch: handle });
+	return { dispose: () => server.stop(true), url: server.url.origin + prefix };
 }
 
 /**
@@ -389,7 +371,7 @@ async function runTestsInBrowser(
 	}
 	// a worker of a parallel run (see parallel.mts) only runs the test files it claims
 	const claims = worker ? createTestFileClaims(worker) : undefined;
-	const server = await createServer(claims);
+	const server = createServer(claims);
 	const browser = await playwright[browserType].launch({
 		headless: !Boolean(args.debug),
 		args: args.debug && browserType === 'chromium' ? ['--auto-open-devtools-for-tabs'] : [],
@@ -497,7 +479,7 @@ async function runTestsInBrowser(
 		await stallWatchdog.dispose();
 		if (!isDebug) {
 			await page.removeAllListeners('console', { behavior: 'wait' });
-			server?.dispose();
+			await server.dispose();
 			await browser.close();
 		}
 	}
