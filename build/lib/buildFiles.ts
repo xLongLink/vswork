@@ -4,9 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { chmod, mkdir, readFile, stat, utimes, writeFile } from 'node:fs/promises';
+import { existsSync, globSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { Readable, Transform } from 'node:stream';
-import glob from 'glob';
+import { createGlobFilter } from './changedFiles.ts';
 import type { RawSourceMap } from 'source-map';
 import { UTF8_BOM } from '../next/transpile.ts';
 
@@ -53,18 +54,41 @@ interface ReadOptions {
 	allowEmpty?: boolean;
 }
 
-function* inputs(patterns: string[], { cwd = process.cwd(), base, dot, allowEmpty }: ReadOptions) {
+function* matches(pattern: string, cwd: string, dot: boolean, exclude: string[]) {
+	if (typeof Bun !== 'undefined' && !exclude.length) {
+		yield* new Bun.Glob(pattern).scanSync({ cwd, dot, followSymlinks: true });
+		return;
+	}
+	// Native glob skips hidden files. Packaging requests entire directory trees.
+	const directory = dot && pattern.endsWith('/**') ? path.resolve(cwd, pattern.slice(0, -3)) : undefined;
+	if (directory && !existsSync(directory)) {
+		return;
+	}
+	const entries = directory
+		? readdirSync(directory, { recursive: true, withFileTypes: true })
+		: globSync(pattern, { cwd, exclude, withFileTypes: true });
+	// A trailing /** also excludes the matching path itself.
+	const excluded = createGlobFilter(exclude.flatMap(p => p.endsWith('/**') ? [p, p.slice(0, -3)] : [p]));
+	for (const entry of entries) {
+		const file = path.join(entry.parentPath, entry.name);
+		if (entry.isFile() || (entry.isSymbolicLink() && statSync(file).isFile())) {
+			const relative = path.relative(cwd, file).replaceAll('\\', '/');
+			if (!excluded(relative)) {
+				yield relative;
+			}
+		}
+	}
+}
+
+function* inputs(patterns: string[], { cwd = process.cwd(), base, dot = false, allowEmpty }: ReadOptions) {
 	const seen = new Set<string>();
 	for (const [index, pattern] of patterns.entries()) {
 		if (pattern.startsWith('!')) {
 			continue;
 		}
-		const ignore = patterns.slice(index + 1).filter(p => p.startsWith('!')).map(p => p.slice(1));
-		const matches = typeof Bun !== 'undefined' && !ignore.length
-			? new Bun.Glob(pattern.replaceAll('\\', '/')).scanSync({ cwd, dot, followSymlinks: true })
-			: glob.sync(pattern, { cwd, dot, ignore, nodir: true });
+		const exclude = patterns.slice(index + 1).filter(p => p.startsWith('!')).map(p => p.slice(1).replaceAll('\\', '/'));
 		let found = false;
-		for (const match of matches) {
+		for (const match of matches(pattern.replaceAll('\\', '/'), cwd, dot, exclude)) {
 			found = true;
 			const file = path.resolve(cwd, match);
 			if (!seen.has(file)) {
@@ -72,7 +96,7 @@ function* inputs(patterns: string[], { cwd = process.cwd(), base, dot, allowEmpt
 				yield { cwd, base: base ?? path.dirname(file), path: file };
 			}
 		}
-		if (!found && !allowEmpty && !glob.hasMagic(pattern) && !ignore.some(p => path.matchesGlob(pattern, p))) {
+		if (!found && !allowEmpty && !/[*?[{(]/.test(pattern) && !exclude.some(p => path.matchesGlob(pattern, p))) {
 			throw new Error(`Missing build input: ${pattern}`);
 		}
 	}

@@ -6,7 +6,7 @@
 import assert from 'assert';
 import { Readable } from 'stream';
 import path from 'path';
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { pipeline } from 'node:stream/promises';
 import { BuildFile, readFiles, writeFiles } from '../buildFiles.ts';
@@ -58,6 +58,17 @@ suite('package files', () => {
 		await writeFile(path.join(cwd, 'drop.js'), '');
 		const files = await readFiles(['*', '!*.js', 'keep.js', 'keep.*'], { cwd }).toArray();
 		assert.deepStrictEqual(files.map(file => file.relative), ['keep.js']);
+	});
+
+	test('keeps hidden package assets while excluding matching files and subtrees', async t => {
+		const cwd = await mkdtemp(path.join(tmpdir(), 'package-files-'));
+		t.after(() => rm(cwd, { recursive: true, force: true }));
+		await mkdir(path.join(cwd, 'pkg', 'out'), { recursive: true });
+		await writeFile(path.join(cwd, 'pkg', 'out', 'test.js'), '');
+		await writeFile(path.join(cwd, 'pkg', 'output.txt'), '');
+		await writeFile(path.join(cwd, 'pkg', '.config'), '');
+		const files = await readFiles(['pkg/**', '!pkg/out*/**'], { cwd, base: 'pkg', dot: true }).toArray();
+		assert.deepStrictEqual(files.map(file => file.relative), ['.config']);
 	});
 
 	test('applies the patterns in order', async () => {

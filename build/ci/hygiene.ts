@@ -22,7 +22,7 @@ export function checkPackages() {
 		for (const group of ['dependencies', 'devDependencies']) {
 			for (const [name, version] of Object.entries(manifest[group] ?? {})) {
 				const expected = root[group]?.[name];
-				if (expected && expected !== version && !(file === 'build/package.json' && name === 'glob')) {
+				if (expected && expected !== version) {
 					throw new Error(`The dependency ${name} in '${file}' (${version}) is different than in the root package.json (${expected})`);
 				}
 			}
