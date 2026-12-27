@@ -55,6 +55,7 @@ function assertTree(input: string, expected: any, expectedErrors: number[] = [],
 			}
 		}
 	};
+	assert.ok(actual);
 	checkParent(actual);
 
 	assert.deepStrictEqual(actual, expected);
