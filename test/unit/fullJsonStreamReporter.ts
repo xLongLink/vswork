@@ -22,7 +22,9 @@ const {
  * Writes a superset of the data that json-stream normally would.
  */
 module.exports = class FullJsonStreamReporter extends BaseRunner {
-	constructor(runner, options) {
+	private lastEvent?: Promise<void>;
+
+	constructor(runner: NodeJS.EventEmitter & { total: number }, options: Mocha.MochaOptions) {
 		super(runner, options);
 
 		const total = runner.total;
@@ -52,12 +54,12 @@ module.exports = class FullJsonStreamReporter extends BaseRunner {
 		return Promise.resolve(this.lastEvent);
 	}
 
-	writeEvent(event) {
-		this.lastEvent = new Promise(r => process.stdout.write(JSON.stringify(event) + '\n', r));
+	writeEvent(event: unknown[]) {
+		this.lastEvent = new Promise<void>(resolve => process.stdout.write(JSON.stringify(event) + '\n', () => resolve()));
 	}
 };
 
-const clean = test => ({
+const clean = (test: Mocha.Test & { currentRetry(): number }) => ({
 	title: test.title,
 	fullTitle: test.fullTitle(),
 	duration: test.duration,
