@@ -29,7 +29,7 @@ async function latestVersion(name: string): Promise<string> {
 	return `^${latest}`;
 }
 
-const projects = await Promise.all(['.', 'remote', 'remote/web'].map(async dir => {
+const projects = await Promise.all(['.', 'runtimes/server', 'runtimes/web'].map(async dir => {
 	const cwd = path.resolve(root, dir);
 	const { dependencies }: { dependencies: Record<string, string> } = JSON.parse(await readFile(path.join(cwd, 'package.json'), 'utf8'));
 	const names = Object.keys(dependencies).filter(name => /^@xterm\/[\w-]+$/.test(name));

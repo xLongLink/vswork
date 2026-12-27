@@ -3,7 +3,7 @@
 
 724 results - 266 files
 
-.eslint-plugin-local/code-policy-localization-key-match.ts:
+build/lint/code-policy-localization-key-match.ts:
   123: 					// eslint-disable-next-line local/code-no-any-casts
 
 build/gulpfile.reh.ts:

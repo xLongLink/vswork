@@ -74,7 +74,7 @@ function setupFingerprint(nodeVersion: string): string {
 		hash.update(file).update(fs.readFileSync(path.join(root, file)));
 	}
 	// The runtimes whose headers the preinstall downloads, without the rest of the manifests.
-	for (const file of ['package.json', 'remote/package.json']) {
+	for (const file of ['package.json', 'runtimes/package.json']) {
 		const { nativeBuild, engines } = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
 		hash.update(file).update(JSON.stringify([nativeBuild, engines?.node]));
 	}
