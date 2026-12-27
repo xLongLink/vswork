@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import type esbuild from 'esbuild';
+import type { BuildConfig } from 'bun';
 import { BuildLifecycle } from '../../build/lib/buildEvents.ts';
 import { watchBuild } from '../../build/lib/watchBuild.ts';
 
 export interface RunConfig {
 	readonly srcDir: string;
 	readonly outdir: string;
-	readonly entryPoints: esbuild.BuildOptions['entryPoints'];
-	readonly additionalOptions?: Partial<esbuild.BuildOptions>;
+	readonly entryPoints: string[] | Record<string, string>;
+	readonly additionalOptions?: Pick<BuildConfig, 'plugins' | 'tsconfig' | 'loader' | 'external'>;
 	readonly additionalWatchPaths?: readonly string[];
 	readonly beforeBuild?: () => Promise<unknown> | unknown;
 }
@@ -33,21 +33,28 @@ export function resolvePackageDirectory(fromDir: string, packageName: string): s
 	}
 }
 
-// `esbuild.stop()` shuts down the single esbuild service shared by all concurrent builds, so we
-// must only call it once no builds are in flight. Otherwise a finishing build would tear down the
-// service while a sibling build (e.g. running in the same `Promise.all`) is still using it.
-let service: typeof esbuild | undefined;
-const buildLifecycle = new BuildLifecycle(undefined, () => service?.stop());
+const buildLifecycle = new BuildLifecycle();
 
 export function runBuild(
 	config: RunConfig,
-	baseOptions: esbuild.BuildOptions,
+	baseOptions: Omit<BuildConfig, 'entrypoints'>,
 	args: string[],
 	didBuild?: (outDir: string) => unknown,
 ): Promise<void> {
 	return runBundle(config, args, async outdir => {
-		service ??= await import('esbuild');
-		await service.build({ ...baseOptions, entryPoints: config.entryPoints, outdir, ...config.additionalOptions });
+		const entries = Array.isArray(config.entryPoints)
+			? config.entryPoints.map(file => [path.parse(file).name, file])
+			: Object.entries(config.entryPoints);
+		await Promise.all(entries.map(async ([name, file]) => {
+			const { logs } = await Bun.build({
+				...baseOptions, ...config.additionalOptions,
+				plugins: [...baseOptions.plugins ?? [], ...config.additionalOptions?.plugins ?? []],
+				entrypoints: [file], outdir, naming: { entry: `${name}.js` },
+			});
+			if (logs.length) {
+				throw new AggregateError(logs, 'Extension bundle diagnostics');
+			}
+		}));
 		await didBuild?.(outdir);
 	});
 }
@@ -68,7 +75,7 @@ export async function runBundle(config: RunConfig, args: string[], bundle: (outd
 	};
 	if (args.includes('--watch')) {
 		const source = path.resolve(config.srcDir);
-		const output = path.resolve(config.additionalOptions?.outdir ?? outdir);
+		const output = path.resolve(outdir);
 		await watchBuild(source, build, (file, root) => {
 			if (file === output || file.startsWith(output + path.sep)) {
 				return false;

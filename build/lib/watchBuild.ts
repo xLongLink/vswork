@@ -9,7 +9,7 @@ import path from 'node:path';
 export async function watchBuild(directory: string, build: (changes: string[]) => Promise<void>, accepts: (file: string, root: string) => boolean = () => true, additionalPaths: readonly string[] = []): Promise<void> {
 	const pending = new Set<string>();
 	let running = false;
-	let timer: NodeJS.Timeout | undefined;
+	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	async function run() {
 		running = true;

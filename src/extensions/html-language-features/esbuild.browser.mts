@@ -5,17 +5,11 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type * as esbuild from 'esbuild';
 import { run } from '../esbuild-extension-common.mts';
 
 const extensionRoot = import.meta.dirname;
 
-/**
- * An esbuild plugin that replaces the `javascriptLibs` module with inlined TypeScript
- * library definitions for the browser build. This is the esbuild equivalent of the
- * webpack `javaScriptLibraryLoader.js`.
- */
-function javaScriptLibsPlugin(): esbuild.Plugin {
+function javaScriptLibsPlugin(): Bun.BunPlugin {
 	return {
 		name: 'javascript-libs',
 		setup(build) {

@@ -11,8 +11,8 @@ import { getProductionDependencies, moduleIgnorePatterns } from './dependencies.
 import { type IExtensionDefinition, ensureBuiltInExtension } from './builtInExtensions.ts';
 import { createGlobFilter } from './changedFiles.ts';
 import { runTypeScript } from './typescript.ts';
-import { esbuildExtensions, getBuildRootsForExtension } from './extensionMedia.ts';
-export { esbuildExtensions, buildExtensionMedia } from './extensionMedia.ts';
+import { bundleExtensions, getBuildRootsForExtension } from './extensionMedia.ts';
+export { buildExtensionMedia } from './extensionMedia.ts';
 
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
@@ -121,7 +121,7 @@ async function packageLocalExtension(folder: string, output: string, forWeb: boo
 	if (bundled) {
 		const config = forWeb ? 'tsconfig.browser.json' : 'tsconfig.json';
 		await Promise.all([
-			esbuildExtensions('bundling extension', false, [{ script, cwd: folder }]),
+			bundleExtensions('bundling extension', false, [{ script, cwd: folder }]),
 			...getBuildRootsForExtension(folder).map(dir => runTypeScript(path.join(dir, config), 'typechecking extension'))
 		]);
 	} else {

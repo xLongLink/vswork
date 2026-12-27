@@ -295,7 +295,6 @@
     "@azure/msal-node-runtime",
     "@playwright/browser-chromium",
     "@vscode/ripgrep",
-    "esbuild",
     "foundry-local-sdk",
     "fsevents"
   ],
