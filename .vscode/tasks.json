@@ -35,9 +35,9 @@
 		{
 			"label": "Install Dependencies",
 			"type": "shell",
-			"command": "bun install",
+			"command": "bun run setup",
 			"windows": {
-				"command": "cmd /c \"bun install\""
+				"command": "cmd /c \"bun run setup\""
 			},
 			"presentation": {
 				"reveal": "always",
@@ -618,9 +618,9 @@
 		{
 			"label": "Install & Watch",
 			"type": "shell",
-			"command": "bun install && bun run watch-transpile",
+			"command": "bun run setup && bun run watch-transpile",
 			"windows": {
-				"command": "cmd /c \"bun install && bun run watch-transpile\""
+				"command": "cmd /c \"bun run setup && bun run watch-transpile\""
 			},
 			"presentation": {
 				"focus": false,

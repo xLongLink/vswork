@@ -1,3 +1,6 @@
+[run]
+bun = true
+
 [fmt]
 useTabs = true
 tabWidth = 4

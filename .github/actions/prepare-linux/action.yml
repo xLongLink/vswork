@@ -139,7 +139,7 @@ runs:
     - name: Install build tools without rebuilding native workspaces
       if: steps.validate.outcome == 'success' && steps.plan.outputs.missing == 'build'
       shell: bash
-      run: bun install --cwd build --frozen-lockfile
+      run: bun run setup --cwd build
       env:
         PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
         GITHUB_TOKEN: ${{ inputs.token }}
@@ -164,7 +164,7 @@ runs:
         if [[ "$VSWORK_CACHED_ROOTS" == *root* ]]; then
           bun run postinstall
         else
-          bun install --frozen-lockfile
+          bun run setup
         fi
         ccache --show-stats
     - if: inputs.prepare != 'true' || inputs.unpack == 'true'

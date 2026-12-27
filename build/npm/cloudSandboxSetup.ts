@@ -121,7 +121,7 @@ if (isCloudSandbox()) {
 			fs.mkdirSync(path.dirname(stateFile), { recursive: true });
 			fs.writeFileSync(stateFile, fingerprint);
 		}
-		console.log('Cloud Sandbox prerequisites are ready. bun install can now build native dependencies.');
+		console.log('Cloud Sandbox prerequisites are ready. Use "bun run setup" to build native dependencies.');
 	} finally {
 		release();
 	}
