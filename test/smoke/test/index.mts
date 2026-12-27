@@ -5,13 +5,7 @@
 
 import { join } from 'node:path';
 import Mocha from 'mocha';
-import minimist from 'minimist';
-
-const [, , ...args] = process.argv;
-const opts = minimist(args, {
-	boolean: ['web', 'fail-zero'],
-	string: ['f', 'g']
-});
+import { opts } from '../src/options.ts';
 
 const suite = opts.web ? 'Browser Smoke Tests' : 'Desktop Smoke Tests';
 
@@ -29,8 +23,10 @@ if (process.env.BUILD_ARTIFACTSTAGINGDIRECTORY || process.env.GITHUB_WORKSPACE) 
 		reporterEnabled: 'spec, mocha-junit-reporter',
 		mochaJunitReporterReporterOptions: {
 			testsuitesTitle: `${suite} ${process.platform}`,
-			mochaFile: join(process.env.BUILD_ARTIFACTSTAGINGDIRECTORY || process.env.GITHUB_WORKSPACE || import.meta.dirname,
-				`test-results/${process.platform}-${process.arch}-${suite.toLowerCase().replace(/[^\w]/g, '-')}-results.xml`)
+			mochaFile: join(
+				process.env.BUILD_ARTIFACTSTAGINGDIRECTORY || process.env.GITHUB_WORKSPACE || import.meta.dirname,
+				`test-results/${process.platform}-${process.arch}-${suite.toLowerCase().replace(/[^\w]/g, '-')}-results.xml`
+			)
 		}
 	};
 }
