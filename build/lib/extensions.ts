@@ -22,8 +22,9 @@ import { getProductionDependencies } from './dependencies.ts';
 import { type IExtensionDefinition, getExtensionStream } from './builtInExtensions.ts';
 import { fetchUrls, fetchGithub } from './fetch.ts';
 import minimatch from 'minimatch';
-import { createTsgoStream, spawnTsgo } from './tsgo.ts';
-import watcher from './watch/index.ts';
+import { createTsgoStream } from './tsgo.ts';
+import { getBuildRootsForExtension } from './extensionMedia.ts';
+export { esbuildExtensions, buildExtensionMedia } from './extensionMedia.ts';
 
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
@@ -95,12 +96,6 @@ function fromLocal(extensionPath: string, forWeb: boolean): Stream {
 	}
 
 	return input;
-}
-
-export function typeCheckExtension(extensionPath: string, forWeb: boolean): Promise<void> {
-	const tsconfigFileName = forWeb ? 'tsconfig.browser.json' : 'tsconfig.json';
-	const tsconfigPath = path.join(extensionPath, tsconfigFileName);
-	return spawnTsgo(tsconfigPath, { taskName: 'typechecking extension (tsgo)', noEmit: true });
 }
 
 export function typeCheckExtensionStream(extensionPath: string, forWeb: boolean): Stream {
@@ -659,112 +654,4 @@ export function translatePackageJSON(packageJSON: string, packageNLSPath: string
 	};
 	translate(packageJSON);
 	return packageJSON;
-}
-
-const extensionsPath = path.join(root, 'extensions');
-
-export async function esbuildExtensions(taskName: string, isWatch: boolean, scripts: { script: string; outputRoot?: string }[]): Promise<void> {
-	function reporter(stdError: string, script: string) {
-		const matches = (stdError || '').match(/\> (.+): error: (.+)?/g);
-		fancyLog(`Finished ${ansiColors.green(taskName)} ${script} with ${matches ? matches.length : 0} errors.`);
-		for (const match of matches || []) {
-			fancyLog.error(match);
-		}
-	}
-
-	const tasks = scripts.map(({ script, outputRoot }) => {
-		return new Promise<void>((resolve, reject) => {
-			const args = [script];
-			if (isWatch) {
-				args.push('--watch');
-			}
-			if (outputRoot) {
-				args.push('--outputRoot', outputRoot);
-			}
-			const proc = cp.execFile(process.argv[0], args, {}, (error, _stdout, stderr) => {
-				if (error) {
-					return reject(error);
-				}
-				reporter(stderr, script);
-				return resolve();
-			});
-
-			proc.stdout!.on('data', (data) => {
-				fancyLog(`${ansiColors.green(taskName)}: ${data.toString('utf8')}`);
-			});
-		});
-	});
-
-	await Promise.all(tasks);
-}
-
-
-// Additional projects to run esbuild on. These typically build code for webviews
-const esbuildMediaScripts: { script: string; tsconfig: string }[] = [
-	{ script: 'ipynb/esbuild.notebook.mts', tsconfig: 'ipynb/notebook-src/tsconfig.json' },
-	{ script: 'markdown-language-features/esbuild.notebook.mts', tsconfig: 'markdown-language-features/notebook/tsconfig.json' },
-	{ script: 'markdown-language-features/esbuild.webview.mts', tsconfig: 'markdown-language-features/preview-src/tsconfig.json' },
-	{ script: 'markdown-language-features/esbuild.markdownEditor.mts', tsconfig: 'markdown-language-features/markdown-editor-src/tsconfig.json' },
-	{ script: 'markdown-math/esbuild.notebook.mts', tsconfig: 'markdown-math/notebook/tsconfig.json' },
-	{ script: 'mermaid-markdown-features/esbuild.webview.mts', tsconfig: 'mermaid-markdown-features/preview-src/tsconfig.json' },
-	{ script: 'notebook-renderers/esbuild.notebook.mts', tsconfig: 'notebook-renderers/tsconfig.json' },
-	{ script: 'pdf-preview/esbuild.webview.mts', tsconfig: 'pdf-preview/preview-src/tsconfig.json' },
-	{ script: 'simple-browser/esbuild.webview.mts', tsconfig: 'simple-browser/preview-src/tsconfig.json' },
-];
-
-export function buildExtensionMedia(isWatch: boolean, outputRoot?: string): Promise<void> {
-	const esbuildTask = esbuildExtensions('esbuilding extension media', isWatch, esbuildMediaScripts.map(({ script }) => ({
-		script: path.join(extensionsPath, script),
-		outputRoot: outputRoot ? path.join(root, outputRoot, path.dirname(script)) : undefined
-	})));
-
-	const typeCheckTasks = esbuildMediaScripts.map(({ tsconfig }) => {
-		const tsconfigPath = path.join(extensionsPath, tsconfig);
-		const config = { taskName: 'typechecking extension media (tsgo)', noEmit: true };
-		if (!isWatch) {
-			return spawnTsgo(tsconfigPath, config);
-		} else {
-			return watchTypeCheckExtensionMedia(tsconfigPath, config);
-		}
-	});
-
-	return Promise.all([esbuildTask, ...typeCheckTasks]).then(() => undefined);
-}
-
-function watchTypeCheckExtensionMedia(tsconfigPath: string, config: { taskName: string; noEmit?: boolean }): Promise<void> {
-	const srcDir = path.dirname(tsconfigPath);
-	const watchInput = watcher([
-		path.join(srcDir, '**', '*.{ts,tsx,d.ts}'),
-		tsconfigPath,
-		'!' + path.join(srcDir, '**', 'node_modules', '**'),
-		'!' + path.join(srcDir, '**', 'out', '**'),
-		'!' + path.join(srcDir, '**', 'dist', '**'),
-	], { cwd: root, base: srcDir, dot: true, readDelay: 200 });
-	const stream = watchInput
-		.pipe(util2.debounce(() => {
-			const tsgoStream = createTsgoStream(tsconfigPath, config);
-			// Always emit 'end' (even on tsgo error) so the debounce resets to idle
-			// and can process future file changes. Errors are already logged by
-			// spawnTsgo's runReporter, so swallowing the stream error is safe.
-			const result = through();
-			tsgoStream.on('end', () => result.emit('end'));
-			tsgoStream.on('error', () => result.emit('end'));
-			return result;
-		}, 200));
-
-	return new Promise<void>((_resolve, reject) => {
-		stream.on('error', reject);
-	});
-}
-
-export function getBuildRootsForExtension(extensionPath: string): string[] {
-	// These extensions split their code between a client and server folder. We should treat each as build roots
-	if (extensionPath.endsWith('css-language-features') || extensionPath.endsWith('html-language-features') || extensionPath.endsWith('json-language-features')) {
-		return [
-			path.join(extensionPath, 'client'),
-			path.join(extensionPath, 'server'),
-		];
-	}
-
-	return [extensionPath];
 }

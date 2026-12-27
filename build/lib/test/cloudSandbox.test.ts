@@ -651,7 +651,8 @@ suite('Cloud Sandbox install setup', () => {
 			import { getNodeGypHeadersDirectory } from './build/npm/nodeGypHeaders.ts';
 			if (process.argv[2] === 'rebuild') {
 				if (process.env.npm_config_target !== '43.7.7') { throw new Error('Incorrect target'); }
-				fs.mkdirSync('build', { recursive: true });
+				fs.mkdirSync('build/Release', { recursive: true });
+				fs.writeFileSync('build/Release/test.node', 'native output');
 				fs.appendFileSync(${JSON.stringify(path.join(root, 'calls'))}, 'native\\n');
 			} else {
 				fs.mkdirSync(getNodeGypHeadersDirectory(process.argv.at(-1)), { recursive: true });
@@ -703,6 +704,21 @@ suite('Cloud Sandbox install setup', () => {
 		assert.equal(coldInstall.status, 0, coldInstall.stdout + coldInstall.stderr);
 		assert.deepStrictEqual(fs.readFileSync(path.join(root, 'calls'), 'utf8').split('\n').filter(Boolean), ['headers', 'native', 'finish']);
 		fs.unlinkSync(path.join(root, 'calls'));
+		// Bun replaces file: dependencies on install, so exercise the cache on the same installed module.
+		const rebuild = (flags = process.env.CXXFLAGS) => {
+			const result = spawnSync(process.execPath, ['build/npm/postinstall.ts'], { ...options, env: { ...env, CXXFLAGS: flags } });
+			assert.equal(result.status, 0, result.stdout + result.stderr);
+			const calls = fs.readFileSync(path.join(root, 'calls'), 'utf8');
+			fs.unlinkSync(path.join(root, 'calls'));
+			return calls.includes('native\n');
+		};
+		const binary = path.join(root, 'node_modules/sandbox-native-test/build/Release/test.node');
+		assert.equal(rebuild(), false);
+		fs.unlinkSync(binary);
+		assert.equal(rebuild(), true);
+		assert.equal(fs.readFileSync(binary, 'utf8'), 'native output');
+		assert.equal(rebuild('-DTEST_BUILD=1'), true);
+		assert.equal(rebuild('-DTEST_BUILD=1'), false);
 		fs.rmSync(path.join(root, 'node_modules'), { recursive: true, force: true });
 
 		copyRepositoryFile(root, 'build/npm/cloudSandboxSetup.ts');

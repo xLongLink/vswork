@@ -66,6 +66,15 @@ suite('extension transpilation pipeline', () => {
 				await fs.writeFile(source, 'export const value: number = 3;');
 				await waitForCompilation(4);
 				assert.match(await fs.readFile(output, 'utf8'), /value = 3/);
+
+				const resource = path.join(extension, 'src', '.resource.json');
+				const copy = path.join(extension, 'out', '.resource.json');
+				await fs.writeFile(resource, '{"updated":true}');
+				await waitForCompilation(5);
+				assert.equal(await fs.readFile(copy, 'utf8'), '{"updated":true}');
+				await fs.unlink(resource);
+				await waitForCompilation(6);
+				await assert.rejects(fs.access(copy), { code: 'ENOENT' });
 			} finally {
 				if (child.connected) {
 					child.send('stop');
@@ -98,6 +107,10 @@ suite('extension transpilation pipeline', () => {
 			await task.series(tasks.transpileTask)();
 			const require = createRequire(path.join(extension, 'package.json'));
 			const esm = await import(pathToFileURL(path.join(out, 'entry.mjs')).href);
+			const code = await fs.readFile(path.join(out, 'entry.mjs'), 'utf8');
+			const map = JSON.parse(Buffer.from(code.split('base64,').at(-1)!, 'base64').toString());
+			assert.equal(path.normalize(map.sources[0]), path.join(source, 'entry.mts'));
+			assert.deepStrictEqual(map.sourcesContent, ['export const value: number = 42;']);
 			assert.deepStrictEqual({
 				files: (await fs.readdir(out)).sort(),
 				values: [require(path.join(out, 'entry.js')).value, esm.value, require(path.join(out, 'entry.cjs')).value],
@@ -109,7 +122,7 @@ suite('extension transpilation pipeline', () => {
 			});
 
 			await fs.writeFile(path.join(source, 'entry.ts'), 'export const value = ;');
-			await assert.rejects(task.series(tasks.transpileTask)(), /Found 1 errors/);
+			await assert.rejects(task.series(tasks.transpileTask)(), /entry\.ts/);
 		} finally {
 			await fs.rm(root, { recursive: true, force: true });
 		}

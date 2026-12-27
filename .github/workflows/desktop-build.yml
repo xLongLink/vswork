@@ -35,7 +35,7 @@ jobs:
       - run: |
           npm install -g "$(node -p 'require("./package.json").packageManager')"
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 GITHUB_TOKEN="${{ github.token }}" bun install --frozen-lockfile
-          bun run gulp transpile-client-esbuild
+          bun run transpile-client-esbuild
           bash build/artcraft/install.sh .
           bun run test-node --workers 4
       - if: runner.os == 'macOS'

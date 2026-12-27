@@ -9,7 +9,7 @@ import * as path from 'path';
 import { promisify } from 'util';
 
 import glob from 'glob';
-import gulpWatch from '../lib/watch/index.ts';
+import { watchBuild } from '../lib/watchBuild.ts';
 import { nlsPlugin, createNLSCollector, finalizeNLS, postProcessNLS } from './nls-plugin.ts';
 import { convertPrivateFields, adjustSourceMap, type ConvertPrivateFieldsResult } from './private-to-property.ts';
 import { rewriteSourceMappingURL } from './source-map-url.ts';
@@ -18,9 +18,9 @@ import { getGitCommitDate } from '../lib/date.ts';
 import { getBootstrapEntryPointsForTarget, type BuildTarget } from '../lib/esbuild.ts';
 import product from '../../product.json' with { type: 'json' };
 import packageJson from '../../package.json' with { type: 'json' };
-import { isWebExtension, type IScannedBuiltinExtension } from '../lib/extensions.ts';
+import type { IScannedBuiltinExtension } from '../lib/extensions.ts';
 import { runBuildFast } from './build-fast.ts';
-import { copyFile, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, transpileFile } from './transpile.ts';
+import { applyIncrementalClientChanges, copyFile, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, transpileFile } from './transpile.ts';
 import { copyResources } from './resources.ts';
 import { optimizeSvgFiles } from './svg.ts';
 import { assertOneByteStartupBundle, bundleAssetLoaders, desktopWorkbenchEntryPoint, getBundleOptions } from './bundle.ts';
@@ -222,7 +222,8 @@ async function cleanDir(dir: string): Promise<void> {
  * Scan for built-in extensions in the given directory.
  * Returns an array of extension entries for the builtinExtensionsScannerService.
  */
-function scanBuiltinExtensions(extensionsRoot: string, required = false): Array<IScannedBuiltinExtension> {
+async function scanBuiltinExtensions(extensionsRoot: string, required = false): Promise<IScannedBuiltinExtension[]> {
+	const { isWebExtension } = await import('../lib/extensions.ts');
 	const scannedExtensions: Array<IScannedBuiltinExtension> = [];
 	const extensionsPath = path.join(REPO_ROOT, extensionsRoot);
 
@@ -415,7 +416,7 @@ function fileContentMapperPlugin(outDir: string, target: BuildTarget): esbuild.P
 						if (target === 'web' || target === 'server-web' || target === 'mobile') {
 							const extensionsRoot = target === 'mobile' ? `${mobileDirectory}/extensions`
 								: target === 'server-web' ? '.build/extensions' : '.build/web/extensions';
-							const builtinExtensions = JSON.stringify(scanBuiltinExtensions(extensionsRoot, target === 'mobile'));
+							const builtinExtensions = JSON.stringify(await scanBuiltinExtensions(extensionsRoot, target === 'mobile'));
 							// Remove the outer brackets since the placeholder is inside an array literal
 							builtinExtensionsReplacement = builtinExtensions.substring(1, builtinExtensions.length - 1);
 						} else {
@@ -763,94 +764,21 @@ async function watch(): Promise<void> {
 	await cleanDir(outDir);
 	console.log(`[transpile] ${SRC_DIR} → ${outDir}`);
 
-	// Initial full build
-	const t1 = Date.now();
-	try {
-		await transpile(outDir, false);
-		await copyAllNonTsFiles(outDir, false);
-		console.log(`Finished transpilation with 0 errors after ${Date.now() - t1} ms`);
-	} catch (err) {
-		console.error('[watch] Initial build failed:', err);
-		console.log(`Finished transpilation with 1 errors after ${Date.now() - t1} ms`);
-		// Continue watching anyway
-	}
-
-	let pendingTsFiles: Set<string> = new Set();
-	let pendingCopyFiles: Set<string> = new Set();
-	let processingChanges = false;
-
-	const processChanges = async () => {
-		if (processingChanges) {
-			return;
-		}
-
-		processingChanges = true;
+	await watchBuild(path.join(REPO_ROOT, SRC_DIR), async changes => {
+		const start = Date.now();
 		try {
-			while (pendingTsFiles.size > 0 || pendingCopyFiles.size > 0) {
+			if (changes.length) {
 				console.log('Starting transpilation...');
-				const t1 = Date.now();
-				const tsFiles = [...pendingTsFiles];
-				const filesToCopy = [...pendingCopyFiles];
-				pendingTsFiles = new Set();
-				pendingCopyFiles = new Set();
-
-				try {
-					if (tsFiles.length > 0) {
-						console.log(`[watch] Transpiling ${tsFiles.length} file(s)...`);
-						await mapWithConcurrency(tsFiles, MAX_CONCURRENT_FILE_OPERATIONS, srcPath => {
-							const relativePath = path.relative(path.join(REPO_ROOT, SRC_DIR), srcPath);
-							const destPath = path.join(REPO_ROOT, outDir, relativePath.replace(/\.ts$/, '.js'));
-							return transpileFile(srcPath, destPath);
-						});
-					}
-
-					if (filesToCopy.length > 0) {
-						await mapWithConcurrency(filesToCopy, MAX_CONCURRENT_FILE_OPERATIONS, async srcPath => {
-							const relativePath = path.relative(path.join(REPO_ROOT, SRC_DIR), srcPath);
-							const destPath = path.join(REPO_ROOT, outDir, relativePath);
-							await fs.promises.mkdir(path.dirname(destPath), { recursive: true });
-							await copyFile(srcPath, destPath);
-							console.log(`[watch] Copied ${relativePath}`);
-						});
-					}
-
-					console.log(`Finished transpilation with 0 errors after ${Date.now() - t1} ms`);
-				} catch (err) {
-					console.error('[watch] Rebuild failed:', err);
-					console.log(`Finished transpilation with 1 errors after ${Date.now() - t1} ms`);
-				}
+				await applyIncrementalClientChanges(REPO_ROOT, outDir, changes.map(file => path.relative(REPO_ROOT, file).split(path.sep).join('/')));
+			} else {
+				await transpile(outDir, false);
+				await copyAllNonTsFiles(outDir, false);
 			}
-		} finally {
-			processingChanges = false;
+			console.log(`Finished transpilation with 0 errors after ${Date.now() - start} ms`);
+		} catch (error) {
+			console.log(`Finished transpilation with 1 errors after ${Date.now() - start} ms`);
+			throw error;
 		}
-	};
-
-	// Watch src directory using existing gulp-watch based watcher
-	let debounceTimer: ReturnType<typeof setTimeout> | undefined;
-	const srcDir = path.join(REPO_ROOT, SRC_DIR);
-	const watchStream = gulpWatch('src/**', { base: srcDir, readDelay: 200 });
-
-	watchStream.on('data', (file: { path: string }) => {
-		if (file.path.endsWith('.ts') && !file.path.endsWith('.d.ts')) {
-			pendingTsFiles.add(file.path);
-		} else {
-			// Copy any non-TS file (matches old gulp build's `src/**` behavior)
-			pendingCopyFiles.add(file.path);
-		}
-
-		if (pendingTsFiles.size > 0 || pendingCopyFiles.size > 0) {
-			clearTimeout(debounceTimer);
-			debounceTimer = setTimeout(processChanges, 200);
-		}
-	});
-
-	console.log('[watch] Watching src/**/*.{ts,css,...} (Ctrl+C to stop)');
-
-	// Keep process alive
-	process.on('SIGINT', () => {
-		console.log('\n[watch] Stopping...');
-		watchStream.end();
-		process.exit(0);
 	});
 }
 
