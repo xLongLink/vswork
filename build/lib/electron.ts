@@ -5,7 +5,6 @@
 
 import fs from 'fs';
 import path from 'path';
-import { Readable } from 'stream';
 import vfs from 'vinyl-fs';
 import { filter, jsonEditor } from './gulp/facade.ts';
 import * as util from './util.ts';
@@ -148,9 +147,8 @@ const electronAssetResolver = electronFeed
 		}
 		const version = `${electronVersion}-${msBuildId}`;
 		const filePath = await downloadFeedPackage(root, 'electron-feed', { feed: electronFeed, name, version });
-		const size = (await fs.promises.stat(filePath)).size;
-		const body = Readable.toWeb(fs.createReadStream(filePath)) as ReadableStream<Uint8Array>;
-		return new Response(body, { status: 200, headers: { 'Content-Length': String(size) } });
+		const body = await fs.openAsBlob(filePath);
+		return new Response(body, { status: 200, headers: { 'Content-Length': String(body.size) } });
 	}
 	: githubAssetResolver;
 

@@ -28,7 +28,7 @@ export function getBootstrapEntryPointsForTarget(target: BuildTarget): string[] 
 export function runEsbuildTranspile(outDir: string, excludeTests: boolean): Promise<void> {
 	return new Promise((resolve, reject) => {
 		const scriptPath = path.join(root, 'build/next/index.ts');
-		const args = [scriptPath, 'transpile', '--out', outDir];
+		const args = [scriptPath, 'transpile', '--esbuild', '--out', outDir];
 		if (excludeTests) {
 			args.push('--exclude-tests');
 		}

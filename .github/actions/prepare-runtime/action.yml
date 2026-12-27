@@ -37,7 +37,7 @@ runs:
     - name: Transpile client
       if: inputs.shared != 'true' && (!startsWith(inputs.suite, 'cache-') || inputs.suite == 'cache-client')
       shell: bash
-      run: node build/ci/client.ts
+      run: bun build/ci/client.ts
     - if: inputs.suite == 'cache-client' && steps.client.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
