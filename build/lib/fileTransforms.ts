@@ -8,7 +8,6 @@ import { readFileSync } from 'node:fs';
 import { BuildFile as File } from './buildFiles.ts';
 import { createGlobFilter } from './changedFiles.ts';
 import { mapStreamSync } from './streams.ts';
-import beautify from 'js-beautify';
 
 export function matchesFile(pattern: string | string[], dot = false) {
 	const match = createGlobFilter(typeof pattern === 'string' ? [pattern] : pattern, dot);
@@ -56,6 +55,6 @@ export function readManifest(filename: string, update: Manifest) {
 	const source = readFileSync(filename, 'utf8');
 	const json = { ...JSON.parse(source), ...update };
 	const indent = source.match(/\n([ \t]+)"/)?.[1] ?? '  ';
-	const contents = Buffer.from(beautify.js(JSON.stringify(json), { indent_char: indent[0], indent_size: indent.length }));
+	const contents = Buffer.from(JSON.stringify(json, null, indent));
 	return new File({ path: filename, base: path.dirname(filename), contents });
 }
