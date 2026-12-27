@@ -5,6 +5,40 @@
 
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
+import { parseArgs } from 'node:util';
+
+export function parseServerArgs(flag: 'launch' | 'playground') {
+	const argv = process.argv.slice(2);
+	const { values, tokens } = parseArgs({
+		args: argv,
+		strict: false,
+		allowNegative: true,
+		tokens: true,
+		options: {
+			help: { type: 'boolean' },
+			[flag]: { type: 'boolean' },
+			verbose: { type: 'boolean' },
+			host: { type: 'string' },
+			port: { type: 'string' },
+			browser: { type: 'string' },
+			browserType: { type: 'string' }
+		}
+	});
+	const local = new Set<number>();
+	let enabled = false;
+	for (const token of tokens) {
+		if (token.kind === 'option' && token.name === flag) {
+			local.add(token.index);
+			const next = argv[token.index + 1];
+			const separate = argv[token.index] === `--${flag}` && (next === 'true' || next === 'false');
+			enabled = token.rawName === `--${flag}` && (separate ? next : token.value) !== 'false';
+			if (separate) {
+				local.add(token.index + 1);
+			}
+		}
+	}
+	return { values, forwarded: argv.filter((_, index) => !local.has(index)), enabled };
+}
 
 export function startServer(entryPoint: string, args: string[], onAddress?: (address: string) => void) {
 	const child = spawn(process.execPath, [entryPoint, ...args], { stdio: ['inherit', onAddress ? 'pipe' : 'inherit', 'inherit'] });
