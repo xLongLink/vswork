@@ -3,11 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import cp from 'child_process';
+import { $ } from 'bun';
 import { Readable } from 'stream';
 import { through, merge } from './lib/streams.ts';
 import fs from 'fs';
-import pall from 'p-all';
 import path from 'path';
 import { BuildFile, readFiles } from './lib/buildFiles.ts';
 import { all, copyrightFilter, indentationFilter, lintFilter, stylelintFilter, tsFormattingFilter, unicodeFilter } from './filters.ts';
@@ -253,41 +252,42 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 	).resume();
 }
 
-function createGitIndexBuildFiles(paths: string[]): Promise<BuildFile[]> {
-	const repositoryPath = process.cwd();
+async function createGitIndexBuildFiles(): Promise<BuildFile[]> {
+	const diff = await $`git diff --cached --raw -z --no-abbrev --no-renames`.text();
+	if (!diff) {
+		throw new Error('No staged files found. Pass file paths to check unstaged files.');
+	}
+	const fields = diff.split('\0');
+	const entries = [];
+	for (let i = 0; i < fields.length - 1; i += 2) {
+		const [, mode, , oid, status] = fields[i].split(' ');
+		const file = fields[i + 1];
+		if (status !== 'D' && mode !== '160000' && fs.existsSync(file)) {
+			entries.push({ file, mode: parseInt(mode, 8), oid });
+		}
+	}
+	if (!entries.length) { return []; }
 
-	const fns = paths.map((relativePath) => () =>
-		new Promise<BuildFile | null>((c, e) => {
-			const fullPath = path.join(repositoryPath, relativePath);
+	console.log(`Reading ${entries.length} git index version${entries.length === 1 ? '' : 's'}...`);
+	const unstaged = new Set((await $`git diff --name-only -z`.text()).split('\0'));
+	const partial = entries.filter(({ file }) => unstaged.has(file) && /\.[cm]?[jt]sx?$/.test(file));
+	if (partial.length) {
+		console.warn(`oxlint checks the unstaged changes of these files too: ${partial.map(entry => entry.file).join(', ')}`);
+	}
 
-			fs.stat(fullPath, (err, stat) => {
-				if (err && err.code === 'ENOENT') {
-					// ignore deletions
-					return c(null);
-				} else if (err) {
-					return e(err);
-				}
-
-				cp.execFile('git', ['show', `:${relativePath}`],
-					{ maxBuffer: Math.max(stat.size * 2, 1024 * 1024), encoding: 'buffer' },
-					(err, out) => {
-						if (err) {
-							return e(err);
-						}
-
-						c(new BuildFile({
-							path: fullPath,
-							base: repositoryPath,
-							contents: out,
-							mode: stat.mode,
-						}));
-					}
-				);
-			});
-		})
-	);
-
-	return pall(fns, { concurrency: 4 }).then((r) => r.filter((p): p is BuildFile => !!p));
+	// Each batch record is a decimal length, LF, the exact staged bytes, and LF.
+	const ids = Buffer.from(entries.map(entry => entry.oid).join('\n') + '\n');
+	const { stdout } = await $`git cat-file --batch="%(objectsize)" < ${ids}`.quiet();
+	let offset = 0;
+	return entries.map(({ file, mode }) => {
+		const start = stdout.indexOf(10, offset) + 1;
+		const size = Number(stdout.toString('ascii', offset, start - 1));
+		if (!start || !Number.isSafeInteger(size) || stdout[start + size] !== 10) {
+			throw new Error(`Failed to read staged contents of ${file}`);
+		}
+		offset = start + size + 1;
+		return new BuildFile({ path: file, contents: stdout.subarray(start, start + size), mode });
+	});
 }
 
 // this allows us to run hygiene as a git pre-commit hook
@@ -305,48 +305,9 @@ if (import.meta.main) {
 		});
 	} else {
 		checkNoNewJavaScriptFiles();
-		cp.exec(
-			'git diff --cached --name-only',
-			{ maxBuffer: 2000 * 1024 },
-			(err, out) => {
-				if (err) {
-					console.error();
-					console.error(err);
-					process.exit(1);
-				}
-
-				const some = out.split(/\r?\n/).filter((l) => !!l);
-
-				if (some.length > 0) {
-					console.log(`Reading ${some.length} git index version${some.length === 1 ? '' : 's'}...`);
-
-					// oxlint lints the files on disk rather than their staged versions
-					const unstaged = new Set(cp.execSync('git diff --name-only', { encoding: 'utf8', maxBuffer: 2000 * 1024 }).split(/\r?\n/));
-					const partiallyStaged = some.filter(file => unstaged.has(file) && /\.[cm]?[jt]sx?$/.test(file));
-					if (partiallyStaged.length > 0) {
-						console.warn(`oxlint checks the unstaged changes of these files too: ${partiallyStaged.join(', ')}`);
-					}
-
-					createGitIndexBuildFiles(some)
-						.then(
-							(files) => {
-								return new Promise<void>((c, e) =>
-									hygiene(Readable.from(files).pipe(filter(all)), true, true)
-										.on('end', () => c())
-										.on('error', e)
-								);
-							}
-						)
-						.catch((err: Error) => {
-							console.error();
-							console.error(err);
-							process.exit(1);
-						});
-				} else {
-					console.error('No staged files found. Pass file paths to check unstaged files.');
-					process.exit(1);
-				}
-			}
-		);
+		const files = await createGitIndexBuildFiles();
+		await new Promise<void>((resolve, reject) => {
+			hygiene(Readable.from(files).pipe(filter(all)), true, true).on('end', resolve).on('error', reject);
+		});
 	}
 }
