@@ -684,12 +684,10 @@
         "@playwright/test": "^1.61.1",
         "@vscode/v8-heap-parser": "^0.1.0",
         "axe-core": "^4.10.2",
-        "ncp": "^2.0.0",
         "tree-kill": "1.2.2",
         "vscode-uri": "3.0.2",
       },
       "devDependencies": {
-        "@types/ncp": "2.0.1",
         "@types/node": "24.x",
       },
     },
@@ -1356,8 +1354,6 @@
     "@types/mocha": ["@types/mocha@10.0.10", "", {}, "sha512-xPyYSz1cMPnJQhl0CLMH68j3gprKZaTjG3s5Vi+fDgx+uhG9NOXwbVt52eFS8ECyXhyKcjDLCBEqBExKuiZb7Q=="],
 
     "@types/ms": ["@types/ms@2.1.0", "", {}, "sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA=="],
-
-    "@types/ncp": ["@types/ncp@2.0.1", "", { "dependencies": { "@types/node": "24.12.4" } }, "sha512-TeiJ7uvv/92ugSqZ0v9l0eNXzutlki0aK+R1K5bfA5SYUil46ITlxLW4iNTCf55P4L5weCmaOdtxGeGWvudwPg=="],
 
     "@types/node": ["@types/node@24.12.4", "", { "dependencies": { "undici-types": "7.16.0" } }, "sha512-GUUEShf+PBCGW2KaXwcIt3Yk+e3pkKwWKb9GSyM9WQVE+ep2jzmHdGsHzu4wgcZy5fN9FBdVzjpBQsYlpfpgLA=="],
 
@@ -2544,8 +2540,6 @@
     "native-is-elevated": ["native-is-elevated@0.9.0", "", { "hasInstallScript": true }, "sha512-DTPZixwPTtWHU9g46hXMyK6eW77e8L69uZNkB/cjY00BF8NCXQ5cyJEDim91WmxHruJoIQzLdZBb4TEjrI+PQw=="],
 
     "native-keymap": ["native-keymap@3.5.0", "", { "hasInstallScript": true }, "sha512-exekizmRwj2a0Gr+9/8OjnXQjGPo6yXwkFkIo5SWpw7JQmECfa+sXTWKA21UW7LmQ3OByvJlmr+cHlsHCPkmZw=="],
-
-    "ncp": ["ncp@2.0.0", "", { "bin": { "ncp": "./bin/ncp" } }, "sha512-zIdGUrPRFTUELUvr3Gmc7KZ2Sw/h1PiVM0Af/oHB6zgnV1ikqSfRk+TOufi79aHYCW3NiOXmr1BP5nWbzojLaA=="],
 
     "negotiator": ["negotiator@1.0.0", "", {}, "sha512-8Ofs/AUQh8MaEcrlq5xOX0CQ9ypTF5dl78mjlMNfOK08fzpgTHQRQPBxcPlEtIw0yRpws+Zo/3r+5WRby7u3Gg=="],
 
