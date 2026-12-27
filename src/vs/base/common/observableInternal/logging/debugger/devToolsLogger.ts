@@ -10,7 +10,7 @@ import { formatValue } from '../consoleObservableLogger.js';
 import { ObsDebuggerApi, IObsDeclaration, ObsInstanceId, ObsStateUpdate, ITransactionState, ObserverInstanceState } from './debuggerApi.js';
 import { registerDebugChannel } from './debuggerRpc.js';
 import { deepAssign, deepAssignDeleteNulls, Throttler } from './utils.js';
-import { isDefined } from '../../../types.js';
+import { hasKey, isDefined } from '../../../types.js';
 import { FromEventObservable } from '../../observables/observableFromEvent.js';
 import { BugIndicatingError, onUnexpectedError } from '../../../errors.js';
 import { IObservable, IObserver } from '../../base.js';
@@ -139,7 +139,7 @@ export class DevToolsLogger implements IObservableLogger {
 				},
 				logValue: (instanceId) => {
 					const obs = this._aliveInstances.get(instanceId);
-					if (obs && 'get' in obs) {
+					if (obs && hasKey(obs, { get: true })) {
 						console.log('Logged Value:', obs.get());
 					} else {
 						throw new BugIndicatingError('Observable is not supported');

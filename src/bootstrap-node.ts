@@ -236,7 +236,7 @@ export function configurePortable(product: Partial<IProductConfiguration>): { po
 	}
 
 	const portableDataPath = getPortableDataPath();
-	const isPortable = !('target' in product) && fs.existsSync(portableDataPath);
+	const isPortable = !Reflect.has(product, 'target') && fs.existsSync(portableDataPath);
 	const portableTempPath = path.join(portableDataPath, 'tmp');
 	const isTempPortable = isPortable && fs.existsSync(portableTempPath);
 

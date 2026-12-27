@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isAsyncIterable } from './types.js';
 import { CancellationToken, CancellationTokenSource } from './cancellation.js';
 import { BugIndicatingError, CancellationError, isCancellationError } from './errors.js';
 import { Emitter, Event } from './event.js';
@@ -2365,7 +2366,7 @@ export class AsyncIterableSource<T> {
 }
 
 export function cancellableIterable<T>(iterableOrIterator: AsyncIterator<T> | AsyncIterable<T>, token: CancellationToken): AsyncIterableIterator<T> {
-	const iterator = Symbol.asyncIterator in iterableOrIterator ? iterableOrIterator[Symbol.asyncIterator]() : iterableOrIterator;
+	const iterator = isAsyncIterable<T>(iterableOrIterator) ? iterableOrIterator[Symbol.asyncIterator]() : iterableOrIterator;
 
 	return {
 		async next(): Promise<IteratorResult<T>> {

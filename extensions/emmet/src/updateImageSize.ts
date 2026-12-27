@@ -273,7 +273,7 @@ function getAttributeQuote(editor: TextEditor, attr: Attribute): string {
  */
 function findUrlToken(editor: TextEditor, node: Property, pos: Position): CssToken | undefined {
 	const offset = editor.document.offsetAt(pos);
-	if (!('parsedValue' in node) || !Array.isArray(node.parsedValue)) {
+	if (!Array.isArray(node.parsedValue)) {
 		return undefined;
 	}
 

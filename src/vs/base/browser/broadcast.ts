@@ -19,7 +19,7 @@ export class BroadcastDataChannel<T> extends Disposable {
 		super();
 
 		// Use BroadcastChannel
-		if ('BroadcastChannel' in mainWindow) {
+		if (Reflect.has(mainWindow, 'BroadcastChannel')) {
 			try {
 				this.broadcastChannel = new BroadcastChannel(channelName);
 				const listener = (event: MessageEvent) => {
