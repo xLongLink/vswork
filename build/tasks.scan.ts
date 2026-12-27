@@ -82,7 +82,7 @@ function getProductionDependencyFiles(): NodeJS.ReadWriteStream {
 		.pipe(deps.toPackagedLayout(productionDependencies));
 }
 
-function nodeModules(destinationExe: string, destinationPdb: string, platform: string): task.CallbackTask {
+function nodeModules(destinationExe: string, destinationPdb: string, platform: string) {
 
 	const exe = () => {
 		return getProductionDependencyFiles()
@@ -95,24 +95,14 @@ function nodeModules(destinationExe: string, destinationPdb: string, platform: s
 			.pipe(writeFiles(destinationExe));
 	};
 
-	if (platform === 'win32') {
+	if (platform === 'win32' || platform === 'linux') {
 		const pdb = () => {
 			return getProductionDependencyFiles()
-				.pipe(filter(['**/*.pdb']))
+				.pipe(filter(platform === 'win32' ? '**/*.pdb' : '**/*.sym'))
 				.pipe(writeFiles(destinationPdb));
 		};
 
-		return task.parallel(exe, pdb) as task.CallbackTask;
-	}
-
-	if (platform === 'linux') {
-		const pdb = () => {
-			return getProductionDependencyFiles()
-				.pipe(filter(['**/*.sym']))
-				.pipe(writeFiles(destinationPdb));
-		};
-
-		return task.parallel(exe, pdb) as task.CallbackTask;
+		return task.parallel(exe, pdb);
 	}
 
 	return exe;

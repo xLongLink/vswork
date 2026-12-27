@@ -165,11 +165,8 @@ BUILD_TARGETS.forEach(({ platform, arch }) => {
 	}));
 });
 
-const defaultNodeTask = task.task(`node-${process.platform}-${process.arch}`);
-
-if (defaultNodeTask) {
-	// eslint-disable-next-line local/code-no-any-casts
-	task.task(task.define('node', defaultNodeTask as any));
+if (BUILD_TARGETS.some(({ platform, arch }) => platform === process.platform && arch === process.arch)) {
+	task.task('node', task.get(`node-${process.platform}-${process.arch}`));
 }
 
 function decompressNode() {
@@ -424,7 +421,7 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 
 			const packageTasks: task.Task[] = [
 				compileNativeExtensionsBuildTask,
-				task.task(`node-${platform}-${arch}`) as task.Task,
+				task.get(`node-${platform}-${arch}`),
 				util.rimraf(path.join(BUILD_ROOT, destinationFolderName)),
 				packageTask(type, platform, arch, sourceFolderName, destinationFolderName),
 			];

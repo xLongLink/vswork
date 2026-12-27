@@ -9,8 +9,25 @@ import { Readable } from 'stream';
 import { suite, test } from 'node:test';
 import { mapStream, merge, through } from '../streams.ts';
 import { collectStream } from './collectStream.ts';
+import { parallel, series } from '../task.ts';
 
 suite('build streams', () => {
+	test('stops a task series when a parallel stream fails after its sibling completes', async () => {
+		const events: string[] = [];
+		const run = series(
+			parallel(
+				async () => { events.push('sibling'); },
+				() => Readable.from((async function* () {
+					yield 'partial';
+					throw new Error('incomplete build');
+				})())
+			),
+			() => { events.push('publish'); }
+		);
+		await assert.rejects(run(), /incomplete build/);
+		assert.deepStrictEqual(events, ['sibling']);
+	});
+
 	test('waits for the last source when merging streams', async () => {
 		const last = through();
 		const result = collectStream<string>(merge([Readable.from(['first']), last]));
