@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Transpiler } from 'bun';
-import type * as esbuild from 'esbuild';
 import * as fs from 'fs';
 import * as path from 'path';
 import { nlsPlugin, createNLSCollector, finalizeNLS, postProcessNLS } from './nls-plugin.ts';
@@ -16,12 +15,12 @@ import product from '../../product.json' with { type: 'json' };
 import packageJson from '../../package.json' with { type: 'json' };
 import { copyResources } from './resources.ts';
 import { optimizeSvgFiles } from './svg.ts';
-import { assertOneByteStartupBundle, bundleAssetLoaders, desktopWorkbenchEntryPoint, getBundleOptions } from './bundle.ts';
-import { compileEarlyBootstraps, compileLocalizedScripts, compileStandaloneFiles } from './standalone.ts';
+import { assertOneByteStartupBundle, desktopWorkbenchEntryPoint } from './bundle.ts';
+import { compileEarlyBootstraps, compileLocalizedScripts, compileStandaloneFiles, compileWorkbench } from './standalone.ts';
 import { copyMobileLibraries, mobileDirectory, mobilePlugin, mobileQuality, packageMobileExtensions, prepareMobile, writeMobileManifest } from './mobile.ts';
 import { parseArgs } from 'node:util';
 import { bundleDirectory, getBootstrapEntryPointsForTarget, getEntryPointsForTarget, getCssBundleEntryPointsForTarget, isBundleTarget, isExtensionHostBundle, type BuildTarget } from './targets.ts';
-import { cssExternalPlugin, inlineMinimistPlugin, fileContentMapperPlugin } from './plugins.ts';
+import { inlineMinimistPlugin, fileContentMapperPlugin } from './plugins.ts';
 
 const REPO_ROOT = path.dirname(path.dirname(import.meta.dirname));
 const commit = getVersion(REPO_ROOT);
@@ -77,53 +76,25 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 	const bootstrapEntryPoints = getBootstrapEntryPointsForTarget(target);
 	const bundleCssEntryPoints = getCssBundleEntryPointsForTarget(target);
 
-	// Collect all build results (with write: false)
-	const buildResults: { outputFiles?: Pick<esbuild.OutputFile, 'path' | 'contents' | 'text'>[]; metafile?: esbuild.Metafile }[] = [];
-
-	// Create the file content mapper plugin (injects product config, builtin extensions)
-	const contentMapperPlugin = fileContentMapperPlugin(target, version, commit, buildDate);
-
-	// Bundle each entry point directly from TypeScript source
-	const bundleEntries = async (entries: string[], bundleCss: boolean) => {
-		const { build } = await import('esbuild');
-		const plugins: esbuild.Plugin[] = bundleCss ? [] : [cssExternalPlugin()];
-		if (mobile) {
-			plugins.push(mobilePlugin(REPO_ROOT));
-		}
-		// Add content mapper plugin to inject product config and builtin extensions
-		plugins.push(contentMapperPlugin);
-		plugins.unshift(localization);
-
-		return build({
-			...getBundleOptions(doMinify, 'neutral', sourceMaps),
-			...(mobile ? { absWorkingDir: REPO_ROOT, metafile: true } : {}),
-			entryPoints: entries.map(entry => ({ in: path.join(REPO_ROOT, SRC_DIR, `${entry}.ts`), out: entry })),
-			outdir: outDirPath,
-			loader: bundleAssetLoaders,
-			assetNames: 'media/[name]',
-			plugins,
-		});
-	};
-	const scripts = (entries: string[], target: 'node' | 'browser', plugins: Bun.BunPlugin[] = []) => {
-		const root = path.join(REPO_ROOT, SRC_DIR);
+	const inputs = new Set<string>();
+	const plugins: Bun.BunPlugin[] = [localization, fileContentMapperPlugin(target, version, commit, buildDate)];
+	if (mobile) {
+		plugins.push(mobilePlugin(REPO_ROOT, inputs));
+	}
+	const root = path.join(REPO_ROOT, SRC_DIR);
+	const scripts = (entries: string[], target: 'node' | 'browser', extra: Bun.BunPlugin[] = []) => {
 		return compileLocalizedScripts(outDirPath, sourceMaps, {
 			root, target, minify: doMinify,
 			entrypoints: entries.map(entry => path.join(root, `${entry}.ts`)),
-			plugins: [localization, ...plugins, contentMapperPlugin],
+			plugins: [...plugins, ...extra],
 		});
 	};
-	if (mobile) {
-		for (const entryPoint of allEntryPoints) {
-			buildResults.push(await bundleEntries([entryPoint], bundleCssEntryPoints.has(entryPoint)));
-		}
-	} else {
-		// Share parsing across entry points with the same loaders, without splitting chunks.
-		const groups = Map.groupBy(allEntryPoints, entry => bundleCssEntryPoints.has(entry) ? 'css'
-			: /\/(node|electron-utility)\//.test(entry) ? 'node' : 'browser');
-		buildResults.push(...await Promise.all([...groups].map(async ([kind, entries]) => kind === 'css'
-			? bundleEntries(entries, true)
-			: { outputFiles: await scripts(entries, kind) })));
-	}
+	const groups = Map.groupBy(allEntryPoints.filter(entry => !bundleCssEntryPoints.has(entry)),
+		entry => /\/(node|electron-utility)\//.test(entry) ? 'node' : 'browser');
+	const buildResults = await Promise.all([
+		...[...groups].map(([kind, entries]) => scripts(entries, kind)),
+		...[...bundleCssEntryPoints].map(entry => compileWorkbench(entry, root, outDirPath, doMinify, sourceMaps, plugins)),
+	]);
 
 	const { early, localized } = Object.groupBy(bootstrapEntryPoints, entry =>
 		entry === 'main' || entry === 'bootstrap-fork' ? 'early' : 'localized');
@@ -132,7 +103,7 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 	}
 
 	if (localized) {
-		buildResults.push({ outputFiles: await scripts(localized, 'node', [inlineMinimistPlugin()]) });
+		buildResults.push(await scripts(localized, 'node', [inlineMinimistPlugin()]));
 	}
 
 	report('entry points');
@@ -150,12 +121,8 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 	const deferredMaps: { path: string; text: string; contents: Uint8Array }[] = [];
 	const syntaxErrors: string[] = [];
 	const parser = new Transpiler({ loader: 'js' });
-	for (const result of buildResults) {
-		if (!result.outputFiles) {
-			continue;
-		}
-
-		for (const file of result.outputFiles) {
+	for (const files of buildResults) {
+		for (const file of files) {
 			await fs.promises.mkdir(path.dirname(file.path), { recursive: true });
 
 			if (file.path.endsWith('.js') || file.path.endsWith('.css')) {
@@ -273,7 +240,6 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 
 	if (mobile) {
 		await copyMobileLibraries(REPO_ROOT);
-		const inputs = new Set(buildResults.flatMap(result => Object.keys(result.metafile?.inputs ?? {})));
 		if (!commit) {
 			throw new Error('Mobile requires a Git revision to identify the build.');
 		}

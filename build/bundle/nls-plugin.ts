@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type * as esbuild from 'esbuild';
 import * as path from 'path';
 import * as fs from 'fs';
 import { SourceMapGenerator } from 'source-map';
@@ -40,7 +39,7 @@ export interface NLSPluginOptions {
 }
 
 /**
- * Collector for NLS entries across multiple esbuild builds.
+ * Collector for NLS entries across multiple builds.
  */
 export interface NLSCollector {
 	entries: Map<string, NLSEntry>;
@@ -62,7 +61,7 @@ export function createNLSCollector(): NLSCollector {
 
 /**
  * Finalizes NLS collection and writes output files.
- * Call this after all esbuild builds have completed.
+ * Call this after all builds have completed.
  */
 export async function finalizeNLS(
 	collector: NLSCollector,
@@ -235,7 +234,7 @@ function transformToPlaceholders(
 
 /**
  * Generates a source map that maps from the NLS-transformed source back to the
- * original source. esbuild composes this with its own bundle source map so that
+ * original source. Bun composes this with its own bundle source map so that
  * the final source map points all the way back to the untransformed TypeScript.
  */
 function generateNLSSourceMap(
@@ -293,7 +292,7 @@ function generateNLSSourceMap(
 				// at edit-end would cause every subsequent column on this line to
 				// collapse to that one original position. Add per-column identity
 				// mappings from edit-end to the next edit (or end of line) so that
-				// esbuild's source-map composition preserves fine-grained accuracy.
+				// source-map composition preserves fine-grained accuracy.
 				const nextBound = i + 1 < lineEdits.length ? lineEdits[i + 1].startCol : lines[line].length;
 				for (let origCol = edit.endCol; origCol < nextBound; origCol++) {
 					generator.addMapping({
@@ -400,7 +399,7 @@ export function nlsPlugin(options: NLSPluginOptions, sourceMaps = true) {
 
 	return {
 		name: 'nls',
-		setup(build: esbuild.PluginBuild | Bun.PluginBuilder) {
+		setup(build: Bun.PluginBuilder) {
 			// Transform TypeScript files to replace localize() calls with placeholders
 			build.onLoad({ filter: /\.ts$/ }, args => {
 				let result = modules.get(args.path);
@@ -430,7 +429,7 @@ export function nlsPlugin(options: NLSPluginOptions, sourceMaps = true) {
 		if (!sourceMaps) {
 			return { contents: code, loader: 'ts' };
 		}
-		// Both bundlers resolve inline sources relative to the transformed file.
+		// Inline sources resolve relative to the transformed file.
 		const map = generateNLSSourceMap(source, path.basename(args.path), edits);
 		const contents = code + `\n//# sourceMappingURL=data:application/json;base64,${Buffer.from(map).toString('base64')}\n`;
 		return { contents, loader: 'ts' };

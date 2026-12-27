@@ -6,30 +6,27 @@
 import assert from 'assert';
 import { suite, test } from 'node:test';
 import * as path from 'path';
-import * as esbuild from 'esbuild';
 import ts from 'typescript';
 import { SourceMapConsumer } from 'source-map';
-import { assertOneByteStartupBundle, bundleAssetLoaders, desktopWorkbenchEntryPoint, getBundleOptions } from '../bundle.ts';
+import { assertOneByteStartupBundle, desktopWorkbenchEntryPoint } from '../bundle.ts';
+import { compileLocalizedScripts, compileWorkbench } from '../standalone.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..');
 
-async function bundle(source: string, minify: boolean, platform: 'neutral' | 'node', loader: 'ts' | 'js' = 'ts') {
-	const result = await esbuild.build({
-		...getBundleOptions(minify, platform),
-		absWorkingDir: repoRoot,
-		stdin: { contents: source, sourcefile: `fixture.${loader}`, loader, resolveDir: repoRoot },
-		outfile: path.join(repoRoot, 'out-test', 'bundle.js'),
-		metafile: true,
+async function bundle(source: string, minify: boolean, target: 'browser' | 'node' | 'bun', loader: 'ts' | 'js' = 'ts') {
+	const entry = path.join(repoRoot, `fixture.${loader}`);
+	const files = await compileLocalizedScripts(path.join(repoRoot, 'out-test'), true, {
+		root: repoRoot, target, minify, entrypoints: [entry], files: { [entry]: source },
+		tsconfig: path.join(repoRoot, 'src/tsconfig.json'),
 	});
-	const javascript = result.outputFiles?.find(file => file.path.endsWith('.js'));
-	const sourceMap = result.outputFiles?.find(file => file.path.endsWith('.js.map'));
-	const output = Object.values(result.metafile.outputs).find(output => output.entryPoint);
-	assert.ok(javascript && sourceMap && output);
+	const javascript = files.find(file => file.path.endsWith('.js'));
+	const sourceMap = files.find(file => file.path.endsWith('.js.map'));
+	assert.ok(javascript && sourceMap);
 	return {
 		file: javascript.path,
 		code: javascript.text,
 		readSourceMap: () => sourceMap.text,
-		output,
+		output: new Bun.Transpiler({ loader: 'js' }).scan(javascript.text),
 	};
 }
 
@@ -43,38 +40,32 @@ function positionOf(text: string, token: string): { line: number; column: number
 suite('desktop workbench startup encoding', () => {
 	test('the minified desktop JavaScript import graph stays within Latin-1', async () => {
 		const file = path.join(repoRoot, 'out-test', `${desktopWorkbenchEntryPoint}.js`);
-		const result = await esbuild.build({
-			...getBundleOptions(true, 'neutral'),
-			entryPoints: [path.join(repoRoot, 'src', `${desktopWorkbenchEntryPoint}.ts`)],
-			outfile: file,
-			loader: { ...bundleAssetLoaders, '.css': 'empty' },
-			sourcesContent: false,
-		});
-		const js = result.outputFiles?.find(output => output.path === file);
-		const map = result.outputFiles?.find(output => output.path === `${file}.map`);
+		const files = await compileWorkbench(desktopWorkbenchEntryPoint, path.join(repoRoot, 'src'), path.join(repoRoot, 'out-test'), true, true, []);
+		const js = files.find(output => output.path === file);
+		const map = files.find(output => output.path === `${file}.map`);
 		assert.ok(js && map);
 		assertOneByteStartupBundle(file, js.text, () => map.text);
 	});
 
-	test('allows Latin-1 regexes, Unicode escapes and strings escaped by esbuild', async () => {
-		const { file, code } = await bundle('export const values = [/[\u00ff\\u0100]/u, "\u3002"];', true, 'neutral');
+	test('allows Latin-1 regexes, Unicode escapes and strings escaped by Bun', async () => {
+		const { file, code } = await bundle('export const values = [/[\u00ff\\u0100]/u, "\u3002"];', true, 'bun');
 		assertOneByteStartupBundle(file, code, () => assert.fail('Passing bundles should not need their source map'));
 	});
 
 	test('reports the first two-byte regex character at its TypeScript source', async () => {
-		const { file, code, readSourceMap } = await bundle('\nexport const flag = /[\u00ff\u0100]/u;', true, 'neutral');
+		const { file, code, readSourceMap } = await bundle('\nexport const flag = /[\u00ff\u0100]/u;', true, 'browser');
 		assert.throws(() => assertOneByteStartupBundle(file, code, readSourceMap), /fixture\.ts:2:\d+ .*U\+0100/);
-		assert.throws(() => assertOneByteStartupBundle(file, code), /bundle\.js:\d+:\d+: U\+0100/);
+		assert.throws(() => assertOneByteStartupBundle(file, code), /fixture\.js:\d+:\d+: U\+0100/);
 	});
 
-	test('reports an unmapped wide character in a retained comment as a full code point', async () => {
-		const { file, code, readSourceMap } = await bundle('/*! \u{1F600} */\nexport const value = 1;', true, 'neutral');
-		assert.throws(() => assertOneByteStartupBundle(file, code, readSourceMap), /bundle\.js:\d+:\d+: U\+1F600/);
+	test('reports an unmapped wide character in the banner as a full code point', async () => {
+		const { file, code, readSourceMap } = await bundle('export const value = 1;', true, 'browser');
+		assert.throws(() => assertOneByteStartupBundle(file, code.replace('/*!', '/*! \u{1F600}'), readSourceMap), /fixture\.js:1:5: U\+1F600/);
 	});
 });
 
 suite('production bundle helpers', () => {
-	for (const platform of ['neutral', 'node'] as const) {
+	for (const platform of ['browser', 'node'] as const) {
 		for (const minify of [false, true]) {
 			suite(`${platform}, minify: ${minify}`, () => {
 				test('helper-free entries keep only their own exports and a small copyright banner', async () => {
@@ -161,10 +152,10 @@ suite('production bundle helpers', () => {
 					const { output } = await bundle('import { __assign } from "tslib"; export const merge = __assign;', minify, platform);
 					assert.deepStrictEqual({
 						exports: output.exports,
-						imports: output.imports.map(({ path, kind, external }) => ({ path, kind, external })),
+						imports: output.imports,
 					}, {
 						exports: ['merge'],
-						imports: [{ path: 'tslib', kind: 'import-statement', external: true }],
+						imports: [{ path: 'tslib', kind: 'import-statement' }],
 					});
 				});
 

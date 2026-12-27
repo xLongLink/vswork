@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as esbuild from 'esbuild';
 import { suite, test } from 'node:test';
 import * as path from 'path';
 import { rewriteSourceMappingURL } from '../source-map-url.ts';
@@ -47,36 +46,20 @@ suite('rewriteSourceMappingURL', () => {
 		}
 	}
 
-	for (const { loader, input, expected } of [
-		{
-			loader: 'js',
-			input: 'console.log("test");',
-			expected: `console.log("test");\n//# sourceMappingURL=${sourceMapBaseUrl}/nested/main.js.map\n`,
-		},
-		{
-			loader: 'css',
-			input: 'body { color: red; }',
-			expected: `body{color:red}\n/*# sourceMappingURL=${sourceMapBaseUrl}/nested/main.css.map*/\n`,
-		},
-	] as const) {
-		test(`rewrites linked comments emitted by esbuild for minified ${loader}`, async () => {
-			const outDir = path.join(import.meta.dirname, 'source-map-url-output');
-			const result = await esbuild.build({
-				stdin: { contents: input, loader },
-				outfile: path.join(outDir, 'nested', `main.${loader}`),
-				bundle: true,
-				format: 'esm',
+	for (const loader of ['js', 'css']) {
+		test(`rewrites linked comments emitted by Bun for minified ${loader}`, async () => {
+			const file = `nested/main.${loader}`;
+			const result = await Bun.build({
+				entrypoints: [file],
+				files: { [file]: loader === 'js' ? 'console.log("test");' : 'body { color: red; }' },
 				minify: true,
 				sourcemap: 'linked',
-				write: false,
 			});
-
-			assert.deepStrictEqual(
-				result.outputFiles.filter(file => file.path.endsWith(`.${loader}`)).map(file =>
-					rewriteSourceMappingURL(file.text, path.relative(outDir, file.path), sourceMapBaseUrl)
-				),
-				[expected],
-			);
+			const original = await result.outputs[0].text();
+			const url = `${sourceMapBaseUrl}/${file}.map`;
+			assert.ok(rewriteSourceMappingURL(original, file, sourceMapBaseUrl).endsWith(
+				loader === 'js' ? `//# sourceMappingURL=${url}\n` : `/*# sourceMappingURL=${url}*/\n`
+			));
 		});
 	}
 

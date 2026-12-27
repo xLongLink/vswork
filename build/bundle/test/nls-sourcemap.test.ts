@@ -5,14 +5,13 @@
 
 import assert from 'assert';
 import { suite, test } from 'node:test';
-import * as esbuild from 'esbuild';
 import * as path from 'path';
 import * as fs from 'fs';
 import * as os from 'os';
 import { type RawSourceMap, SourceMapConsumer } from 'source-map';
 import { nlsPlugin, createNLSCollector, finalizeNLS, postProcessNLS } from '../nls-plugin.ts';
 import { adjustSourceMap } from '../private-to-property.ts';
-import { getBundleOptions } from '../bundle.ts';
+import { compileLocalizedScripts } from '../standalone.ts';
 import { analyzeLocalizeCalls } from '../../lib/nls-analysis.ts';
 
 // analyzeLocalizeCalls requires the import path to end with `/nls`
@@ -58,10 +57,9 @@ async function bundleWithNLS(
 
 	const collector = createNLSCollector();
 
-	const result = await esbuild.build({
-		...getBundleOptions(opts?.minify ?? false, 'neutral'),
-		entryPoints: [path.join(srcDir, entryPoint)],
-		outfile: path.join(outDir, entryPoint.replace(/\.ts$/, '.js')),
+	const outputs = await compileLocalizedScripts(outDir, true, {
+		root: srcDir, target: 'browser', minify: opts?.minify ?? false,
+		entrypoints: [path.join(srcDir, entryPoint)],
 		plugins: [
 			nlsPlugin({ baseDir: srcDir, collector }),
 		],
@@ -70,7 +68,7 @@ async function bundleWithNLS(
 	let jsContent = '';
 	let mapContent = '';
 
-	for (const file of result.outputFiles!) {
+	for (const file of outputs) {
 		if (file.path.endsWith('.js')) {
 			jsContent = file.text;
 		} else if (file.path.endsWith('.map')) {
@@ -472,7 +470,7 @@ suite('NLS plugin source maps', () => {
 			assert.ok(!js.includes('%%NLS:'), 'Placeholders should be replaced');
 
 			// Find the computeResult function in the minified output.
-			// esbuild minifies `x * 42` and may rename the parameter, so
+			// Bun minifies `x * 42` and may rename the parameter, so
 			// search for `*42` which survives both minification and renaming.
 			const needle = '*42';
 			const bundleLine = findLine(js, needle);
