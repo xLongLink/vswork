@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import cp from 'child_process';
 import minimatch from 'minimatch';
 import path from 'path';
 import { lintFilter } from '../filters.ts';
+import { typeAwareLintFolders } from '../lint/config/typeAware.ts';
 
 const root = path.dirname(path.dirname(import.meta.dirname));
 
@@ -45,18 +45,6 @@ const lintFullCheckPaths = [
 ];
 
 const lintConfigFile = /(^|\/)(oxlint\.config\.[cm]?[jt]s|\.oxlintrc\.json)$/;
-
-/**
- * Extensions that oxlint checks with type information. A change to one file can
- * change the type-aware results in other files, so a change to these extensions lints all of their files.
- */
-export const typeAwareLintFolders = [
-	'src/extensions/markdown-language-features/',
-	'src/extensions/mermaid-markdown-features/',
-	'src/extensions/pdf-preview/',
-	'src/extensions/simple-browser/',
-	'src/extensions/typescript-language-features/',
-];
 
 /** Files that the type information of the type-aware extensions depends on. */
 const typeAwareLintInputs = [
@@ -125,14 +113,26 @@ export function checkNoNewJavaScriptFiles(base?: string): void {
 }
 
 function git(args: readonly string[]): string {
-	const result = cp.spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
-	if (result.error) {
-		throw result.error;
+	const result = Bun.spawnSync(['git', ...args], { cwd: root });
+	if (!result.success) {
+		throw new Error(`git ${args.join(' ')} failed: ${result.stderr.toString().trim()}`);
 	}
-	if (result.status !== 0) {
-		throw new Error(`git ${args.join(' ')} failed: ${result.stderr.trim()}`);
+	return result.stdout.toString();
+}
+
+// Leave room for flags and quoting within the Windows command line limit.
+export function splitFiles(files: readonly string[], maxLength = 24000): string[][] {
+	const batches: string[][] = [];
+	let length = 0;
+	for (const file of files) {
+		if (!length || length + file.length + 3 > maxLength) {
+			batches.push([]);
+			length = 0;
+		}
+		batches[batches.length - 1].push(file);
+		length += file.length + 3;
 	}
-	return result.stdout;
+	return batches;
 }
 
 /**

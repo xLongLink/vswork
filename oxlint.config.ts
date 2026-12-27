@@ -838,7 +838,7 @@ const overrides: OxlintOverride[] = [
 			'src/extensions/simple-browser/**/*.ts',
 			'src/extensions/typescript-language-features/**/*.ts',
 		],
-		// These rules need type information: oxlint runs them with --type-aware (see typeAwareLintFolders in build/lib/changedFiles.ts).
+		// These rules need type information (see build/lint/config/typeAware.ts).
 		rules: {
 			'@typescript-eslint/prefer-optional-chain': 'warn',
 			'@typescript-eslint/prefer-readonly': 'warn',

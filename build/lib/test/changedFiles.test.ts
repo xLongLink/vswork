@@ -6,7 +6,8 @@
 import assert from 'assert';
 import { suite, test } from 'node:test';
 import config from '../../../oxlint.config.ts';
-import { getChangedFiles, getChangedFilesScope, getLintScope, getHygieneScope, parseNameStatus, typeAwareLintFolders, type IChangedFile } from '../changedFiles.ts';
+import { getChangedFiles, getChangedFilesScope, getLintScope, getHygieneScope, parseNameStatus, type IChangedFile } from '../changedFiles.ts';
+import { typeAwareLintFolders } from '../../lint/config/typeAware.ts';
 
 function modified(...paths: string[]): IChangedFile[] {
 	return paths.map(path => ({ path, deleted: false }));

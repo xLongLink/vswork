@@ -5,7 +5,8 @@
 
 import assert from 'assert';
 import { suite, test } from 'node:test';
-import { splitFiles, toEslintRuleId } from '../../oxlint.ts';
+import { toEslintRuleId } from '../../oxlint.ts';
+import { splitFiles } from '../changedFiles.ts';
 
 suite('oxlint', () => {
 
