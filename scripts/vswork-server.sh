@@ -19,5 +19,11 @@ Depends: libc6, libstdc++6, libatomic1, ca-certificates
 Recommends: git
 Description: VSWork browser editor and remote extension host
 EOF
-dpkg-deb --root-owner-group --build "$root" "dist/VSWork-server-linux-$arch.deb"
-tar -C "$root/opt" -czf "dist/VSWork-server-linux-$arch.tar.gz" vswork-server
+gzip=(gzip)
+if command -v pigz >/dev/null; then gzip=(pigz -p 2); fi
+tar -C "$root/opt" -cf - vswork-server | "${gzip[@]}" > "dist/VSWork-server-linux-$arch.tar.gz" &
+archive=$!
+status=0
+dpkg-deb --root-owner-group --build "$root" "dist/VSWork-server-linux-$arch.deb" || status=$?
+wait "$archive"
+exit "$status"

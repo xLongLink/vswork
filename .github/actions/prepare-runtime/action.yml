@@ -1,6 +1,9 @@
 name: Prepare test runtime
 description: Restore the client and Electron, or warm one baseline on main
 inputs:
+  shared:
+    default: 'false'
+    description: Use the client transpiled by the dependency job
   suite:
     required: true
     description: Test suite or cache to prepare
@@ -10,9 +13,17 @@ inputs:
 runs:
   using: composite
   steps:
+    - uses: actions/download-artifact@v4
+      if: inputs.shared == 'true'
+      with:
+        name: compiled-client
+        path: ${{ runner.temp }}
+    - if: inputs.shared == 'true'
+      shell: bash
+      run: tar -xf "$RUNNER_TEMP/client.tar.zst"
     - name: Restore compiled baseline
       id: client
-      if: inputs.suite == 'cache-client' || (github.event_name == 'pull_request' && !startsWith(inputs.suite, 'cache-'))
+      if: inputs.shared != 'true' && (inputs.suite == 'cache-client' || (github.event_name == 'pull_request' && !startsWith(inputs.suite, 'cache-')))
       uses: actions/cache/restore@v4
       with:
         path: |
@@ -21,7 +32,7 @@ runs:
           .build/client-files.json
         key: client-${{ hashFiles('build/next/*.ts', 'build/ci/client.ts', 'build/pnpm-lock.yaml', 'pnpm-lock.yaml', 'product.json', 'build/gulpfile.ts') }}
     - name: Transpile client
-      if: "!startsWith(inputs.suite, 'cache-') || inputs.suite == 'cache-client'"
+      if: inputs.shared != 'true' && (!startsWith(inputs.suite, 'cache-') || inputs.suite == 'cache-client')
       shell: bash
       run: node build/ci/client.ts
     - if: inputs.suite == 'cache-client' && steps.client.outputs.cache-hit != 'true'
