@@ -293,36 +293,15 @@ jobs:
           xvfb-run -a ./scripts/test-integration.sh --only-extension-host-tests "${args[@]}"
 
   desktop:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.revision != ''
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.revision)
     strategy:
       fail-fast: false
       matrix:
         os: [windows-2025, macos-26]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.revision || github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: package.json
-      - run: |
-          npm install -g "$(node -p 'require("./package.json").packageManager')" node-gyp
-          export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
-          GITHUB_TOKEN="${{ github.token }}" pnpm install --frozen-lockfile
-          pnpm run gulp transpile-client-esbuild
-          bash build/artcraft/install.sh .
-          pnpm run test-node --workers 4
-      - if: runner.os == 'macOS'
-        run: ./scripts/test.sh --workers 4
-      - if: runner.os == 'Windows'
-        shell: cmd
-        run: call scripts\test.bat --workers 4
+    uses: ./.github/workflows/desktop.yml
+    with:
+      os: ${{ matrix.os }}
+      tests_only: true
 
   checks:
     name: VSWork PR tests
@@ -333,4 +312,4 @@ jobs:
       - run: |
           test '${{ needs.prepare.result }}' = success
           test '${{ needs.tests.result }}' = '${{ needs.prepare.outputs.lightweight == 'true' && 'skipped' || 'success' }}'
-          test '${{ needs.desktop.result }}' = '${{ github.event_name == 'pull_request' && 'skipped' || 'success' }}'
+          test '${{ needs.desktop.result }}' = '${{ (github.event_name == 'pull_request' || inputs.revision) && 'skipped' || 'success' }}'
