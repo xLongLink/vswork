@@ -8,7 +8,7 @@ import * as os from 'os';
 import { isCloudSandbox } from './cloudSandbox.ts';
 import { getMinimumNodeVersion, isSupportedNodeVersion } from '../lib/toolchain.ts';
 import { getNodeGypHeadersDirectory, installNodeGypHeaders } from './nodeGypHeaders.ts';
-import { headerOverlayDir, nodeGypPath, readNativeBuildConfig } from './nativeBuildEnv.ts';
+import { headerOverlayDir, nodeGypArgs, readNativeBuildConfig } from './nativeBuildEnv.ts';
 
 const root = path.join(import.meta.dirname, '..', '..');
 if (!process.versions.bun && !process.env['VSCODE_SKIP_NODE_VERSION_CHECK']) {
@@ -80,19 +80,13 @@ function hasSupportedVisualStudioVersion() {
 }
 
 async function installHeaders() {
-	const nodeGypScript = nodeGypPath(root);
-
 	const local = getHeaderInfo(path.join(import.meta.dirname, '..', '..'));
 	const remote = getHeaderInfo(path.join(import.meta.dirname, '..', '..', 'build/runtimes'));
 
-	if (local !== undefined) {
-		// Both disturl and target come from a file checked into our repository
-		await installNodeGypHeaders(nodeGypScript, local.disturl, local.target);
-	}
-
-	if (remote !== undefined) {
-		// Both disturl and target come from a file checked into our repository
-		await installNodeGypHeaders(nodeGypScript, remote.disturl, remote.target);
+	for (const info of [local, remote]) {
+		if (info) {
+			await installNodeGypHeaders(nodeGypArgs(root), info.disturl, info.target);
+		}
 	}
 
 	// Overlay the custom headers in build/npm/headers on top of

@@ -15,7 +15,7 @@ import { isExpectedElectronInstalled } from '../electronVersion.ts';
 
 const repositoryRoot = path.resolve(import.meta.dirname, '../../..');
 const packages = [
-	'build-essential', 'ca-certificates', 'curl', 'pkg-config', 'python3', 'util-linux', 'xz-utils',
+	'build-essential', 'ca-certificates', 'curl', 'pkg-config', 'python3', 'util-linux', 'unzip',
 	'libxkbfile-dev', 'libkrb5-dev', 'libgtk-3-dev', 'libgbm-dev', 'libnss3', 'libasound2-dev',
 	'xvfb', 'rpm',
 ];
@@ -50,60 +50,74 @@ function headerCacheEnv(root: string): NodeJS.ProcessEnv {
 }
 
 suite('Cloud Sandbox install setup', () => {
-	for (const replacement of ['valid', 'bad-checksum', 'wrong-version']) {
-		test(`repairs a stale Node cache only after replacement validation: ${replacement}`, t => {
+	test('uses pinned Bun on PATH without requiring Node or downloading anything', t => {
+		const root = fixture(t);
+		fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ packageManager: 'bun@1.5.0' }));
+		const options = {
+			root, platform: 'linux' as const, arch: 'x64', env: { GITHUB_ENVIRONMENT_ID: 'test', PATH: '' },
+			run(command: string) {
+				assert.equal(command, 'bun');
+				return '1.5.0\n';
+			},
+		};
+		assert.equal(prepareCloudSandboxBun(options), 'bun');
+		assert.throws(() => prepareCloudSandboxBun({ ...options, arch: 'riscv64' }), /unsupported architecture/);
+		fs.writeFileSync(path.join(root, 'package.json'), '{}');
+		assert.throws(() => prepareCloudSandboxBun(options), /must pin bun/);
+	});
+
+	for (const scenario of ['valid', 'network failure', 'bad checksum', 'wrong version']) {
+		test(`validates Bun before replacing a stale sandbox cache: ${scenario}`, { skip: process.platform === 'win32' }, t => {
 			const root = fixture(t);
-			const nodeDirectory = path.join(root, '.local/share/vscode-cloud-sandbox/node-v24.18.0-linux-x64');
-			const cachedNode = path.join(nodeDirectory, 'bin/node');
-			fs.mkdirSync(path.dirname(cachedNode), { recursive: true });
-			fs.writeFileSync(cachedNode, 'stale');
-			const archive = Buffer.from('replacement archive');
-			const checksum = createHash('sha256').update(archive).digest('hex');
+			fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ packageManager: 'bun@1.5.0' }));
+			const bin = path.join(root, 'host-bin');
+			const link = path.join(bin, 'bun');
+			const cache = path.join(root, '.local/share/vscode-cloud-sandbox/bun-1.5.0');
+			const target = path.join(cache, 'bun');
+			fs.mkdirSync(cache, { recursive: true });
+			fs.writeFileSync(target, 'stale');
+			fs.writeFileSync(link, 'old');
 			const options = {
-				root, home: root, platform: 'linux' as const, arch: 'x64', nodeVersion: '26.0.0',
-				env: { GITHUB_ENVIRONMENT_ID: 'environment', PATH: path.join(root, 'host-bin') },
-				run: (command: string, args: readonly string[]) => {
-					if (command === 'dpkg-query') {
-						return installedPackages;
-					}
-					if (command === cachedNode) {
-						return 'v22.20.0\n';
-					}
+				root, home: root, platform: 'linux' as const, arch: 'arm64',
+				env: { GITHUB_ENVIRONMENT_ID: 'test', PATH: bin },
+				run(command: string, args: readonly string[]) {
 					if (command === 'curl') {
-						const url = args[args.indexOf('--output') - 1];
-						fs.writeFileSync(args[args.indexOf('--output') + 1], url.endsWith('SHASUMS256.txt')
-							? `${replacement === 'bad-checksum' ? 'invalid' : checksum}  node-v24.18.0-linux-x64.tar.xz\n` : archive);
-					} else if (command === 'tar') {
-						assert.equal(fs.readFileSync(cachedNode, 'utf8'), 'stale');
-						const extracted = path.join(args[args.indexOf('-C') + 1], 'node-v24.18.0-linux-x64/bin');
-						fs.mkdirSync(extracted, { recursive: true });
-						for (const executable of ['node', 'npm', 'npx']) {
-							fs.writeFileSync(path.join(extracted, executable), 'replacement', { mode: 0o755 });
+						if (scenario === 'network failure') {
+							throw new Error(scenario);
 						}
-					} else if (path.basename(command) === 'node') {
-						if (command !== 'node') {
-							assert.equal(fs.readFileSync(cachedNode, 'utf8'), 'stale');
-						}
-						return replacement === 'wrong-version' ? 'v22.20.0\n' : 'v24.18.0\n';
+						const file = args.at(-1)!;
+						const hash = createHash('sha256').update('archive').digest('hex');
+						fs.writeFileSync(file, file.endsWith('.zip') ? 'archive' : `${scenario === 'bad checksum' ? 'bad' : hash}  bun-linux-aarch64.zip\n`);
+					} else if (command === 'unzip') {
+						assert.notEqual(scenario, 'bad checksum');
+						const file = path.join(args.at(-1)!, 'bun-linux-aarch64/bun');
+						fs.mkdirSync(path.dirname(file));
+						fs.writeFileSync(file, scenario === 'wrong version' ? '1.4.0' : '1.5.0', { mode: 0o755 });
 					} else {
-						throw new Error(`Unexpected command ${command}`);
+						return fs.readFileSync(command === 'bun' ? link : command, 'utf8');
 					}
 					return '';
 				},
 			};
-			if (replacement === 'valid') {
-				assert.equal(prepareCloudSandbox(options), cachedNode);
+			if (scenario === 'valid') {
+				assert.equal(prepareCloudSandboxBun(options), target);
+				assert.equal(fs.realpathSync(link), fs.realpathSync(target));
+				assert.equal(fs.readFileSync(link, 'utf8'), '1.5.0');
+				fs.unlinkSync(link);
+				assert.equal(prepareCloudSandboxBun({ ...options, run(command, args) {
+					if (command === 'curl') { throw new Error('offline'); }
+					return options.run(command, args);
+				} }), target);
 			} else {
-				assert.throws(() => prepareCloudSandbox(options), replacement === 'bad-checksum'
-					? /checksum verification failed/ : /downloaded Node.js version does not match/);
+				assert.throws(() => prepareCloudSandboxBun(options), /network failure|checksum verification failed|does not match/);
+				assert.equal(fs.readFileSync(link, 'utf8'), 'old');
+				assert.equal(fs.readFileSync(target, 'utf8'), 'stale');
 			}
-			assert.deepStrictEqual({
-				cached: fs.readFileSync(cachedNode, 'utf8'),
-				directories: fs.readdirSync(path.dirname(nodeDirectory)),
-			}, {
-				cached: replacement === 'valid' ? 'replacement' : 'stale',
-				directories: ['node-v24.18.0-linux-x64'],
-			});
+			assert.deepStrictEqual(fs.readdirSync(cache), ['bun']);
+			assert.deepStrictEqual(fs.readdirSync(bin).sort(), ['bun', 'node', 'npm', 'npx']);
+			for (const file of ['node', 'npm', 'npx']) {
+				assert.equal(fs.readFileSync(path.join(bin, file), 'utf8'), '');
+			}
 		});
 	}
 
@@ -118,6 +132,7 @@ suite('Cloud Sandbox install setup', () => {
 			{ platform: 'linux' as const, env: { GH_TOKEN: 'not-a-sandbox-marker', CI: 'true', CODESPACES: 'true' } },
 		]) {
 			prepareCloudSandbox({ ...options, run, root: '/nonexistent' });
+			prepareCloudSandboxBun({ ...options, run, root: '/nonexistent' });
 			raiseCloudSandboxFileLimit(0, { ...options, run, root: '/nonexistent' });
 			finishCloudSandbox({ ...options, run, root: '/nonexistent' });
 		}
@@ -254,7 +269,7 @@ suite('Cloud Sandbox install setup', () => {
 		const root = fixture(t);
 		const calls: string[] = [];
 		assert.throws(() => prepareCloudSandbox({
-			root, platform: 'linux', arch: 'x64', nodeVersion: '24.18.0', env: { GITHUB_ENVIRONMENT_ID: 'environment' },
+			root, platform: 'linux', arch: 'x64', env: { GITHUB_ENVIRONMENT_ID: 'environment' },
 			run: (command, args) => {
 				calls.push(command);
 				if (command === 'dpkg-query') {
@@ -270,269 +285,6 @@ suite('Cloud Sandbox install setup', () => {
 			},
 		}), /apt install failed/);
 		assert.deepStrictEqual(calls, ['dpkg-query', 'id', 'env', 'env']);
-	});
-
-	test('accepts the required Node patch version or newer versions of the same major', t => {
-		const root = fixture(t);
-		const calls: string[] = [];
-		for (const nodeVersion of ['24.18.0', '24.18.1', '24.19.0']) {
-			prepareCloudSandbox({
-				root, platform: 'linux', arch: 'x64', nodeVersion, env: { GITHUB_ENVIRONMENT_ID: 'environment' },
-				run: command => {
-					calls.push(command);
-					return installedPackages;
-				},
-			});
-		}
-		assert.deepStrictEqual(calls, ['dpkg-query', 'dpkg-query', 'dpkg-query']);
-	});
-
-	for (const nodeVersion of ['24.17.9', '22.20.0', '26.0.0']) {
-		test(`installs Node for ${nodeVersion} and continues without PATH changes in the parent`, t => {
-			const root = fixture(t);
-			const archive = Buffer.from('test Node archive');
-			const checksum = createHash('sha256').update(archive).digest('hex');
-			const downloads: string[] = [];
-			const options = {
-				root, home: root, platform: 'linux' as const, arch: 'arm64', nodeVersion,
-				env: { GITHUB_ENVIRONMENT_ID: 'environment', PATH: path.join(root, 'host-bin') },
-				run: (command: string, args: readonly string[]) => {
-					if (command === 'dpkg-query') {
-						return installedPackages;
-					}
-					if (command === 'curl') {
-						const url = args[args.indexOf('--output') - 1];
-						downloads.push(url);
-						fs.writeFileSync(args[args.indexOf('--output') + 1], url.endsWith('SHASUMS256.txt')
-							? `${checksum}  node-v24.18.0-linux-arm64.tar.xz\n` : archive);
-					} else if (command === 'tar') {
-						const extracted = path.join(args[args.indexOf('-C') + 1], 'node-v24.18.0-linux-arm64', 'bin');
-						fs.mkdirSync(extracted, { recursive: true });
-						for (const executable of ['node', 'npm', 'npx']) {
-							fs.writeFileSync(path.join(extracted, executable), '', { mode: 0o755 });
-						}
-					} else if (path.basename(command) === 'node') {
-						return 'v24.18.0\n';
-					} else {
-						throw new Error(`Unexpected command ${command}`);
-					}
-					return '';
-				},
-			};
-			const nodeBin = path.join(root, '.local/share/vscode-cloud-sandbox/node-v24.18.0-linux-arm64/bin');
-			for (let attempt = 0; attempt < 2; attempt++) {
-				assert.equal(prepareCloudSandbox(options), path.join(nodeBin, 'node'));
-			}
-			prepareCloudSandbox({ ...options, nodeVersion: '24.18.0' });
-			assert.deepStrictEqual({
-				downloads,
-				files: fs.readdirSync(path.join(root, '.local/share/vscode-cloud-sandbox')),
-				links: ['node', 'npm', 'npx'].map(executable => fs.readlinkSync(path.join(root, 'host-bin', executable))),
-			}, {
-				downloads: [
-					'https://nodejs.org/dist/v24.18.0/node-v24.18.0-linux-arm64.tar.xz',
-					'https://nodejs.org/dist/v24.18.0/SHASUMS256.txt',
-				],
-				files: ['node-v24.18.0-linux-arm64'],
-				links: ['node', 'npm', 'npx'].map(executable => path.join(nodeBin, executable)),
-			});
-		});
-	}
-
-	for (const unusable of ['missing', 'non-executable']) {
-		test(`validates cached npx before replacing any host executable (${unusable})`, t => {
-			const root = fixture(t);
-			const bin = path.join(root, '.local/share/vscode-cloud-sandbox/node-v24.18.0-linux-x64/bin');
-			fs.mkdirSync(bin, { recursive: true });
-			for (const executable of ['node', 'npm']) {
-				fs.writeFileSync(path.join(bin, executable), '', { mode: 0o755 });
-			}
-			if (unusable === 'non-executable') {
-				fs.writeFileSync(path.join(bin, 'npx'), '', { mode: 0o644 });
-			}
-			const options = {
-				root, home: root, platform: 'linux' as const, arch: 'x64', nodeVersion: '26.0.0',
-				env: { GITHUB_ENVIRONMENT_ID: 'environment', PATH: path.join(root, 'host-bin') },
-				run: (command: string) => command === 'dpkg-query' ? installedPackages : 'v24.18.0\n',
-			};
-			assert.throws(() => prepareCloudSandbox(options), unusable === 'missing' ? /ENOENT/ : /EACCES/);
-			assert.deepStrictEqual(['node', 'npm', 'npx'].map(executable => ({
-				link: fs.lstatSync(path.join(root, 'host-bin', executable)).isSymbolicLink(),
-				data: fs.readFileSync(path.join(root, 'host-bin', executable), 'utf8'),
-			})), Array.from({ length: 3 }, () => ({ link: false, data: '' })));
-
-			fs.writeFileSync(path.join(bin, 'npx'), '');
-			fs.chmodSync(path.join(bin, 'npx'), 0o755);
-			assert.equal(prepareCloudSandbox(options), path.join(bin, 'node'));
-		});
-	}
-
-	test('selects node, npm and npx from their independently resolved PATH directories', t => {
-		const root = fixture(t);
-		const earlierBin = path.join(root, 'earlier-bin');
-		fs.mkdirSync(earlierBin);
-		for (const executable of ['npm', 'npx']) {
-			fs.writeFileSync(path.join(earlierBin, executable), '', { mode: 0o755 });
-		}
-		const bin = path.join(root, '.local/share/vscode-cloud-sandbox/node-v24.18.0-linux-x64/bin');
-		fs.mkdirSync(bin, { recursive: true });
-		for (const executable of ['node', 'npm', 'npx']) {
-			fs.writeFileSync(path.join(bin, executable), '', { mode: 0o755 });
-		}
-		const options = {
-			root, home: root, platform: 'linux' as const, arch: 'x64', nodeVersion: '26.0.0',
-			env: { GITHUB_ENVIRONMENT_ID: 'environment', PATH: `${earlierBin}${path.delimiter}${path.join(root, 'host-bin')}` },
-			run: (command: string) => command === 'dpkg-query' ? installedPackages : 'v24.18.0\n',
-		};
-		assert.equal(prepareCloudSandbox(options), path.join(bin, 'node'));
-		// A retry already running the downloaded Node must repair other PATH tools too.
-		fs.unlinkSync(path.join(earlierBin, 'npx'));
-		fs.writeFileSync(path.join(earlierBin, 'npx'), '', { mode: 0o755 });
-		assert.equal(prepareCloudSandbox({ ...options, nodeVersion: '24.18.0', nodeExecutable: path.join(bin, 'node') }), path.join(bin, 'node'));
-		assert.deepStrictEqual({
-			node: fs.readlinkSync(path.join(root, 'host-bin/node')),
-			npm: fs.readlinkSync(path.join(earlierBin, 'npm')),
-			npx: fs.readlinkSync(path.join(earlierBin, 'npx')),
-		}, {
-			node: path.join(bin, 'node'),
-			npm: path.join(bin, 'npm'),
-			npx: path.join(bin, 'npx'),
-		});
-	});
-
-	test('creates missing npm and npx alongside the selected host Node executable', t => {
-		const root = fixture(t);
-		const bin = path.join(root, '.local/share/vscode-cloud-sandbox/node-v24.18.0-linux-x64/bin');
-		fs.mkdirSync(bin, { recursive: true });
-		for (const executable of ['node', 'npm', 'npx']) {
-			fs.writeFileSync(path.join(bin, executable), '', { mode: 0o755 });
-		}
-		for (const executable of ['npm', 'npx']) {
-			fs.unlinkSync(path.join(root, 'host-bin', executable));
-		}
-		prepareCloudSandbox({
-			root, home: root, platform: 'linux', arch: 'x64', nodeVersion: '26.0.0',
-			env: { GITHUB_ENVIRONMENT_ID: 'environment', PATH: path.join(root, 'host-bin') },
-			run: command => command === 'dpkg-query' ? installedPackages : 'v24.18.0\n',
-		});
-		assert.deepStrictEqual(['node', 'npm', 'npx'].map(executable => fs.readlinkSync(path.join(root, 'host-bin', executable))),
-			['node', 'npm', 'npx'].map(executable => path.join(bin, executable)));
-	});
-
-	test('rejects a bad Node checksum and removes partial downloads', t => {
-		const root = fixture(t);
-		assert.throws(() => prepareCloudSandbox({
-			root, home: root, platform: 'linux', arch: 'x64', nodeVersion: '26.0.0', env: { GITHUB_ENVIRONMENT_ID: 'environment' },
-			run: (command, args) => {
-				if (command === 'dpkg-query') {
-					return installedPackages;
-				}
-				assert.equal(command, 'curl');
-				fs.writeFileSync(args[args.indexOf('--output') + 1], 'invalid archive or checksums');
-				return '';
-			},
-		}), /checksum verification failed/);
-		assert.deepStrictEqual(fs.readdirSync(path.join(root, '.local/share/vscode-cloud-sandbox')), []);
-	});
-
-	test('removes partial Node downloads when the network fails', t => {
-		const root = fixture(t);
-		assert.throws(() => prepareCloudSandbox({
-			root, home: root, platform: 'linux', arch: 'x64', nodeVersion: '26.0.0', env: { GITHUB_ENVIRONMENT_ID: 'environment' },
-			run: command => {
-				if (command === 'dpkg-query') {
-					return installedPackages;
-				}
-				throw new Error('Node download failed');
-			},
-		}), /Node download failed/);
-		assert.deepStrictEqual(fs.readdirSync(path.join(root, '.local/share/vscode-cloud-sandbox')), []);
-	});
-
-	test('rejects unsupported architectures and invalid required versions before installing packages', t => {
-		const root = fixture(t);
-		const options = {
-			root, platform: 'linux' as const, arch: 'riscv64', env: { GITHUB_ENVIRONMENT_ID: 'environment' },
-			run: () => { throw new Error('Must not install packages for invalid setup inputs.'); },
-		};
-		assert.throws(() => prepareCloudSandbox(options), /unsupported architecture riscv64/);
-		fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ engines: { node: '^24' } }));
-		assert.throws(() => prepareCloudSandbox({ ...options, arch: 'x64' }), /complete Node.js version/);
-	});
-
-	test('reuses pinned Bun for native setup without downloading Node', { skip: !process.versions.bun }, t => {
-		const root = fixture(t);
-		fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({
-			engines: { node: '^24.999.0' }, packageManager: `bun@${process.versions.bun}`,
-		}));
-		const executable = prepareCloudSandbox({
-			root, home: root, platform: 'linux', arch: 'x64', env: { GITHUB_ENVIRONMENT_ID: 'environment' },
-			run(command) {
-				if (command === 'dpkg-query') { return installedPackages; }
-				if (command === 'bun') { return process.versions.bun!; }
-				throw new Error(`Unexpected prerequisite: ${command}`);
-			},
-		});
-		assert.equal(executable, process.execPath);
-	});
-
-	test('provides the pinned bun next to Node only when PATH selects another version', t => {
-		if (process.platform === 'win32') {
-			t.skip('The sandbox links bun with POSIX symlinks.');
-			return;
-		}
-		const root = fixture(t);
-		fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ packageManager: 'bun@11.28.8' }));
-		const directory = path.join(root, '.local/share/vscode-cloud-sandbox/bun-11.28.8');
-		const installedBun = path.join(directory, 'node_modules/.bin/bun');
-		const linkedBun = path.join(root, 'host-bin/bun');
-		let hostVersion = '11.28.8';
-		const calls: { command: string; args: readonly string[] }[] = [];
-		const options = {
-			root, home: root, platform: 'linux' as const,
-			env: { GITHUB_ENVIRONMENT_ID: 'environment', PATH: path.join(root, 'host-bin') },
-			run: (command: string, args: readonly string[]) => {
-				calls.push({ command, args });
-				if (command === 'npm') {
-					fs.mkdirSync(path.dirname(installedBun), { recursive: true });
-					fs.writeFileSync(installedBun, '', { mode: 0o755 });
-					return '';
-				}
-				assert.equal(command, 'bun');
-				return fs.existsSync(linkedBun) && fs.readlinkSync(linkedBun) === installedBun ? '11.28.8\n' : `${hostVersion}\n`;
-			},
-		};
-		prepareCloudSandboxBun(options);
-		const matching = {
-			calls: calls.splice(0),
-			installed: fs.existsSync(path.join(root, '.local')),
-			hostBin: fs.readdirSync(path.join(root, 'host-bin')).sort(),
-		};
-		hostVersion = '10.0.0';
-		prepareCloudSandboxBun(options);
-		assert.deepStrictEqual({
-			matching,
-			mismatching: {
-				calls,
-				link: fs.readlinkSync(linkedBun),
-				hostBin: fs.readdirSync(path.join(root, 'host-bin')).sort(),
-			},
-		}, {
-			matching: {
-				calls: [{ command: 'bun', args: ['--version'] }],
-				installed: false,
-				hostBin: ['node', 'npm', 'npx'],
-			},
-			mismatching: {
-				calls: [
-					{ command: 'bun', args: ['--version'] },
-					{ command: 'npm', args: ['install', '--prefix', directory, '--no-save', '--no-package-lock', '--no-audit', '--no-fund', 'bun@11.28.8'] },
-					{ command: 'bun', args: ['--version'] },
-				],
-				link: installedBun,
-				hostBin: ['bun', 'node', 'npm', 'npx'],
-			},
-		});
 	});
 
 	test('checks browser downloads on cached installs without repeating Playwright OS setup', t => {
@@ -639,8 +391,8 @@ suite('Cloud Sandbox install setup', () => {
 		fs.writeFileSync(path.join(npmDirectory, 'cloudSandbox.ts'), `
 			import fs from 'node:fs';
 			export function isCloudSandbox() { return Boolean(process.env.GITHUB_ENVIRONMENT_ID); }
-			export function prepareCloudSandbox() { fs.appendFileSync('calls', 'prepare\\n'); return process.execPath; }
-			export function prepareCloudSandboxBun() { fs.appendFileSync('calls', 'bun\\n'); }
+			export function prepareCloudSandbox() { fs.appendFileSync('calls', 'prepare\\n'); }
+			export function prepareCloudSandboxBun() { fs.appendFileSync('calls', 'bun\\n'); return process.execPath; }
 			export function raiseCloudSandboxFileLimit(pid) {
 				if (!Number.isSafeInteger(pid) || pid <= 1) { throw new Error('Invalid limit target'); }
 				fs.appendFileSync('calls', 'limit\\n');
@@ -755,7 +507,7 @@ suite('Cloud Sandbox install setup', () => {
 			assert.equal(installAfterStartup.status, 0, installAfterStartup.stdout + installAfterStartup.stderr);
 			// The setup runs the preinstall once per fingerprint; every install runs it again.
 			assert.deepStrictEqual(fs.readFileSync(path.join(root, 'calls'), 'utf8').split('\n').filter(Boolean), [
-				...(index === 0 ? ['prepare', 'bun'] : []), 'limit', 'limit', ...(index === 0 ? ['headers'] : []), 'headers', 'native', 'finish',
+				...(index === 0 ? ['prepare'] : []), 'bun', 'limit', 'limit', ...(index === 0 ? ['headers'] : []), 'headers', 'native', 'finish',
 			]);
 			fs.unlinkSync(path.join(root, 'calls'));
 			fs.rmSync(path.join(root, 'node_modules'), { recursive: true, force: true });
@@ -796,7 +548,7 @@ suite('Cloud Sandbox install setup', () => {
 		}, { status: 0, args: ['.', '--disable-extension=vscode.vscode-api-tests', '--disable-dev-shm-usage', '--test-launch'] }, result.stderr);
 	});
 
-	test('startup continues under the selected Node executable without a manual second invocation', t => {
+	test('startup continues under the selected Bun executable without a manual second invocation', t => {
 		if (process.platform === 'win32') {
 			t.skip('The sandbox startup executable fixture uses a POSIX shell.');
 			return;
@@ -805,12 +557,12 @@ suite('Cloud Sandbox install setup', () => {
 		const npmDirectory = path.join(root, 'build/npm');
 		fs.mkdirSync(path.join(root, 'build/runtimes'), { recursive: true });
 		fs.writeFileSync(path.join(root, 'build/runtimes/package.json'), '{}');
-		// Run the header setup with the selected Node executable.
-		const selectedNode = path.join(root, 'selected', 'node');
-		fs.mkdirSync(path.dirname(selectedNode));
+		// Run the header setup with the selected Bun executable.
+		const selectedBun = path.join(root, 'selected', 'bun');
+		fs.mkdirSync(path.dirname(selectedBun));
 		const quote = (value: string) => `'${value.replaceAll('\'', '\'\\\'\'')}'`;
-		fs.writeFileSync(selectedNode, `#!/bin/sh
-export SELECTED_NODE_EXECUTED=1
+		fs.writeFileSync(selectedBun, `#!/bin/sh
+export SELECTED_BUN_EXECUTED=1
 exec ${quote(process.execPath)} "$@"
 `, { mode: 0o755 });
 		copyRepositoryFile(root, 'build/npm/cloudSandboxSetup.ts');
@@ -819,19 +571,15 @@ exec ${quote(process.execPath)} "$@"
 
 		fs.writeFileSync(path.join(npmDirectory, 'cloudSandbox.ts'), `
 			export function isCloudSandbox() { return true; }
-			export function prepareCloudSandbox() { return ${JSON.stringify(selectedNode)}; }
-			export function prepareCloudSandboxBun({ env }) {
-				if (env.PATH.split(${JSON.stringify(path.delimiter)})[0] !== ${JSON.stringify(path.dirname(selectedNode))}) {
-					throw new Error('bun must be provided next to the selected Node executable');
-				}
-			}
+			export function prepareCloudSandbox() {}
+			export function prepareCloudSandboxBun() { return ${JSON.stringify(selectedBun)}; }
 			export function raiseCloudSandboxFileLimit() {}
 		`);
 		fs.writeFileSync(path.join(npmDirectory, 'preinstall.ts'), `
 			import assert from 'node:assert/strict';
 			import fs from 'node:fs';
 			import { getNodeGypHeadersDirectory } from './nodeGypHeaders.ts';
-			assert.equal(process.env.SELECTED_NODE_EXECUTED, '1');
+			assert.equal(process.env.SELECTED_BUN_EXECUTED, '1');
 			fs.mkdirSync(getNodeGypHeadersDirectory('43.7.7'), { recursive: true });
 		`);
 		const result = spawnSync(process.execPath, [path.join(npmDirectory, 'cloudSandboxSetup.ts')], {
@@ -863,9 +611,8 @@ exec ${quote(process.execPath)} "$@"
 					fs.writeFileSync('mutation', 'prepare', { flag: 'wx' });
 					Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
 					fs.unlinkSync('mutation');
-					return process.execPath;
 				}
-				export function prepareCloudSandboxBun() { fs.appendFileSync('calls', 'bun\\n'); }
+				export function prepareCloudSandboxBun() { fs.appendFileSync('calls', 'bun\\n'); return process.execPath; }
 				export function raiseCloudSandboxFileLimit() { fs.appendFileSync('calls', 'limit\\n'); }
 			`);
 			fs.writeFileSync(path.join(npmDirectory, 'preinstall.ts'), `
@@ -912,7 +659,7 @@ exec ${quote(process.execPath)} "$@"
 				lockLeft: fs.existsSync(path.join(root, '.local/share/vscode-cloud-sandbox/setup.lock')),
 				completed: fs.existsSync(path.join(root, '.build/cloud-sandbox-setup')),
 			}, {
-				prepares: expectedSetups, buns: expectedSetups, headers: expectedSetups, limits: 6,
+				prepares: expectedSetups, buns: 3, headers: expectedSetups, limits: 6,
 				mutationLeft: false, lockLeft: false, completed: true,
 			});
 

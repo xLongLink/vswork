@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto';
 import { separateRoots, distroRoots } from './dirs.ts';
 import { ensureElectronTypes } from './electronTypes.ts';
 import { finishCloudSandbox } from './cloudSandbox.ts';
-import { getNativeBuildEnv, headerOverlayDir, nodeGypPath, readNativeBuildConfig } from './nativeBuildEnv.ts';
+import { getNativeBuildEnv, headerOverlayDir, nodeGypArgs, readNativeBuildConfig } from './nativeBuildEnv.ts';
 import { getMinimumNodeVersion, getPinnedBunVersion } from '../lib/toolchain.ts';
 
 const root = fs.realpathSync.native(path.dirname(path.dirname(import.meta.dirname)));
@@ -134,7 +134,7 @@ async function buildNativeModules(dir: string, env: NodeJS.ProcessEnv) {
 		throw new Error(`Missing nativeBuild.modules in ${dir}/package.json`);
 	}
 	const modules = path.join(dir, dir === root ? '' : 'server', 'node_modules');
-	const nodeGyp = nodeGypPath(root);
+	const nodeGyp = nodeGypArgs(root);
 	const settings = getNativeBuildEnv(nativeBuild);
 	applyEnv(env, settings);
 	const inputs = createHash('sha256').update(JSON.stringify([
@@ -174,7 +174,7 @@ async function buildNativeModules(dir: string, env: NodeJS.ProcessEnv) {
 			}
 		}
 		log(dir, 'Building ' + name);
-		await runBun([nodeGyp, 'rebuild', '--jobs=4'], cwd, env);
+		await runBun([...nodeGyp, 'rebuild', '--jobs=4'], cwd, env);
 		if (name === 'node-pty') {
 			await runBun(['scripts/post-install.js'], cwd, env);
 		}
