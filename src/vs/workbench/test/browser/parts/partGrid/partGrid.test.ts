@@ -773,7 +773,11 @@ suite('Part Grid', () => {
 
 	function usePointerClock() {
 		// Advance timers synchronously so native window focus events cannot interrupt synthetic pointer sequences.
-		const clock = sinon.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		const options: Partial<sinon.SinonFakeTimersConfig> & { shouldClearNativeTimers: boolean } = {
+			toFake: ['setTimeout', 'clearTimeout'],
+			shouldClearNativeTimers: true
+		};
+		const clock = sinon.useFakeTimers(options);
 		disposables.add(toDisposable(() => clock.restore()));
 		return clock;
 	}
