@@ -5,7 +5,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import { spawn } from '@malept/cross-spawn-promise';
+import { $ } from 'bun';
 
 const root = path.dirname(path.dirname(import.meta.dirname));
 const product = JSON.parse(fs.readFileSync(path.join(root, 'product.json'), 'utf8'));
@@ -28,7 +28,7 @@ function getPythonPath(): string {
 
 async function checkPythonVersion(pythonBin: string): Promise<boolean> {
 	try {
-		const output = await spawn(pythonBin, ['--version']);
+		const output = await $`${pythonBin} --version`.text();
 		const match = output.match(/Python (\d+)\.(\d+)/);
 		if (match) {
 			const major = parseInt(match[1], 10);
@@ -70,13 +70,10 @@ async function findSuitablePython(): Promise<string> {
 	}
 
 	console.log(`No Python >= ${MIN_PYTHON_VERSION[0]}.${MIN_PYTHON_VERSION[1]} found, installing via Homebrew...`);
-	await spawn('brew', ['install', 'python@3.12'], {
-		stdio: 'inherit',
-		env: { ...process.env, HOMEBREW_NO_AUTO_UPDATE: '1', HOMEBREW_NO_INSTALL_CLEANUP: '1' }
-	});
+	await $`HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install python@3.12`;
 
 	// Use `brew --prefix` to reliably locate the installation
-	const brewPrefix = (await spawn('brew', ['--prefix', 'python@3.12'])).trim();
+	const brewPrefix = (await $`brew --prefix python@3.12`.text()).trim();
 	const brewBinDir = path.join(brewPrefix, 'bin');
 	console.log(`Homebrew Python prefix: ${brewPrefix}`);
 
@@ -107,24 +104,16 @@ async function ensureDmgBuild(): Promise<void> {
 	}
 
 	console.log(`Cloning dmgbuild from ${DMGBUILD_REPO} at ${DMGBUILD_COMMIT}...`);
-	await spawn('git', ['clone', DMGBUILD_REPO, dmgBuildPath], {
-		stdio: 'inherit'
-	});
-	await spawn('git', ['-C', dmgBuildPath, 'checkout', DMGBUILD_COMMIT], {
-		stdio: 'inherit'
-	});
+	await $`git clone ${DMGBUILD_REPO} ${dmgBuildPath}`;
+	await $`git -C ${dmgBuildPath} checkout ${DMGBUILD_COMMIT}`;
 
 	const pythonBin = await findSuitablePython();
 	console.log('Creating Python virtual environment...');
-	await spawn(pythonBin, ['-m', 'venv', venvPath], {
-		stdio: 'inherit'
-	});
+	await $`${pythonBin} -m venv ${venvPath}`;
 
 	console.log('Installing dmgbuild and dependencies into venv...');
 	const pipPath = path.join(venvPath, 'bin', 'pip');
-	await spawn(pipPath, ['install', dmgBuildPath], {
-		stdio: 'inherit'
-	});
+	await $`${pipPath} install ${dmgBuildPath}`;
 
 	fs.writeFileSync(markerFile, `Installed at ${new Date().toISOString()}\nCommit: ${DMGBUILD_COMMIT}\n`);
 	console.log('dmgbuild setup complete');
@@ -134,9 +123,7 @@ async function runDmgBuild(settingsFile: string, volumeName: string, artifactPat
 	await ensureDmgBuild();
 
 	const pythonPath = getPythonPath();
-	await spawn(pythonPath, ['-m', 'dmgbuild', '-s', settingsFile, volumeName, artifactPath], {
-		stdio: 'inherit'
-	});
+	await $`${pythonPath} -m dmgbuild -s ${settingsFile} ${volumeName} ${artifactPath}`;
 }
 
 async function main(buildDir?: string, outDir?: string): Promise<void> {

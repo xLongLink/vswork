@@ -6,7 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 import { sign, type SignOptions } from '@electron/osx-sign';
-import { spawn } from '@malept/cross-spawn-promise';
+import { $ } from 'bun';
 import { getElectronVersion } from '../lib/electronVersion.ts';
 
 const root = path.dirname(path.dirname(import.meta.dirname));
@@ -114,7 +114,7 @@ async function main(buildDir?: string): Promise<void> {
 	if (arch !== 'universal') {
 		// `-replace` adds missing keys and overwrites existing ones, so signing the same app again does not fail
 		for (const [key, value] of Object.entries(infoPlistUsageDescriptions)) {
-			await spawn('plutil', ['-replace', key, '-string', value, infoPlistPath]);
+			await $`plutil -replace ${key} -string ${value} ${infoPlistPath}`.quiet();
 		}
 	}
 
@@ -129,9 +129,9 @@ async function printKeychainDiagnostics(): Promise<void> {
 
 	const keychain = getKeychainPath(tempDir);
 	try {
-		const identities = await spawn('security', ['find-identity', '-p', 'codesigning', '-v', keychain]);
+		const identities = await $`security find-identity -p codesigning -v ${keychain}`.text();
 		console.error(`Available identities:\n${identities}`);
-		const dump = await spawn('security', ['dump-keychain', keychain]);
+		const dump = await $`security dump-keychain ${keychain}`.text();
 		console.error(`Keychain dump:\n${dump}`);
 	} catch (err) {
 		console.error('Failed to collect keychain diagnostics:', err);

@@ -5,8 +5,7 @@
 
 import assert from 'assert';
 import path from 'path';
-import { open, stat, readdir, realpath } from 'fs/promises';
-import { spawn, ExitCodeError } from '@malept/cross-spawn-promise';
+import { stat, readdir, realpath } from 'fs/promises';
 import minimatch from 'minimatch';
 
 const MACHO_PREFIX = 'Mach-O ';
@@ -42,24 +41,38 @@ function isFileSkipped(file: string): boolean {
 	return FILES_TO_SKIP.some(pattern => minimatch(file, pattern));
 }
 
-async function read(file: string, buf: Buffer, offset: number, length: number, position: number) {
-	let filehandle;
-	try {
-		filehandle = await open(file);
-		await filehandle.read(buf, offset, length, position);
-	} finally {
-		await filehandle?.close();
+async function validArchitecture(file: string, arch: string): Promise<boolean> {
+	const entrySize = 20;
+	const header = Buffer.from(await Bun.file(file).slice(0, 8 + 2 * entrySize).bytes());
+	if (header.length < 4) {
+		return true;
 	}
+	const magic = header.readUInt32LE();
+	if (magic === MACHO_64_MAGIC_LE) {
+		const cpu = header.readUInt32LE(4);
+		return (arch === 'arm64' && MACHO_ARM64_CPU_TYPE.has(cpu)) || (arch === 'x64' && MACHO_X86_64_CPU_TYPE.has(cpu));
+	}
+	if (magic !== MACHO_UNIVERSAL_MAGIC_LE) {
+		return true;
+	}
+	// Java class files share the universal binary magic number.
+	const kind = await Bun.$`file --brief --no-pad ${file}`.text();
+	if (!kind.startsWith(MACHO_PREFIX)) {
+		return true;
+	}
+	assert.equal(header.readUInt32BE(4), 2);
+	for (const offset of [8, 8 + entrySize]) {
+		const cpu = header.readUInt32LE(offset);
+		if (!MACHO_ARM64_CPU_TYPE.has(cpu) && !MACHO_X86_64_CPU_TYPE.has(cpu)) {
+			return false;
+		}
+	}
+	return true;
 }
 
 async function checkMachOFiles(appPath: string, arch: string) {
 	const visited = new Set();
 	const invalidFiles: string[] = [];
-	const header = Buffer.alloc(8);
-	const file_header_entry_size = 20;
-	const checkx86_64Arch = (arch === 'x64');
-	const checkArm64Arch = (arch === 'arm64');
-	const checkUniversalArch = (arch === 'universal');
 	const traverse = async (p: string) => {
 		p = await realpath(p);
 		if (visited.has(p)) {
@@ -68,49 +81,8 @@ async function checkMachOFiles(appPath: string, arch: string) {
 		visited.add(p);
 
 		const info = await stat(p);
-		if (info.isSymbolicLink()) {
-			return;
-		}
-		if (info.isFile()) {
-			let fileOutput = '';
-			try {
-				fileOutput = await spawn('file', ['--brief', '--no-pad', p]);
-			} catch (e) {
-				if (e instanceof ExitCodeError) {
-					/* silently accept error codes from "file" */
-				} else {
-					throw e;
-				}
-			}
-			if (fileOutput.startsWith(MACHO_PREFIX)) {
-				console.log(`Verifying architecture of ${p}`);
-				read(p, header, 0, 8, 0).then(_ => {
-					const header_magic = header.readUInt32LE();
-					if (header_magic === MACHO_64_MAGIC_LE) {
-						const cpu_type = header.readUInt32LE(4);
-						if (checkUniversalArch) {
-							invalidFiles.push(p);
-						} else if (checkArm64Arch && !MACHO_ARM64_CPU_TYPE.has(cpu_type)) {
-							invalidFiles.push(p);
-						} else if (checkx86_64Arch && !MACHO_X86_64_CPU_TYPE.has(cpu_type)) {
-							invalidFiles.push(p);
-						}
-					} else if (header_magic === MACHO_UNIVERSAL_MAGIC_LE) {
-						const num_binaries = header.readUInt32BE(4);
-						assert.equal(num_binaries, 2);
-						const file_entries_size = file_header_entry_size * num_binaries;
-						const file_entries = Buffer.alloc(file_entries_size);
-						read(p, file_entries, 0, file_entries_size, 8).then(_ => {
-							for (let i = 0; i < num_binaries; i++) {
-								const cpu_type = file_entries.readUInt32LE(file_header_entry_size * i);
-								if (!MACHO_ARM64_CPU_TYPE.has(cpu_type) && !MACHO_X86_64_CPU_TYPE.has(cpu_type)) {
-									invalidFiles.push(p);
-								}
-							}
-						});
-					}
-				});
-			}
+		if (info.isFile() && !(await validArchitecture(p, arch)) && !isFileSkipped(p)) {
+			invalidFiles.push(p);
 		}
 
 		if (info.isDirectory()) {
@@ -126,17 +98,11 @@ async function checkMachOFiles(appPath: string, arch: string) {
 const archToCheck = process.argv[2];
 assert(process.env['APP_PATH'], 'APP_PATH not set');
 assert(archToCheck === 'x64' || archToCheck === 'arm64' || archToCheck === 'universal', `Invalid architecture ${archToCheck} to check`);
-checkMachOFiles(process.env['APP_PATH'], archToCheck).then(invalidFiles => {
-	// Filter out files that should be skipped
-	const actualInvalidFiles = invalidFiles.filter(file => !isFileSkipped(file));
-	if (actualInvalidFiles.length > 0) {
-		console.error('\x1b[31mThese files are built for the wrong architecture:\x1b[0m');
-		actualInvalidFiles.forEach(file => console.error(`\x1b[31m${file}\x1b[0m`));
-		process.exit(1);
-	} else {
-		console.log('\x1b[32mAll files are valid\x1b[0m');
-	}
-}).catch(err => {
-	console.error(err);
-	process.exit(1);
-});
+const invalidFiles = await checkMachOFiles(process.env['APP_PATH'], archToCheck);
+if (invalidFiles.length > 0) {
+	console.error('\x1b[31mThese files are built for the wrong architecture:\x1b[0m');
+	invalidFiles.forEach(file => console.error(`\x1b[31m${file}\x1b[0m`));
+	process.exitCode = 1;
+} else {
+	console.log('\x1b[32mAll files are valid\x1b[0m');
+}

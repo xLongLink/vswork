@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { spawn } from '@malept/cross-spawn-promise';
+import { $ } from 'bun';
 import fs from 'fs';
 import path from 'path';
 import { retryOnTransientSignError } from './sign.ts';
@@ -62,15 +62,12 @@ async function main(serverDir: string): Promise<void> {
 			if (isMachOBinary(filePath)) {
 				console.log(`Signing: ${filePath}`);
 				// Apple's timestamp service can stall briefly; --force makes signing the same file again safe.
-				await retryOnTransientSignError(() => spawn('codesign', [
-					'--sign', identity,
-					'--keychain', keychain,
-					'--options', 'runtime',
-					'--timestamp',
-					'--force',
-					'--entitlements', entitlementsPath,
-					filePath
-				]));
+				await retryOnTransientSignError(async () => {
+					const result = await $`codesign --sign ${identity} --keychain ${keychain} --options runtime --timestamp --force --entitlements ${entitlementsPath} ${filePath}`.quiet().nothrow();
+					if (result.exitCode !== 0) {
+						throw new Error(result.stderr.toString() || `codesign exited with code ${result.exitCode}`);
+					}
+				});
 			}
 		}
 	}
