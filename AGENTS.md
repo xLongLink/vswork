@@ -4,6 +4,35 @@ VSWork extends Code - OSS into a unified workspace for code, documents,
 spreadsheets, presentations, design, and media, with native support
 for multiple AI agents.
 
+## Repository layout
+
+```text
+vswork/                # Repository root
+├── .github/           # GitHub workflows, actions, and issue templates
+├── build/             # Compilation, bundling, and release tooling
+│   ├── docker/        # Container image for VSWork Server
+│   └── lint/          # Custom Oxlint rules and their tests
+├── cli/               # Rust command-line client and remote tunnels
+├── extensions/        # Built-in extensions, themes, and language support
+├── resources/         # Assets and launchers shipped with VSWork
+│   ├── completions/   # Shell completions for the CLI
+│   ├── darwin/        # macOS icons and launchers
+│   ├── linux/         # Linux desktop integration and package templates
+│   ├── readme/        # Screenshots for the README
+│   ├── server/        # Server launchers and web app icons
+│   └── win32/         # Windows icons and application resources
+├── runtimes/          # Dependency manifests and installation settings
+│   ├── server/        # Node.js server dependencies
+│   └── web/           # Browser client dependencies
+├── scripts/           # Commands to launch, test, and maintain VSWork
+├── src/               # Editor, workbench, platform, and server source
+├── test/              # Test suites, fixtures, and automation
+├── .build/            # Build caches, downloaded binaries, and logs
+├── .vscode-test/      # Isolated user data and extensions for test runs
+├── node_modules/      # Installed JavaScript dependencies
+└── out/               # JavaScript compiled from src/
+```
+
 ## Modernize the codebase
 
 - DO simplify existing code and remove obsolete dependencies.

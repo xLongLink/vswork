@@ -178,7 +178,6 @@ const overrides: OxlintOverride[] = [
 	{
 		files: [
 			'**/*.{js,cjs,mjs,ts,tsx,mts,cts}',
-			'.eslint-plugin-local/**/*.ts',
 		],
 		rules: {
 			'local/code-no-bracket-notation-for-identifiers': 'warn',
@@ -234,7 +233,6 @@ const overrides: OxlintOverride[] = [
 	{
 		files: [
 			'**/*.ts',
-			'.eslint-plugin-local/**/*.ts', // Explicitly include files under dot directories
 		],
 		excludeFiles: [
 			'src/bootstrap-node.ts',
@@ -371,7 +369,7 @@ const overrides: OxlintOverride[] = [
 			'src/vs/workbench/test/browser/workbenchTestServices.ts',
 			'src/vs/platform/agentHost/common/state/protocol/**',
 			'test/automation/src/playwrightDriver.ts',
-			'.eslint-plugin-local/**/*',
+			'build/lint/**/*',
 		],
 		rules: {
 			'local/code-no-in-operator': 'warn',
@@ -2692,12 +2690,12 @@ export default defineConfig({
 	options: { reportUnusedDisableDirectives: 'warn' },
 	ignorePatterns: lintExcludedSources,
 	jsPlugins: [
-		{ name: '@stylistic', specifier: './.eslint-plugin-local/compat/stylistic.ts' },
-		{ name: 'eslint-js', specifier: './.eslint-plugin-local/compat/eslintJs.ts' },
-		{ name: 'header', specifier: './.eslint-plugin-local/compat/header.ts' },
-		{ name: 'jsdoc-js', specifier: './.eslint-plugin-local/compat/jsdoc.ts' },
-		{ name: 'local', specifier: './.eslint-plugin-local/index.ts' },
-		{ name: 'ts-eslint-js', specifier: './.eslint-plugin-local/compat/typescriptEslintJs.ts' },
+		{ name: '@stylistic', specifier: './build/lint/compat/stylistic.ts' },
+		{ name: 'eslint-js', specifier: './build/lint/compat/eslintJs.ts' },
+		{ name: 'header', specifier: './build/lint/compat/header.ts' },
+		{ name: 'jsdoc-js', specifier: './build/lint/compat/jsdoc.ts' },
+		{ name: 'local', specifier: './build/lint/index.ts' },
+		{ name: 'ts-eslint-js', specifier: './build/lint/compat/typescriptEslintJs.ts' },
 	],
 	overrides,
 });

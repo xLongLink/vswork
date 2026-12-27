@@ -1,5 +1,4 @@
 packages:
-  - .eslint-plugin-local
   - .vscode/extensions/vscode-selfhost-import-aid
   - .vscode/extensions/vscode-selfhost-test-provider
   - .vscode/extensions/vscode-pr-pinger
@@ -81,7 +80,7 @@ strictDepBuilds: true
 # hooks turn it off in CI (createNativeBuildHooks in build/npm/pnpm/nativeBuildEnv.ts); turn it off
 # locally with PNPM_CONFIG_SIDE_EFFECTS_CACHE=false. Without `key`, pnpm keys a dependency build only by
 # platform, CPU architecture and the Node.js major that runs pnpm, so a build for Electron (this
-# root) could be reused where Node.js 24 (remote) or the running Node.js (build) needs one. `env`
+# root) could be reused where Node.js 24 (runtimes) or the running Node.js (build) needs one. `env`
 # lists the variables of the native build (set from `nativeBuild` in package.json by
 # .pnpmfile.mjs; see build/npm/pnpm/nativeBuildEnv.ts) and VSCODE_NATIVE_BUILD_INPUTS, a hash of
 # the headers that build/npm/preinstall.ts overlays on the Electron headers. The builds target
@@ -102,8 +101,8 @@ verifyDepsBeforeRun: false
 # Every pnpm command in the repository runs with the pnpm version that `packageManager` in
 # package.json pins: another pnpm downloads it (once, into $PNPM_HOME) and runs the command with
 # it. The first YAML document of each pnpm-lock.yaml locks that version. To update pnpm, change
-# `packageManager` in package.json, build/package.json and remote/package.json, run `pnpm install`
-# in the root, build and remote, and commit the three pnpm-lock.yaml files. build and remote use
+# `packageManager` in package.json, build/package.json and runtimes/package.json, run `pnpm install`
+# in the root, build and runtimes, and commit the three pnpm-lock.yaml files. build and runtimes use
 # the same setting.
 pmOnFail: download
 skills:

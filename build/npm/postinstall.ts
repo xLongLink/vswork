@@ -65,7 +65,7 @@ function spawnAsync(command: string, args: string[], opts: child_process.SpawnOp
  * doesn't pass that option on to scripts.
  */
 async function pnpmInstallAsync(dir: string, env: NodeJS.ProcessEnv): Promise<void> {
-	if (process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_NAME'] && /^(.build\/distro\/npm\/)?remote$/.test(dir)) {
+	if (process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_NAME'] && (dir === 'runtimes' || dir === '.build/distro/npm/remote')) {
 		const syncOpts: child_process.SpawnSyncOptions = {
 			env,
 			cwd: root,
@@ -206,14 +206,14 @@ async function main() {
 			if (process.env['CXXFLAGS']) { env.CXXFLAGS = ''; }
 			if (process.env['LDFLAGS']) { env.LDFLAGS = ''; }
 			nativeTasks.push(install(env));
-		} else if (dir === 'remote') {
-			// remote/.pnpmfile.mjs sets the native module build variables of remote/package.json.
+		} else if (dir === 'runtimes') {
+			// runtimes/.pnpmfile.mjs sets the native module build variables of runtimes/package.json.
 			if (process.env['VSCODE_SKIP_REMOTE_INSTALL'] !== '1') {
 				nativeTasks.push(install(getRemoteEnv()));
 			}
 		} else if (dir === '.build/distro/npm/remote') {
-			// Distro roots have no `nativeBuild` field or pnpmfile: build for the remote server like remote/.
-			nativeTasks.push(install(applyEnv(getRemoteEnv(), getNativeBuildEnv(path.join(root, 'remote')))));
+			// Distro roots have no `nativeBuild` field or pnpmfile: build for the remote server like runtimes/.
+			nativeTasks.push(install(applyEnv(getRemoteEnv(), getNativeBuildEnv(path.join(root, 'runtimes')))));
 		} else {
 			parallelTasks.push(install(clearNativeBuildEnv({ ...process.env })));
 		}

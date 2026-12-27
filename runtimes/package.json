@@ -1,0 +1,13 @@
+{
+  "name": "vswork-runtimes",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "nativeBuild": {
+    "runtime": "node",
+    "target": "24.22.3",
+    "disturl": "https://nodejs.org/dist",
+    "msBuildId": "504318",
+    "buildFromSource": true,
+    "forceProcessConfig": true
+  }
+}

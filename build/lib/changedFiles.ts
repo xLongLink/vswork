@@ -31,7 +31,8 @@ export type CheckScope =
  */
 const lintFullCheckPaths = [
 	// Read by oxlint.config.ts.
-	'.eslint-plugin-local/',
+	'build/lint/',
+	'build/pnpm-lock.yaml',
 	// The plugin and parser versions. local/code-amd-node-module also reads package.json.
 	'package.json',
 	'pnpm-lock.yaml',

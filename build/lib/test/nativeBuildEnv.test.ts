@@ -34,7 +34,7 @@ suite('nativeBuildEnv', () => {
 		assert.deepStrictEqual([
 			getNativeBuildExtraEnv(repoRoot, { hashHeaderOverlay: true })[nativeBuildInputsVariable],
 			getNativeBuildExtraEnv(repoRoot)[nativeBuildInputsVariable],
-			getNativeBuildExtraEnv(path.join(repoRoot, 'remote'))[nativeBuildInputsVariable],
+			getNativeBuildExtraEnv(path.join(repoRoot, 'runtimes'))[nativeBuildInputsVariable],
 		], [hashDirectory(headerOverlayDir), undefined, undefined]);
 	});
 
@@ -46,7 +46,7 @@ suite('nativeBuildEnv', () => {
 
 	test('the hooks turn the side-effects cache off in CI and keep its key', () => {
 		const key = { env: ['npm_config_runtime'], excludeNodeVersion: true };
-		const sideEffectsCache = (env: NodeJS.ProcessEnv) => createNativeBuildHooks(path.join(repoRoot, 'remote'), {}, env).updateConfig({ sideEffectsCache: { key } }).sideEffectsCache;
+		const sideEffectsCache = (env: NodeJS.ProcessEnv) => createNativeBuildHooks(path.join(repoRoot, 'runtimes'), {}, env).updateConfig({ sideEffectsCache: { key } }).sideEffectsCache;
 		assert.deepStrictEqual([sideEffectsCache({}), sideEffectsCache({ TF_BUILD: 'True' })], [{ key }, { key, read: false, write: false }]);
 	});
 });

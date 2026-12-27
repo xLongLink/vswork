@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="dev/readme/vswork.png" width="960" alt="VSWork showing a SQL query beside a monthly revenue workbook in GridCraft." />
+<img src="resources/readme/vswork.png" width="960" alt="VSWork showing a SQL query beside a monthly revenue workbook in GridCraft." />
 
 <h1>VSWork</h1>
 
