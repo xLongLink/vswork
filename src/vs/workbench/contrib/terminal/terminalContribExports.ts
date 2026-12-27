@@ -12,10 +12,7 @@ import { terminalAccessibilityConfiguration } from '../terminalContrib/accessibi
 import { terminalAutoRepliesConfiguration } from '../terminalContrib/autoReplies/common/terminalAutoRepliesConfiguration.js';
 import { TerminalChatCommandId, TerminalChatContextKeyStrings } from '../terminalContrib/chat/browser/terminalChat.js';
 import { terminalInitialHintConfiguration } from '../terminalContrib/inlineHint/common/terminalInitialHintConfiguration.js';
-import {
-	terminalChatAgentToolsConfiguration,
-	TerminalChatAgentToolsSettingId
-} from '../terminalContrib/chatAgentTools/common/terminalChatAgentToolsConfiguration.js';
+import { TerminalChatAgentToolsSettingId } from '../terminalContrib/chatAgentTools/common/terminalChatAgentToolsConfiguration.js';
 import { AgentSandboxSettingId } from '../../../platform/sandbox/common/settings.js';
 import { terminalCommandGuideConfiguration } from '../terminalContrib/commandGuide/common/terminalCommandGuideConfiguration.js';
 import { TerminalDeveloperCommandId } from '../terminalContrib/developer/common/terminal.developer.js';
@@ -28,6 +25,8 @@ import { defaultTerminalSuggestCommandsToSkipShell } from '../terminalContrib/su
 import { TerminalSuggestSettingId, terminalSuggestConfiguration } from '../terminalContrib/suggest/common/terminalSuggestConfiguration.js';
 import { terminalTypeAheadConfiguration } from '../terminalContrib/typeAhead/common/terminalTypeAheadConfiguration.js';
 import { terminalZoomConfiguration } from '../terminalContrib/zoom/common/terminal.zoom.js';
+
+export { terminalChatAgentToolsConfiguration } from '../terminalContrib/chatAgentTools/common/terminalChatAgentToolsConfiguration.js';
 
 // HACK: Export some commands from `terminalContrib/` that are depended upon elsewhere. These are
 // soft layer breakers between `terminal/` and `terminalContrib/` but there are difficulties in
@@ -79,7 +78,6 @@ export const enum TerminalContribContextKeyStrings {
 export const terminalContribConfiguration: IConfigurationNode['properties'] = {
 	...terminalAccessibilityConfiguration,
 	...terminalAutoRepliesConfiguration,
-	...terminalChatAgentToolsConfiguration,
 	...terminalInitialHintConfiguration,
 	...terminalCommandGuideConfiguration,
 	...terminalHistoryConfiguration,

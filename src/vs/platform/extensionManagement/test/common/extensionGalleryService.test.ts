@@ -12,7 +12,8 @@ import { joinPath } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { isUUID } from '../../../../base/common/uuid.js';
 import { IRequestContext, IRequestOptions } from '../../../../base/parts/request/common/request.js';
-import { mock } from '../../../../base/test/common/mock.js';
+import { mock, upcastPartial } from '../../../../base/test/common/mock.js';
+import { IDefaultChatAgent } from '../../../../base/common/product.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 import { IConfigurationService } from '../../../configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../configuration/test/common/testConfigurationService.js';
@@ -320,6 +321,7 @@ suite('Extension Gallery Service', () => {
 	test('Marketplace metadata does not alter legacy control normalization or operational migrations', async () => {
 		productService = {
 			...productService,
+			defaultChatAgent: upcastPartial<IDefaultChatAgent>({ extensionId: 'github.copilot', chatExtensionId: 'github.copilot-chat' }),
 			extensionsGallery: { ...productService.extensionsGallery!, controlUrl: 'https://marketplace.test/control' }
 		};
 		const requestService = new RecordingRequestService(options =>
@@ -341,7 +343,7 @@ suite('Extension Gallery Service', () => {
 			{
 				ordinary: report.deprecated['publisher.extension'],
 				migration: report.deprecated['publisher.old'],
-				copilotMigration: report.deprecated[productService.defaultChatAgent.extensionId.toLowerCase()]?.extension?.autoMigrate
+				copilotMigration: report.deprecated['github.copilot']?.extension?.autoMigrate
 			},
 			{
 				ordinary: {},

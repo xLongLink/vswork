@@ -1819,17 +1819,6 @@ const overrides: OxlintOverride[] = [
 					]
 				},
 				{
-					'target': 'src/vs/sessions/electron-browser/sessions.ts',
-					'layer': 'electron-browser',
-					'restrictions': [
-						'vs/base/~',
-						'vs/base/parts/*/~',
-						'vs/platform/*/~',
-						'vs/sessions/~',
-						'vs/sessions/sessions.desktop.main.js'
-					]
-				},
-				{
 					'target': 'src/vs/server/~',
 					'restrictions': [
 						'vs/base/~',
@@ -1987,28 +1976,6 @@ const overrides: OxlintOverride[] = [
 					]
 				},
 				{
-					'target': 'src/vs/sessions/sessions.desktop.main.ts',
-					'layer': 'electron-browser',
-					'restrictions': [
-						'vs/base/*/~',
-						'vs/base/parts/*/~',
-						'vs/platform/*/~',
-						'vs/editor/~',
-						'vs/editor/contrib/*/~',
-						'vs/editor/editor.all.js',
-						'vs/workbench/contrib/sessions/providers/*/~',
-						'vs/sessions/~',
-						'vs/sessions/services/*/~',
-						'vs/sessions/contrib/*/~',
-						'vs/sessions/contrib/providers/*/~',
-						'vs/workbench/~',
-						'vs/workbench/api/~',
-						'vs/workbench/services/*/~',
-						'vs/workbench/contrib/*/~',
-						'vs/sessions/sessions.common.main.js'
-					]
-				},
-				{
 					'target': 'src/vs/sessions/{sessions.core.web.main.ts,sessions.web.main.ts}',
 					'layer': 'browser',
 					'restrictions': [
@@ -2055,24 +2022,6 @@ const overrides: OxlintOverride[] = [
 						'vs/workbench/contrib/terminalContrib/*/~',
 						'vs/sessions/sessions.core.main.js',
 						'vs/sessions/sessions.core.web.main.js'
-					]
-				},
-				{
-					'target': 'src/vs/sessions/sessions.web.main.internal.ts',
-					'layer': 'browser',
-					'restrictions': [
-						'vs/base/~',
-						'vs/base/parts/*/~',
-						'vs/platform/*/~',
-						'vs/workbench/contrib/sessions/providers/*/~',
-						'vs/sessions/~',
-						'vs/sessions/contrib/*/~',
-						'vs/sessions/contrib/providers/*/~',
-						'vs/workbench/~',
-						'vs/workbench/browser/**',
-						'vs/workbench/services/*/~',
-						'vs/workbench/contrib/*/~',
-						'vs/sessions/sessions.web.main.js'
 					]
 				},
 				{

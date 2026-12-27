@@ -30,19 +30,11 @@ globalThis.answer = calculateAnswer(41);
 `;
 
 suite('production resources', () => {
-	test('includes animated and reduced-motion koi backgrounds in every UI target', async () => {
-		const directory = 'vs/sessions/services/chatBackground/browser/media';
-		const images = ['koi-dark-static.webp', 'koi-dark.webp', 'koi-light-static.webp', 'koi-light.webp'].map(file => `${directory}/${file}`);
-		const inventory = await Promise.all(targets.map(async target => ({
-			target,
-			images: (await getResourcePaths(path.join(repoRoot, 'src'), target)).filter(file => file.startsWith(`${directory}/`)),
-		})));
-		assert.deepStrictEqual(inventory, [
-			{ target: 'desktop', images },
-			{ target: 'server', images: [] },
-			{ target: 'server-web', images },
-			{ target: 'web', images },
-		]);
+	test('keeps Agents window and chat assets out of editor packages', async () => {
+		for (const target of targets) {
+			const files = await getResourcePaths(path.join(repoRoot, 'src'), target);
+			assert.deepStrictEqual(files.filter(file => /^vs\/(sessions|workbench\/contrib\/(chat|agentsVoice))\//.test(file)), [], target);
+		}
 	});
 
 	test('covers every currently copied JavaScript resource for each target', async () => {

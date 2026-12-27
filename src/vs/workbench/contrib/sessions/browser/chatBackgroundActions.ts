@@ -25,7 +25,6 @@ import { IsSessionsWindowContext } from '../../../common/contextkeys.js';
 import { CHAT_CATEGORY } from '../../chat/browser/actions/chatActions.js';
 import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
 import { INewSessionInAgentsWindowOptions } from '../../chat/common/chatSessionsService.js';
-import { AgentsChatPartVisibleContext } from './agentsView/agentsChatPartActions.js';
 import {
 	AGENT_SESSIONS_PREFERRED_DARK_CHAT_BACKGROUND_IMAGE_LAYOUT_SETTING,
 	AGENT_SESSIONS_PREFERRED_DARK_CHAT_BACKGROUND_IMAGE_SETTING,
@@ -56,11 +55,7 @@ import { ISessionsManagementService } from '../common/sessionsManagement.js';
 
 const CHANGE_AGENT_SESSIONS_CHAT_BACKGROUND_COMMAND_ID = 'workbench.action.chat.changeAgentSessionsBackground';
 const CHANGE_AGENT_SESSIONS_CHAT_BACKGROUND_LAYOUT_COMMAND_ID = 'workbench.action.chat.changeAgentSessionsBackgroundLayout';
-// Where chats show over the chat background: the Agents window, or an editor window while its chat part shows
-const CHANGE_AGENT_SESSIONS_CHAT_BACKGROUND_WHEN = ContextKeyExpr.and(
-	ContextKeyExpr.or(IsSessionsWindowContext, AgentsChatPartVisibleContext),
-	SessionsChatBackgroundAvailableContext
-);
+const CHANGE_AGENT_SESSIONS_CHAT_BACKGROUND_WHEN = ContextKeyExpr.and(IsSessionsWindowContext, SessionsChatBackgroundAvailableContext);
 const CHANGE_AGENT_SESSIONS_CHAT_BACKGROUND_LAYOUT_WHEN = ContextKeyExpr.and(
 	CHANGE_AGENT_SESSIONS_CHAT_BACKGROUND_WHEN,
 	SessionsChatBackgroundImageConfiguredContext

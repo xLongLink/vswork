@@ -10,6 +10,7 @@ import { Mutable } from '../../../../base/common/types.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
+import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { IEditorService, MODAL_GROUP } from '../../../services/editor/common/editorService.js';
@@ -58,10 +59,15 @@ export class LanguageModelsConfigurationService extends Disposable implements IL
 		@IEditorService private readonly editorService: IEditorService,
 		@IEditorGroupsService private readonly editorGroupsService: IEditorGroupsService,
 		@IUserDataProfileService userDataProfileService: IUserDataProfileService,
-		@IUriIdentityService uriIdentityService: IUriIdentityService
+		@IUriIdentityService uriIdentityService: IUriIdentityService,
+		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 		this.modelsConfigurationFile = userDataProfileService.currentProfile.languageModelsResource;
+		if (!environmentService.isSessionsWindow) {
+			this._whenReady = Promise.resolve();
+			return;
+		}
 		this._whenReady = this.updateLanguageModelsConfiguration().catch(() => {
 			/* swallow: readiness signals "attempted", not "succeeded" */
 		});

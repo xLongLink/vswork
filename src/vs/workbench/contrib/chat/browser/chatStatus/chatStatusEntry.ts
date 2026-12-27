@@ -36,7 +36,7 @@ import { ChatStatusDashboard } from './chatStatusDashboard.js';
 import { mainWindow } from '../../../../../base/browser/window.js';
 import { $ as h, disposableWindowInterval, getWindow } from '../../../../../base/browser/dom.js';
 import { isNewUser, SHOW_CHAT_STATUS_DASHBOARD_COMMAND_ID } from './chatStatus.js';
-import product from '../../../../../platform/product/common/product.js';
+import { IProductService } from '../../../../../platform/product/common/productService.js';
 import { isCompletionsEnabled } from '../../../../../editor/common/services/completionsEnablement.js';
 import { CHAT_SETUP_ACTION_ID } from '../actions/chatActions.js';
 import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
@@ -145,6 +145,7 @@ export class ChatStatusBarEntry extends Disposable implements IWorkbenchContribu
 
 	constructor(
 		@IChatEntitlementService private readonly chatEntitlementService: ChatEntitlementService,
+		@IProductService private readonly productService: IProductService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IStatusbarService private readonly statusbarService: IStatusbarService,
 		@IEditorService private readonly editorService: IEditorService,
@@ -274,7 +275,7 @@ export class ChatStatusBarEntry extends Disposable implements IWorkbenchContribu
 		this._register(
 			this.configurationService.onDidChangeConfiguration(e => {
 				if (
-					e.affectsConfiguration(product.defaultChatAgent?.completionsEnablementSetting) ||
+					(this.productService.defaultChatAgent && e.affectsConfiguration(this.productService.defaultChatAgent.completionsEnablementSetting)) ||
 					e.affectsConfiguration(ChatConfiguration.TitleBarSignInEnabled)
 				) {
 					this.update();

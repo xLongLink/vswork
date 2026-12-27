@@ -10,7 +10,6 @@ import { toErrorMessage } from '../../../base/common/errorMessage.js';
 import { Emitter, Event } from '../../../base/common/event.js';
 import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../base/common/lifecycle.js';
 import { FileAccess, Schemas } from '../../../base/common/network.js';
-import { join } from '../../../base/common/path.js';
 import { getMarks, mark } from '../../../base/common/performance.js';
 import { isTahoeOrNewer, isLinux, isMacintosh, isWindows } from '../../../base/common/platform.js';
 import { URI } from '../../../base/common/uri.js';
@@ -90,7 +89,6 @@ export interface IWindowCreationOptions {
 	readonly state: IWindowState;
 	readonly extensionDevelopmentPath?: string[];
 	readonly isExtensionTestHost?: boolean;
-	readonly isSessionsWindow?: boolean;
 
 	/**
 	 * Minimize the window, as it was when the application quit.
@@ -853,11 +851,6 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 		return this._config?.remoteAuthority;
 	}
 
-	private readonly _iconPath: URI | undefined;
-	get iconPath(): URI | undefined {
-		return this._iconPath;
-	}
-
 	private _config: INativeWindowConfiguration | undefined;
 	get config(): INativeWindowConfiguration | undefined {
 		return this._config;
@@ -948,19 +941,11 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 				disableHtmlFullscreenWindowResize: true, // media previews expand in a dialog, not the native window
 				v8CacheOptions: this.environmentMainService.useCodeCache ? 'bypassHeatCheck' : 'none'
 			};
-			if (config.isSessionsWindow) {
-				webPreferences.backgroundThrottling = false; // keep agents window responsive when in background
-			}
 
 			const options = instantiationService.invokeFunction(defaultBrowserWindowOptions, this.windowState, undefined, webPreferences);
 			if (config.minimized) {
 				options.show = false; // a window that is created visible takes focus
 			}
-			const iconPath = config.isSessionsWindow && isWindows ? join(this.environmentMainService.appRoot, 'resources/win32/sessions.ico') : undefined;
-			if (iconPath) {
-				options.icon = iconPath;
-			}
-			this._iconPath = iconPath ? URI.file(iconPath) : undefined;
 
 			// Create the browser window
 			mark('code/willCreateCodeBrowserWindow');
@@ -1217,12 +1202,6 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 				isMeasurement: true;
 				comment: 'The exit code of the window process to understand the nature of the error better';
 			};
-			isAgentsWindow: {
-				classification: 'SystemMetaData';
-				purpose: 'PerformanceAndHealth';
-				isMeasurement: true;
-				comment: 'Whether the window was an Agents window, to attribute window errors to it.';
-			};
 			owner: 'bpasero';
 			comment: 'Provides insight into reasons the vscode window had an error.';
 		};
@@ -1230,13 +1209,11 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 			type: WindowError;
 			reason: string | undefined;
 			code: number | undefined;
-			isAgentsWindow: boolean;
 		};
 		this.telemetryService.publicLog2<WindowErrorEvent, WindowErrorClassification>('windowerror', {
 			type,
 			reason: details?.reason,
 			code: details?.exitCode,
-			isAgentsWindow: !!this._config?.isSessionsWindow,
 			...toAssignmentContextTelemetry(this._assignmentContext)
 		});
 
@@ -1555,10 +1532,6 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 		let windowUrl: string;
 		if (process.env.VSCODE_DEV && process.env.VSCODE_DEV_SERVER_URL) {
 			windowUrl = process.env.VSCODE_DEV_SERVER_URL; // support URL override for development
-		} else if (configuration.isSessionsWindow) {
-			windowUrl = FileAccess.asBrowserUri(`vs/sessions/electron-browser/sessions${this.environmentMainService.isBuilt ? '' : '-dev'}.html`).toString(
-				true
-			);
 		} else {
 			windowUrl = FileAccess.asBrowserUri(
 				`vs/code/electron-browser/workbench/workbench${this.environmentMainService.isBuilt ? '' : '-dev'}.html`
