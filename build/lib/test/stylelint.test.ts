@@ -7,7 +7,7 @@ import assert from 'assert';
 import { Readable } from 'stream';
 import { suite, test } from 'node:test';
 import { stylelintFilter } from '../../filters.ts';
-import gulpstylelint, { resolveStylelintMatches, resolveStylelintSources } from '../../stylelint.ts';
+import stylelintStream, { resolveStylelintMatches, resolveStylelintSources } from '../../stylelint.ts';
 
 suite('stylelint', () => {
 
@@ -86,7 +86,7 @@ suite('stylelint', () => {
 function hasClassAttributeSubstringError(relative: string): Promise<boolean> {
 	return new Promise((resolve, reject) => {
 		const errors: string[] = [];
-		const stream = gulpstylelint((message, isError) => {
+		const stream = stylelintStream((message, isError) => {
 			if (isError) {
 				errors.push(message);
 			}

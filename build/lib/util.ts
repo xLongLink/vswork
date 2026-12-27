@@ -6,7 +6,7 @@
 import { moduleIgnorePatterns } from './dependencies.ts';
 import duplexer from 'duplexer';
 import { through, type ThroughStream, merge, mapStreamSync, mapStream } from './streams.ts';
-import { filter as _filter } from './gulp/facade.ts';
+import { filter as _filter, matchesFile } from './fileTransforms.ts';
 import path from 'path';
 import fs from 'fs';
 import VinylFile from 'vinyl';
@@ -36,7 +36,11 @@ export function fixWin32DirectoryPermissions(): NodeJS.ReadWriteStream {
 }
 
 export function setExecutableBit(pattern?: string | string[]): NodeJS.ReadWriteStream {
-	const setBit = mapStreamSync<VinylFile, VinylFile>(f => {
+	const matches = pattern && matchesFile(pattern);
+	return mapStreamSync<VinylFile, VinylFile>(f => {
+		if (matches && !matches(f)) {
+			return f;
+		}
 		if (!f.stat) {
 			const stat: Pick<fs.Stats, 'isFile' | 'mode'> = { isFile() { return true; }, mode: 0 };
 			f.stat = stat as fs.Stats;
@@ -44,19 +48,6 @@ export function setExecutableBit(pattern?: string | string[]): NodeJS.ReadWriteS
 		f.stat!.mode = /* 100755 */ 33261;
 		return f;
 	});
-
-	if (!pattern) {
-		return setBit;
-	}
-
-	const input = through();
-	const filter = _filter(pattern, { restore: true });
-	const output = input
-		.pipe(filter)
-		.pipe(setBit)
-		.pipe(filter.restore);
-
-	return duplexer(input, output);
 }
 
 export function toFileUri(filePath: string): string {

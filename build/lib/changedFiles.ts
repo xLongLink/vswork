@@ -76,7 +76,7 @@ const typeAwareLintInputs = [
 const hygieneFullCheckPaths = [
 	'build/hygiene.ts',
 	'build/ci/hygiene.ts',
-	'build/gulpfile.hygiene.ts',
+	'build/tasks.hygiene.ts',
 	'build/filters.ts',
 	'build/lib/formatter.ts',
 	'bunfig.toml',
@@ -93,7 +93,7 @@ function matchesAny(file: string, paths: readonly string[]): boolean {
 }
 
 /**
- * Creates a predicate for a gulp-filter style list of globs: a path matches when the last glob that matches it is
+ * Creates a predicate for an ordered list of globs: a path matches when the last glob that matches it is
  * not negated. Dot folders match, like they do when ESLint expands the same globs.
  */
 export function createGlobFilter(globs: readonly string[], dot = true): (file: string) => boolean {

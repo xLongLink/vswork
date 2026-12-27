@@ -3,14 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-declare module 'gulp-bom' {
-	function f(): NodeJS.ReadWriteStream;
+import * as task from './lib/task.ts';
+import { compileCli, watchCli } from './next/cli.ts';
 
-	/**
-	 * This is required as per:
-	 * https://github.com/microsoft/TypeScript/issues/5073
-	 */
-	namespace f {}
-
-	export = f;
-}
+task.task('compile-cli', compileCli);
+task.task('watch-cli', watchCli);

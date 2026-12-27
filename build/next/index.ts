@@ -438,7 +438,7 @@ async function bundleToOutput(outDir: string, doMinify: boolean, doNls: boolean,
 	await cleanDir(outDir);
 
 	// Write build date file (used by packaging to embed in product.json).
-	// Reuse the date from out-build/date if it exists (written by the gulp
+	// Reuse the date from out-build/date if it exists (written by the
 	// writeISODate task) so that all parallel bundle outputs share the same
 	// timestamp - this is required for deterministic builds (e.g. macOS Universal).
 	const outDirPath = path.join(REPO_ROOT, outDir);

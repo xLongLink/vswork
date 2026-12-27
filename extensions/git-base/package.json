@@ -18,8 +18,8 @@
   "browser": "./dist/browser/extension.js",
   "icon": "resources/icons/git.png",
   "scripts": {
-    "compile": "gulp compile-extension:git-base",
-    "watch": "gulp watch-extension:git-base",
+    "compile": "bun run --cwd ../.. task compile-extension:git-base",
+    "watch": "bun run --cwd ../.. task watch-extension:git-base",
     "update-grammar": "node ../update-grammar.mts"
   },
   "capabilities": {

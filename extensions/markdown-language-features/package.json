@@ -2281,8 +2281,8 @@
   "scripts": {
     "compile": "bun run --parallel build-ext build-webview build-notebook build-markdown-editor",
     "watch": "bun run --parallel watch-ext watch-webview watch-notebook watch-markdown-editor",
-    "build-ext": "gulp compile-extension:markdown-language-features",
-    "watch-ext": "gulp watch-extension:markdown-language-features",
+    "build-ext": "bun run --cwd ../.. task compile-extension:markdown-language-features",
+    "watch-ext": "bun run --cwd ../.. task watch-extension:markdown-language-features",
     "build-notebook": "node ./esbuild.notebook.mts",
     "watch-notebook": "node ./esbuild.notebook.mts --watch",
     "build-webview": "node ./esbuild.webview.mts",

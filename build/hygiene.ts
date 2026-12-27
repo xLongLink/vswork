@@ -15,7 +15,7 @@ import { all, copyrightFilter, indentationFilter, lintFilter, stylelintFilter, t
 import { checkNoNewJavaScriptFiles, createGlobFilter } from './lib/changedFiles.ts';
 import { checkFormatting } from './lib/formatter.ts';
 import { oxlint } from './oxlint.ts';
-import gulpstylelint from './stylelint.ts';
+import stylelintStream from './stylelint.ts';
 
 const copyrightHeaderLines = [
 	'/*---------------------------------------------------------------------------------------------',
@@ -222,7 +222,7 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 	}
 
 	streams.push(
-		result.pipe(filter(stylelintFilter)).pipe(trackCheckedFile()).pipe(gulpstylelint(((message: string, isError: boolean) => {
+		result.pipe(filter(stylelintFilter)).pipe(trackCheckedFile()).pipe(stylelintStream(((message: string, isError: boolean) => {
 			if (isError) {
 				console.error(message);
 				errorCount++;

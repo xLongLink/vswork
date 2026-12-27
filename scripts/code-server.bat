@@ -21,7 +21,7 @@ FOR /F "tokens=*" %%g IN ('node build/lib/node.ts') do (SET NODE=%%g)
 
 if not exist "%NODE%" (
 	:: Download nodejs executable for remote
-	call bun run gulp node
+	call bun run task node
 )
 
 popd

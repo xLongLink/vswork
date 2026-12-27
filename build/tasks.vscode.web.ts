@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { execFileSync } from 'node:child_process';
-import * as task from './lib/gulp/task.ts';
+import * as task from './lib/task.ts';
 
 task.task('compile-web-extensions-build', async () => (await import('./ci/extensions.ts')).packageWebExtensions());
 

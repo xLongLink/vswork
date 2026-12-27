@@ -13,8 +13,8 @@
     "Other"
   ],
   "scripts": {
-    "compile": "gulp compile-extension:jake",
-    "watch": "gulp watch-extension:jake"
+    "compile": "bun run --cwd ../.. task compile-extension:jake",
+    "watch": "bun run --cwd ../.. task watch-extension:jake"
   },
   "dependencies": {},
   "devDependencies": {

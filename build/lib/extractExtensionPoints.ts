@@ -13,7 +13,7 @@
  * - Imported descriptor variables where the `extensionPoint` property is in another file
  *
  * This module can be used standalone (`node build/lib/extractExtensionPoints.ts`)
- * to regenerate the extension points file, or imported for use in gulp build tasks.
+ * to regenerate the extension points file, or imported for use in build tasks.
  */
 
 import ts from 'typescript';

@@ -16,7 +16,7 @@ import * as vm from 'vm';
 import { SourceMapConsumer, type RawSourceMap } from 'source-map';
 import type Vinyl from 'vinyl';
 import vfs from 'vinyl-fs';
-import { filter, gulp } from '../../lib/gulp/facade.ts';
+import { filter } from '../../lib/fileTransforms.ts';
 import { compileStandaloneFiles } from '../standalone.ts';
 import { transpileFile } from '../transpile.ts';
 
@@ -156,9 +156,9 @@ suite('standalone preloads', () => {
 
 		// Match packageTask's CI filter, without assembling an Electron distribution.
 		await pipeline(
-			gulp.src('**', { cwd: outDir, base: outDir }),
+			vfs.src('**', { cwd: outDir, base: outDir }),
 			filter(['**', '!**/*.{js,css}.map'], { dot: true }),
-			gulp.dest(packagedOut),
+			vfs.dest(packagedOut),
 		);
 
 		const packagedContents = await Promise.all(javascriptFiles.map(file => fs.promises.readFile(path.join(packagedOut, file))));

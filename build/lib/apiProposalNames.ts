@@ -77,7 +77,7 @@ export function checkApiProposalNames(repoRoot: string): void {
 	}
 
 	const registryPath = path.join(repoRoot, registry);
-	const updateMessage = 'Run "bun run gulp compile-api-proposal-names" from the repository root and include the updated registry with your change.';
+	const updateMessage = 'Run "bun run task compile-api-proposal-names" from the repository root and include the updated registry with your change.';
 	let existing: string;
 	try {
 		existing = fs.readFileSync(registryPath, 'utf8');

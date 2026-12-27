@@ -156,8 +156,8 @@
     }
   },
   "scripts": {
-    "compile": "gulp compile-extension:ipynb && bun run build-notebook",
-    "watch": "gulp watch-extension:ipynb",
+    "compile": "bun run --cwd ../.. task compile-extension:ipynb && bun run build-notebook",
+    "watch": "bun run --cwd ../.. task watch-extension:ipynb",
     "build-notebook": "node ./esbuild.notebook.mts"
   },
   "dependencies": {

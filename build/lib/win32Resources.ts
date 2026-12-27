@@ -6,6 +6,7 @@
 import { glob, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Data, NtExecutable, NtExecutableResource, Resource } from 'resedit';
+import { spawnSync } from 'node:child_process';
 
 async function editResources(file: string, edit: (resources: NtExecutableResource) => void): Promise<void> {
 	const data = await readFile(file);
@@ -26,6 +27,61 @@ export async function updateExecutableIcon(file: string, iconPath: string): Prom
 	await editResources(file, ({ entries }) => {
 		const [group] = Resource.IconGroupEntry.fromEntries(entries);
 		Resource.IconGroupEntry.replaceIconsForResource(entries, group?.id ?? 1, group?.lang ?? 1033, icons);
+	});
+}
+
+export async function patchWindowsRuntime(runtime: string, version: string, name: string, folder: string) {
+	const sdk = path.join(process.env['ProgramFiles(x86)'] ?? 'C:\\Program Files (x86)', 'Windows Kits/10/bin');
+	const tools = await Array.fromAsync(glob('*/{x64,x86}/signtool.exe', { cwd: sdk }));
+	const tool = tools.sort((a, b) => {
+		const version = (file: string) => file.split(path.sep)[0];
+		return version(b).localeCompare(version(a), 'en', { numeric: true }) || a.localeCompare(b);
+	})[0];
+	if (!tool) {
+		throw new Error(`Missing Windows SDK signing tool in ${sdk}`);
+	}
+	for await (const relative of glob('**/*.{exe,dll}', { cwd: runtime })) {
+		const check = spawnSync(path.join(sdk, tool), ['verify', '/pa', '/all', '/v', path.join(runtime, relative)], { encoding: 'utf8' });
+		if (check.error) {
+			throw check.error;
+		}
+		const output = check.stdout + check.stderr;
+		if (check.status !== 0 && !/Signature Index:\s*\d+/i.test(output)) {
+			if (/no signature found/i.test(output)) {
+				continue;
+			}
+			throw new Error(`Cannot inspect signature of ${relative}: ${output}`);
+		}
+		const result = spawnSync(path.join(sdk, tool), ['remove', '/s', path.join(runtime, relative)], { encoding: 'utf8' });
+		if (result.error) {
+			throw result.error;
+		}
+		if (result.status !== 0 && !/no signatures? found/i.test(result.stdout + result.stderr)) {
+			throw new Error(`Cannot remove signature from ${relative}: ${result.stderr || result.stdout}`);
+		}
+	}
+	const file = path.join(runtime, 'electron.exe');
+	await updateExecutableIcon(file, 'resources/win32/code.ico');
+	await editResources(file, resources => {
+		for (const info of Resource.VersionInfo.fromEntries(resources.entries)) {
+			for (const translation of info.getAllLanguagesForStringValues()) {
+				info.setFileVersion(version.split('-')[0], translation.lang);
+				info.setProductVersion(version.split('-')[0], translation.lang);
+				info.setStringValues(translation, {
+					CompanyName: 'Microsoft Corporation',
+					FileDescription: name,
+					LegalCopyright: 'Copyright (C) 2026 Microsoft. All rights reserved',
+					ProductName: name,
+					ProductVersion: version
+				});
+			}
+			info.outputToResourceEntries(resources.entries);
+		}
+		if (folder) {
+			const table = Resource.StringTable.fromEntries(1033, resources.entries);
+			table.setById(2, folder);
+			table.replaceStringEntriesForExecutable(resources);
+		}
 	});
 }
 

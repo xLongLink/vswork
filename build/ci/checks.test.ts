@@ -50,12 +50,12 @@ test('each lockfile invalidates only its own install while shared native build c
 	assert.deepEqual(changed('build/bun.lock'), ['build']);
 	assert.deepEqual(changed('runtimes/bun.lock'), ['runtimes']);
 	const manifest = (scripts: Record<string, string>) => JSON.stringify({ packageManager: 'bun@1.5.0', scripts });
-	assert.deepEqual(changed('package.json', manifest({ 'gulp-extensions': 'gulp --gulpfile extensions.ts' })), []);
+	assert.deepEqual(changed('package.json', manifest({ task: 'bun build/tasks.ts' })), []);
 	const postinstall = 'node build/npm/postinstall.ts';
-	assert.deepEqual(changed('package.json', manifest({ postinstall, hygiene: 'bun run gulp hygiene' })), ['root']);
+	assert.deepEqual(changed('package.json', manifest({ postinstall, hygiene: 'bun run task hygiene' })), ['root']);
 	assert.deepEqual(changed('package.json', manifest({ postinstall, hygiene: 'node build/ci/hygiene.ts', 'core-ci': 'node build/ci/core.ts' })), []);
-	assert.deepEqual(changed('package.json', manifest({ postinstall: 'bun run gulp-extensions' })), ['root']);
-	assert.deepEqual(changed('package.json', manifest({ postinstall: 'bun run gulp-extensions', 'gulp-extensions': 'gulp' })), ['root']);
+	assert.deepEqual(changed('package.json', manifest({ postinstall: 'bun run task' })), ['root']);
+	assert.deepEqual(changed('package.json', manifest({ postinstall: 'bun run task', task: 'bun build/tasks.ts' })), ['root']);
 	mkdirSync(join(cwd, '.github/actions/prepare-linux'), { recursive: true });
 	assert.deepEqual(changed('.github/actions/prepare-linux/action.yml'), []);
 	assert.deepEqual(changed('build/npm/postinstall.ts'), ['build', 'root', 'runtimes']);

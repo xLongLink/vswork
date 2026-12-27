@@ -20,8 +20,8 @@
   },
   "license": "MIT",
   "scripts": {
-    "compile": "gulp compile-extension:vscode-selfhost-import-aid",
-    "watch": "gulp watch-extension:vscode-selfhost-import-aid"
+    "compile": "bun run --cwd ../../.. task compile-extension:vscode-selfhost-import-aid",
+    "watch": "bun run --cwd ../../.. task watch-extension:vscode-selfhost-import-aid"
   },
   "dependencies": {
     "typescript": "5.5.4"
