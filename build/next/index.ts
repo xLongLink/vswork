@@ -219,7 +219,7 @@ async function scanBuiltinExtensions(extensionsRoot: string, required = false): 
 		return scannedExtensions;
 	}
 
-	for (const extensionFolder of fs.readdirSync(extensionsPath)) {
+	for (const extensionFolder of fs.readdirSync(extensionsPath).sort()) {
 		const packageJSONPath = path.join(extensionsPath, extensionFolder, 'package.json');
 		if (!fs.existsSync(packageJSONPath)) {
 			continue;
@@ -229,7 +229,7 @@ async function scanBuiltinExtensions(extensionsRoot: string, required = false): 
 			if (!isWebExtension(packageJSON)) {
 				continue;
 			}
-			const children = fs.readdirSync(path.join(extensionsPath, extensionFolder));
+			const children = fs.readdirSync(path.join(extensionsPath, extensionFolder)).sort();
 			const packageNLSPath = children.filter(child => child === 'package.nls.json')[0];
 			const packageNLS = packageNLSPath ? JSON.parse(fs.readFileSync(path.join(extensionsPath, extensionFolder, packageNLSPath), 'utf8')) : undefined;
 			const readme = children.filter(child => /^readme(\.txt|\.md|)$/i.test(child))[0];

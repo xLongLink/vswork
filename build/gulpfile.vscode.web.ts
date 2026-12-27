@@ -3,107 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { gulp, rename, filter, jsonEditor } from './lib/gulp/facade.ts';
-import * as path from 'path';
-import { merge } from './lib/streams.ts';
-import * as util from './lib/util.ts';
-import { getVersion } from './lib/getVersion.ts';
+import { execFileSync } from 'node:child_process';
 import * as task from './lib/gulp/task.ts';
-import { writeISODate } from './lib/date.ts';
-import product from '../product.json' with { type: 'json' };
-import { getFlatProductionDependencies, toPackagedLayout } from './lib/dependencies.ts';
-import vfs from 'vinyl-fs';
-import packageJson from '../package.json' with { type: 'json' };
-import { compileApiProposalNamesTask, copyCodiconsTask } from './lib/compilation.ts';
-import { runEsbuildBundle } from './lib/esbuild.ts';
 
-const REPO_ROOT = path.dirname(import.meta.dirname);
-const BUILD_ROOT = path.dirname(REPO_ROOT);
-const WEB_FOLDER = path.join(REPO_ROOT, 'runtimes', 'web');
+task.task('compile-web-extensions-build', async () => (await import('./ci/extensions.ts')).packageWebExtensions());
 
-const commit = getVersion(REPO_ROOT);
-const quality = (product as { quality?: string }).quality;
-const version = (quality && quality !== 'stable') ? `${packageJson.version}-${quality}` : packageJson.version;
-
-const sourceMappingURLBase = `https://main.vscode-cdn.net/sourcemaps/${commit}`;
-const esbuildBundleVSCodeWebTask = task.define('esbuild-vscode-web', () => runEsbuildBundle('out-vscode-web', false, true, 'web'));
-const esbuildBundleVSCodeWebMinTask = task.define('esbuild-vscode-web-min', () => runEsbuildBundle('out-vscode-web-min', true, true, 'web', `${sourceMappingURLBase}/core`));
-
-function packageTask(sourceFolderName: string, destinationFolderName: string) {
-	const destination = path.join(BUILD_ROOT, destinationFolderName);
-
-	return () => {
-		const src = gulp.src(sourceFolderName + '/**', { base: '.' })
-			.pipe(rename(function (path) { path.dirname = path.dirname!.replace(new RegExp('^' + sourceFolderName), 'out'); }));
-
-		const extensions = gulp.src(['.build/web/extensions/**'], { base: '.build/web', dot: true });
-
-		const sources = merge(src, extensions)
-			.pipe(filter(['**', '!**/*.{js,css}.map'], { dot: true }));
-
-		const name = product.nameShort;
-		const packageJsonStream = gulp.src(['runtimes/web/package.json'], { base: 'runtimes/web' })
-			.pipe(jsonEditor({ name, version, type: 'module' }));
-
-		const license = gulp.src(['runtimes/LICENSE'], { base: 'runtimes', allowEmpty: true });
-
-		// `runtimes/web` is a member of the `runtimes` workspace. The web build packages its production
-		// dependencies flat, in its own `node_modules`.
-		const deps = merge(...getFlatProductionDependencies(WEB_FOLDER).map(dependency => {
-			const d = path.relative(REPO_ROOT, dependency.source);
-			return gulp.src([`${d}/**`, `!${d}/node_modules/**`, `!${d}/**/{test,tests}/**`, `!${d}/.bin/**`], { base: path.relative(REPO_ROOT, dependency.base), dot: true })
-				.pipe(toPackagedLayout([dependency]));
-		}))
-			.pipe(filter(['**', '!**/package-lock.json']))
-			.pipe(util.cleanNodeModules(path.join(import.meta.dirname, '.webignore')));
-
-		const favicon = gulp.src('resources/server/favicon.ico', { base: 'resources/server' });
-		const manifest = gulp.src('resources/server/manifest.json', { base: 'resources/server' });
-		const pwaicons = merge(
-			gulp.src('resources/server/code-192.png', { base: 'resources/server' }),
-			gulp.src('resources/server/code-512.png', { base: 'resources/server' })
-		);
-
-		const all = merge(
-			packageJsonStream,
-			license,
-			sources,
-			deps,
-			favicon,
-			manifest,
-			pwaicons
-		);
-
-		const result = all
-			.pipe(util.skipDirectories())
-			.pipe(util.fixWin32DirectoryPermissions());
-
-		return result.pipe(vfs.dest(destination));
-	};
+for (const name of ['vscode-web', 'vscode-web-min', 'vscode-web-ci', 'vscode-web-min-ci']) {
+	task.task(name, async () => {
+		execFileSync('bun', ['run', name], { stdio: 'inherit' });
+	});
 }
-
-const compileWebExtensionsBuildTask = task.define('compile-web-extensions-build', async () => (await import('./ci/extensions.ts')).packageWebExtensions());
-task.task(compileWebExtensionsBuildTask);
-
-const dashed = (str: string) => (str ? `-${str}` : ``);
-
-['', 'min'].forEach(minified => {
-	const sourceFolderName = `out-vscode-web${dashed(minified)}`;
-	const destinationFolderName = `vscode-web`;
-
-	const vscodeWebTaskCI = task.define(`vscode-web${dashed(minified)}-ci`, task.series(
-		copyCodiconsTask,
-		compileWebExtensionsBuildTask,
-		minified ? esbuildBundleVSCodeWebMinTask : esbuildBundleVSCodeWebTask,
-		util.rimraf(path.join(BUILD_ROOT, destinationFolderName)),
-		packageTask(sourceFolderName, destinationFolderName)
-	));
-	task.task(vscodeWebTaskCI);
-
-	const vscodeWebTask = task.define(`vscode-web${dashed(minified)}`, task.series(
-		compileApiProposalNamesTask,
-		writeISODate('out-build'),
-		vscodeWebTaskCI
-	));
-	task.task(vscodeWebTask);
-});
