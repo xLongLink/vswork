@@ -348,11 +348,11 @@ suite_github_authentication() {
 # Tests standalone (CommonJS)
 
 suite_css() {
-	(cd "$ROOT/extensions/css-language-features/server" && "$ROOT/scripts/node-electron.sh" test/index.js)
+	(cd "$ROOT/extensions/css-language-features/server" && "$ROOT/scripts/node-electron.sh" test/index.mts)
 }
 
 suite_html() {
-	(cd "$ROOT/extensions/html-language-features/server" && "$ROOT/scripts/node-electron.sh" test/index.js)
+	(cd "$ROOT/extensions/html-language-features/server" && "$ROOT/scripts/node-electron.sh" test/index.mts)
 }
 
 suite_json() {

@@ -129,7 +129,7 @@ $PacProxy = "$(if ($ProxyScheme -eq 'Https') { 'HTTPS' } else { 'PROXY' }) local
 $LogDirectory = Join-Path $RepositoryRoot ".build\logs\agents-window-$RunName"
 $SmokeLogs = Join-Path $RepositoryRoot '.build\logs\smoke-tests-electron'
 $EarlierSmokeLogs = Join-Path $RepositoryRoot ".build\logs\smoke-tests-electron-before-$RunName"
-# Where test/smoke/test/index.js writes its JUnit report.
+# Where test/smoke/test/index.mts writes its JUnit report.
 $SmokeTestResults = Join-Path (@($env:BUILD_ARTIFACTSTAGINGDIRECTORY, $env:GITHUB_WORKSPACE, (Join-Path $RepositoryRoot 'test\smoke\test')) | Where-Object { $_ } | Select-Object -First 1) 'test-results'
 $SmokeTestResultsFilter = '*-desktop-smoke-tests-results.xml'
 $EarlierSmokeTestResultsSuffix = ".before-$RunName"

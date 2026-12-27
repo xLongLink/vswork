@@ -3,22 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// @ts-check
-
 // Bundles `out-monaco-editor-core` like Monaco's users do (Vite, with `?esm` worker URLs handled by
 // @vscode/rollup-plugin-esm-url), then loads the bundle in a browser: an editor, and a diff editor whose
 // diff is computed in the editor worker. This checks that everything the standalone editor imports,
 // including npm packages and workers, can be bundled and runs.
 
-const fs = require('fs');
-const path = require('path');
-const http = require('http');
-const playwright = require('@playwright/test');
-const yaserver = require('yaserver');
+import fs from 'node:fs';
+import path from 'node:path';
+import playwright from '@playwright/test';
+import { serve } from '../server.mts';
 
 const DEBUG_TESTS = false;
-const MONACO_ESM_DIR = path.join(__dirname, '../../../out-monaco-editor-core/esm');
-const OUT_DIR = path.join(__dirname, './out');
+const MONACO_ESM_DIR = path.join(import.meta.dirname, '../../../out-monaco-editor-core/esm');
+const OUT_DIR = path.join(import.meta.dirname, './out');
 const PORT = 8562;
 
 /** The diff of `a b c` against `a B c d` in index.js, as [originalStart, originalEnd, modifiedStart, modifiedEnd]. */
@@ -31,22 +28,22 @@ run().catch(e => {
 
 async function run() {
 	await bundle();
-	const server = await startServer();
+	const server = await serve(OUT_DIR, PORT);
 
 	const browser = await playwright.chromium.launch({
 		headless: !DEBUG_TESTS,
-		devtools: DEBUG_TESTS
+		args: DEBUG_TESTS ? ['--auto-open-devtools-for-tabs'] : []
 	});
 	const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
 
-	const errors = [];
+	const errors: string[] = [];
 	page.on('pageerror', e => errors.push(`page error: ${e.stack ?? e}`));
 	page.on('console', message => {
 		if (message.type() === 'error') {
 			errors.push(`console error: ${message.text()}`);
 		}
 	});
-	const workers = [];
+	const workers: string[] = [];
 	page.on('worker', worker => workers.push(worker.url()));
 
 	const url = `http://127.0.0.1:${PORT}/index.html`;
@@ -56,8 +53,8 @@ async function run() {
 		throw new Error(`Response status ${response?.status()} is not 200.`);
 	}
 
-	await page.waitForFunction(() => /** @type {any} */ (globalThis).esmCheck?.done, undefined, { timeout: 30_000 });
-	const lineChanges = await page.evaluate(() => /** @type {any} */ (globalThis).esmCheck.lineChanges);
+	await page.waitForFunction(() => (globalThis as typeof globalThis & { esmCheck: { done: boolean; lineChanges: number[][] } }).esmCheck?.done, undefined, { timeout: 30_000 });
+	const lineChanges = await page.evaluate(() => (globalThis as typeof globalThis & { esmCheck: { done: boolean; lineChanges: number[][] } }).esmCheck.lineChanges);
 
 	await page.close();
 	await browser.close();
@@ -84,7 +81,7 @@ async function bundle() {
 	console.log(`[esm-check] Bundling with Vite`);
 	await build({
 		configFile: false,
-		root: __dirname,
+		root: import.meta.dirname,
 		logLevel: 'warn',
 		resolve: {
 			alias: { 'monaco-editor-core': path.join(MONACO_ESM_DIR, 'vs/editor/editor.main.js') },
@@ -95,16 +92,5 @@ async function bundle() {
 			emptyOutDir: true,
 			minify: false,
 		},
-	});
-}
-
-/**
- * @returns {Promise<http.Server>}
- */
-async function startServer() {
-	const staticServer = await yaserver.createServer({ rootDir: OUT_DIR });
-	return new Promise(resolve => {
-		const server = http.createServer((request, response) => staticServer.handle(request, response));
-		server.listen(PORT, '127.0.0.1', () => resolve(server));
 	});
 }

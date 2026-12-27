@@ -334,7 +334,7 @@ function verifyAllFilesRan(workerDir: string, count: number): string | undefined
 
 /*
  * trackTestFiles and distributeClaimedTestFiles must not use anything outside of themselves: the
- * browser runner runs their source in the page that runs the tests (see browser/index.js).
+ * browser runner runs their source in the page that runs the tests (see browser/index.ts).
  */
 
 /**
@@ -503,4 +503,6 @@ function formatDuration(ms: number): string {
 	return seconds >= 60 ? `${Math.floor(seconds / 60)}m ${seconds % 60}s` : `${seconds}s`;
 }
 
-module.exports = { getWorkerCount, getWorkerCountForFiles, removeArgument, runInWorkers, runEachFileAlone, writeWorkerReport, trackTestFiles, distributeTestFiles, createTestFileClaims, distributeClaimedTestFiles };
+const parallel = { getWorkerCount, getWorkerCountForFiles, removeArgument, runInWorkers, runEachFileAlone, writeWorkerReport, trackTestFiles, distributeTestFiles, createTestFileClaims, distributeClaimedTestFiles };
+export type Parallel = typeof parallel;
+module.exports = parallel;

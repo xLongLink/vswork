@@ -219,8 +219,8 @@ export async function acquire(app: AppId, host: HTMLElement) {
 	starting.set(
 		app,
 		runtime.then(
-			() => {},
-			() => {}
+			() => { },
+			() => { }
 		)
 	);
 	return runtime;

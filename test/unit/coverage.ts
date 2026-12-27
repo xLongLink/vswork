@@ -14,7 +14,7 @@ const iReports = require('istanbul-reports');
 
 const REPO_PATH = toUpperDriveLetter(path.join(__dirname, '../../'));
 
-exports.initialize = function (loaderConfig) {
+exports.initialize = function (loaderConfig: { nodeInstrumenter?: (contents: string, source: string) => string }) {
 	const instrumenter = iLibInstrument.createInstrumenter();
 	loaderConfig.nodeInstrumenter = function (contents, source) {
 		if (minimatch(source, '**/test/**')) {
@@ -37,10 +37,10 @@ exports.initialize = function (loaderConfig) {
 	};
 };
 
-exports.createReport = function (isSingle, coveragePath, formats) {
+exports.createReport = function (isSingle: boolean, coveragePath?: string, formats?: string | string[]) {
 	const mapStore = iLibSourceMaps.createSourceMapStore();
-	const coverageMap = iLibCoverage.createCoverageMap(global.__coverage__);
-	return mapStore.transformCoverage(coverageMap).then((transformed) => {
+	const coverageMap = iLibCoverage.createCoverageMap((globalThis as typeof globalThis & { __coverage__?: unknown }).__coverage__);
+	return mapStore.transformCoverage(coverageMap).then((transformed: { data: Record<string, { path: string; data: { path: string } }> }) => {
 		// Paths come out all broken
 		const newData = Object.create(null);
 		Object.keys(transformed.data).forEach((file) => {
@@ -57,40 +57,28 @@ exports.createReport = function (isSingle, coveragePath, formats) {
 		});
 		const tree = context.getTree('flat');
 
-		const reports = [];
-		if (formats) {
-			if (typeof formats === 'string') {
-				formats = [formats];
-			}
-			formats.forEach(format => {
-				reports.push(iReports.create(format));
-			});
-		} else if (isSingle) {
-			reports.push(iReports.create('lcovonly'));
-		} else {
-			reports.push(iReports.create('json'));
-			reports.push(iReports.create('lcov'));
-			reports.push(iReports.create('html'));
+		const reports = formats ?? (isSingle ? ['lcovonly'] : ['json', 'lcov', 'html']);
+		for (const format of [reports].flat()) {
+			tree.visit(iReports.create(format), context);
 		}
-		reports.forEach(report => tree.visit(report, context));
 	});
 };
 
-function toUpperDriveLetter(str) {
+function toUpperDriveLetter(str: string) {
 	if (/^[a-z]:/.test(str)) {
 		return str.charAt(0).toUpperCase() + str.substr(1);
 	}
 	return str;
 }
 
-function toLowerDriveLetter(str) {
+function toLowerDriveLetter(str: string) {
 	if (/^[A-Z]:/.test(str)) {
 		return str.charAt(0).toLowerCase() + str.substr(1);
 	}
 	return str;
 }
 
-function fixPath(brokenPath) {
+function fixPath(brokenPath: string) {
 	const startIndex = brokenPath.lastIndexOf(REPO_PATH);
 	if (startIndex === -1) {
 		return toLowerDriveLetter(brokenPath);

@@ -49,7 +49,6 @@ jobs:
       CACHE_ONLY: ${{ github.event_name == 'push' && !inputs.revision }}
     outputs:
       lightweight: ${{ steps.scope.outputs.lightweight }}
-      build: ${{ steps.scope.outputs.build }}
       client: ${{ steps.scope.outputs.client }}
       artcraft: ${{ steps.scope.outputs.artcraft }}
       node: ${{ steps.node.outputs.node-version }}
@@ -125,6 +124,9 @@ jobs:
           if [[ "$CACHE_ONLY" == true ]]; then
             suites=(cache)
           else
+            if [[ -z "$BASE_SHA" || '${{ steps.scope.outputs.build }}' == true ]]; then
+              suites+=(build)
+            fi
             list=.build/test-plan/integration.txt
             if [[ '${{ steps.select.outcome }}' != success || ! -f "$list" || -s "$list" ]]; then
               suites+=(integration)
@@ -154,6 +156,7 @@ jobs:
     timeout-minutes: 60
     env:
       SUITE: ${{ matrix.suite }}
+      RUNTIME: ${{ matrix.suite != 'quality' && matrix.suite != 'build' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -164,7 +167,7 @@ jobs:
         with:
           node-version: ${{ needs.prepare.outputs.node }}
       - uses: actions/download-artifact@v4
-        if: needs.prepare.outputs.selected == 'true' && matrix.suite != 'quality' && matrix.suite != 'extensions'
+        if: needs.prepare.outputs.selected == 'true' && env.RUNTIME == 'true' && matrix.suite != 'extensions'
         with:
           name: test-plan
           path: .build/test-plan
@@ -173,11 +176,17 @@ jobs:
         with:
           artifact: ${{ needs.prepare.outputs.artifact }}
           token: ${{ github.token }}
-      - name: Lint changed files
-        if: matrix.suite == 'quality' && env.BASE_SHA != ''
-        run: node build/oxlint.ts --changed-since "$BASE_SHA"
+      - name: Check lint, formatting and hygiene
+        if: matrix.suite == 'quality'
+        run: |
+          args=()
+          if [[ -n "$BASE_SHA" ]]; then args=(--changed-since "$BASE_SHA"); fi
+          node build/oxlint.ts "${args[@]}" &
+          lint=$!
+          pnpm run hygiene "${args[@]}"
+          wait "$lint"
       - name: Check build tools and lint rules
-        if: matrix.suite == 'quality' && (env.BASE_SHA == '' || needs.prepare.outputs.build == 'true')
+        if: matrix.suite == 'build'
         env:
           TMPDIR: ${{ runner.temp }}
         run: |
@@ -194,7 +203,7 @@ jobs:
         if: matrix.suite == 'cache' || (matrix.suite == 'quality' && (env.BASE_SHA == '' || needs.prepare.outputs.client == 'true'))
         run: pnpm run typecheck-client --incremental --tsBuildInfoFile .build/client.tsbuildinfo
       - name: Restore compiled baseline
-        if: matrix.suite != 'quality' && (env.BASE_SHA != '' || matrix.suite == 'cache')
+        if: env.RUNTIME == 'true' && (env.BASE_SHA != '' || matrix.suite == 'cache')
         uses: actions/cache@v4
         with:
           path: |
@@ -203,7 +212,7 @@ jobs:
             .build/client-files.json
           key: client-${{ hashFiles('build/next/*.ts', 'build/ci/client.ts', 'build/pnpm-lock.yaml', 'pnpm-lock.yaml', 'product.json', 'build/gulpfile.ts') }}
       - name: Transpile client
-        if: matrix.suite != 'quality'
+        if: env.RUNTIME == 'true'
         run: node build/ci/client.ts
       - name: Cache ArtCraft archive
         if: matrix.suite == 'cache' || (matrix.suite == 'electron' && (env.BASE_SHA == '' || needs.prepare.outputs.artcraft == 'true'))
@@ -227,7 +236,7 @@ jobs:
           }
           JS
       - name: Prepare Electron
-        if: matrix.suite != 'quality' && matrix.suite != 'node'
+        if: env.RUNTIME == 'true' && matrix.suite != 'node'
         uses: actions/cache@v4
         with:
           path: .build/electron
@@ -235,7 +244,7 @@ jobs:
       - if: matrix.suite == 'cache'
         run: pnpm run electron
       - name: Allow Electron user namespaces
-        if: matrix.suite != 'quality' && matrix.suite != 'node' && matrix.suite != 'cache'
+        if: env.RUNTIME == 'true' && matrix.suite != 'node' && matrix.suite != 'cache'
         run: |
           if [[ $(sysctl -n kernel.apparmor_restrict_unprivileged_userns) == 1 ]]; then
             sudo apparmor_parser -r <<EOF

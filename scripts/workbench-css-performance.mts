@@ -757,16 +757,18 @@ function readValue(args: string[], index: number, option: string): string {
 }
 
 function printHelp(): void {
-	console.log(`Usage: node workbench-css-performance.mts [options]
-
-Options:
-  --rounds <count>         Measured rounds (default: 7)
-  --warmup-rounds <count>  Warmup rounds (default: 3)
-  --port <port>            DevTools port (default: 9231)
-  --output <path>          Artifact directory
-  --workspace <path>       Throwaway workspace
-  --code-root <path>       VS Code checkout to launch (default: current checkout)
-  --skip-prelaunch         Skip Electron/extensions prelaunch preparation
-  --keep-open              Leave the Code OSS window open
-  --verbose                Stream Code OSS output`);
+	console.log([
+		'Usage: node workbench-css-performance.mts [options]',
+		'',
+		'Options:',
+		'  --rounds <count>         Measured rounds (default: 7)',
+		'  --warmup-rounds <count>  Warmup rounds (default: 3)',
+		'  --port <port>            DevTools port (default: 9231)',
+		'  --output <path>          Artifact directory',
+		'  --workspace <path>       Throwaway workspace',
+		'  --code-root <path>       VS Code checkout to launch (default: current checkout)',
+		'  --skip-prelaunch         Skip Electron/extensions prelaunch preparation',
+		'  --keep-open              Leave the Code OSS window open',
+		'  --verbose                Stream Code OSS output'
+	].join('\n'));
 }
