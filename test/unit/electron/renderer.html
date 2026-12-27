@@ -119,15 +119,15 @@
 			style.sheet.insertRule(`@import url(${url});`);
 		};
 
-		const { promisify } = require('util');
+		const { findFiles } = require('../glob.mts');
 		// A full run loads every test file into this one page, so each test sees the stylesheets of all the others.
 		// Load every product stylesheet up front so that a run of only some test files (a PR test plan, or one
 		// worker's share) sees the same global styles. Test fixture stylesheets are data, not workbench styles.
 		// Keep the original cascade: insertRule prepends each sorted import at index zero.
 		const productCssUrls = [];
 		const loadedCss = URL.createObjectURL(new Blob([''], { type: 'application/javascript' }));
-		globalThis._VSCODE_TEST_INIT = promisify(require('glob'))('**/*.css', { cwd: basePath }).then(cssModules => {
-			for (const cssModule of cssModules) {
+		globalThis._VSCODE_TEST_INIT = (async () => {
+			for (const cssModule of findFiles('**/*.css', basePath)) {
 				const cssUrl = new URL(cssModule, baseUrl).href;
 				if (!/(^|\/)test\//.test(cssModule)) {
 					productCssUrls.push(cssUrl);
@@ -138,13 +138,11 @@
 				}
 			}
 
-		}).then(() => {
 			const rawImportMap = JSON.stringify(importMap, undefined, 2);
 			const importMapScript = document.createElement('script');
 			importMapScript.type = 'importmap';
 			importMapScript.textContent = rawImportMap;
 			document.head.append(importMapScript);
-		}).then(async () => {
 			style.textContent = productCssUrls.sort().reverse().map(url => `@import url("${url}");`).join('\n');
 			// `@import` rules load asynchronously and an `@import` has no load event, its style sheet appears once loaded.
 			const cssUrls = new Set(productCssUrls);
@@ -153,7 +151,7 @@
 			while ([...style.sheet.cssRules].some(isPending) && Date.now() < deadline) {
 				await new Promise(resolve => setTimeout(resolve, 10));
 			}
-		});
+		})();
 	</script>
 	<script src="./renderer.js"></script>
 </body>

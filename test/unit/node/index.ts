@@ -11,7 +11,7 @@ import Mocha from 'mocha';
 import * as os from 'os';
 import * as path from 'path';
 import * as fs from 'fs';
-import glob from 'glob';
+import { findFiles } from '../glob.mts';
 import minimatch from 'minimatch';
 import minimist from 'minimist';
 import * as module from 'module';
@@ -123,29 +123,22 @@ if (!process.versions.bun && currentNodeVersion < requiredNodeVersion) {
 	process.exit(1);
 }
 
-let testModules: Promise<string[]> | undefined;
+let testModules: string[] | undefined;
 
 /**
  * Finds the test modules that a run without --run or --runGlob loads, once: all test files, or the
  * listed ones, except those that cannot run in node.js. With --runList, the process that starts the
  * workers needs them as well, to start as many workers as they need, and reports them for all workers.
  */
-function findTestModules(): Promise<string[]> {
-	testModules ??= new Promise((resolve, reject) => {
-		glob(TEST_GLOB, { cwd: src }, (err, files) => {
-			if (err) {
-				reject(err);
-				return;
-			}
-			const modules = files
-				.filter(file => !excludeGlobs.some(excludeGlob => minimatch(file, excludeGlob)) && (!runList || runList.has(file)))
-				.map(file => file.replace(/\.js$/, ''));
-			if (runList && !args.worker) {
-				console.log(`Running the ${modules.length} node.js test files of the ${runList.size} files listed in ${args.runList}`);
-			}
-			resolve(modules);
-		});
-	});
+async function findTestModules(): Promise<string[]> {
+	if (!testModules) {
+		testModules = findFiles(TEST_GLOB, src)
+			.filter(file => !excludeGlobs.some(excludeGlob => minimatch(file, excludeGlob)) && (!runList || runList.has(file)))
+			.map(file => file.replace(/\.js$/, ''));
+		if (runList && !args.worker) {
+			console.log(`Running the ${testModules.length} node.js test files of the ${runList.size} files listed in ${args.runList}`);
+		}
+	}
 	return testModules;
 }
 
@@ -242,20 +235,13 @@ function main() {
 	if (args.runGlob) {
 		const runGlob = args.runGlob;
 		loadFunc = cb => {
-			const doRun = (tests: string[]) => {
-				const modulesToLoad = tests.map(test => {
-					if (path.isAbsolute(test)) {
-						test = path.relative(src, path.resolve(test));
-					}
-
-					return test.replace(/(\.js)|(\.d\.ts)|(\.js\.map)$/, '');
-				});
-				loadModules(modulesToLoad).then(() => cb(null), cb);
-			};
-
-			glob(runGlob, { cwd: src }, function (_err, files) {
-				doRun(files);
+			const modulesToLoad = findFiles(runGlob, src).map(test => {
+				if (path.isAbsolute(test)) {
+					test = path.relative(src, path.resolve(test));
+				}
+				return test.replace(/(\.js)|(\.d\.ts)|(\.js\.map)$/, '');
 			});
+			loadModules(modulesToLoad).then(() => cb(null), cb);
 		};
 	} else if (args.run) {
 		const tests = typeof args.run === 'string' ? [args.run] : args.run;

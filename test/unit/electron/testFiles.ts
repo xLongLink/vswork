@@ -4,10 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 const fs: typeof import('fs') = require('fs');
-const glob: typeof import('glob') = require('glob');
-const util: typeof import('util') = require('util');
-
-const globAsync = util.promisify(glob);
+const { findFiles }: typeof import('../glob.mts') = require('../glob.mts');
 
 /**
  * Finds the test files that a run of the Electron unit tests without `--run` loads, in the order in
@@ -22,12 +19,9 @@ async function findTestFiles(
 	out: string
 ): Promise<{ files: string[]; listed: number | undefined }> {
 	const pattern = opts.runGlob || '**/test/**/*.test.js';
-	let files =
-		process.platform === 'linux' && process.env.VSWORK_ELECTRON_SHARD && !opts.runGlob
-			? fs.globSync(pattern, { cwd: out }).sort((a, b) => a.localeCompare(b))
-			: await globAsync(pattern, { cwd: out });
+	let files = findFiles(pattern, out);
 	if (opts.excludeRunGlob) {
-		const excludedFiles = new Set(await globAsync(opts.excludeRunGlob, { cwd: out }));
+		const excludedFiles = new Set(findFiles(opts.excludeRunGlob, out));
 		files = files.filter(file => !excludedFiles.has(file));
 	}
 	if (!opts.runList) {

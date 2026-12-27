@@ -7,7 +7,7 @@
 'use strict';
 
 const paths = require('path');
-const glob = require('glob');
+const { globSync } = require('node:fs');
 // Linux: prevent a weird NPE when mocha on Linux requires the window size from the TTY
 // Since we are not running in a tty environment, we just implement the method statically
 const tty = require('tty');
@@ -34,21 +34,13 @@ exports.run = function run(testsRoot, clb) {
 	// Enable source map support
 	require('source-map-support').install();
 
-	// Glob test files
-	glob('**/**.test.js', { cwd: testsRoot }, function (error, files) {
-		if (error) {
-			return clb(error);
+	try {
+		const files = globSync('**/*.test.js', { cwd: testsRoot }).sort((a, b) => a.localeCompare(b));
+		for (const file of files) {
+			mocha.addFile(paths.join(testsRoot, file));
 		}
-		try {
-			// Fill into Mocha
-			files.forEach(function (f) { return mocha.addFile(paths.join(testsRoot, f)); });
-			// Run the tests
-			mocha.run(function (failures) {
-				clb(null, failures);
-			});
-		}
-		catch (error) {
-			return clb(error);
-		}
-	});
+		mocha.run(failures => clb(null, failures));
+	} catch (error) {
+		clb(error);
+	}
 };
