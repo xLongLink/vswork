@@ -33,6 +33,8 @@ function copyPdfJsFiles(outDir: string): void {
 }
 
 await buildWebview(import.meta.dirname, 'preview-src', 'preview-out', ['index.ts'], {
+	// Keep PDF.js's nested selectors intact in modern webviews.
+	cssTarget: 'esnext',
 	// The viewer styles of pdf.js refer to images of controls that the preview doesn't show.
 	external: ['*.gif', '*.png', '*.svg'],
 }, copyPdfJsFiles);
