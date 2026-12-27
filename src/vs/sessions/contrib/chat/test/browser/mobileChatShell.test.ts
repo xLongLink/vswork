@@ -124,20 +124,4 @@ suite('Sessions - Mobile Chat Shell', () => {
 
 		assert.strictEqual(dom.getWindow(workbench).getComputedStyle(content, '::before').content, 'none');
 	});
-
-	test('does not add a phone hero to the no-agent-host empty state', () => {
-		const { workbench, content, workspace } = createComposer(700, false);
-		content.classList.add('no-agent-host');
-		const targetWindow = dom.getWindow(workbench);
-
-		assert.deepStrictEqual({
-			hero: targetWindow.getComputedStyle(content, '::before').content,
-			workspaceGrows: targetWindow.getComputedStyle(workspace).flexGrow,
-			workspaceOrder: targetWindow.getComputedStyle(workspace).order,
-		}, {
-			hero: 'none',
-			workspaceGrows: '1',
-			workspaceOrder: '0',
-		});
-	});
 });

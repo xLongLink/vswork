@@ -12,7 +12,6 @@ import { ipcRenderer } from '../../../../base/parts/sandbox/electron-browser/glo
 import { localize } from '../../../../nls.js';
 import { registerAction2 } from '../../../../platform/actions/common/actions.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
 import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
 import { ILocalGitService } from '../../../../platform/git/common/localGitService.js';
@@ -34,13 +33,11 @@ import { IUnattendedRestartService } from '../../../services/lifecycle/common/un
 import { ACTION_ID_NEW_CHAT, CHAT_OPEN_ACTION_ID, IChatViewOpenOptions } from '../browser/actions/chatActions.js';
 import '../browser/aiCustomization/copilotCanvases.contribution.js';
 import '../browser/chatManagement/modelRouters.contribution.js';
-import './codexCustomizationSettings.contribution.js';
 import './agentSessions/agentsMode.contribution.js';
 import './actions/chatAppWindowScreenshotActions.js';
 import { IAgentSessionsService } from '../browser/agentSessions/agentSessionsService.js';
 import { ChatViewPaneTarget, IChatWidgetService } from '../browser/chat.js';
 import { CopilotCliSessionLinkOpener } from '../browser/copilotCliSessionLink.js';
-import { IAgentHostService } from '../../../../platform/agentHost/common/agentService.js';
 import { ChatContextKeys } from '../common/actions/chatContextKeys.js';
 import { IChatService } from '../common/chatService/chatService.js';
 import { ChatModeKind } from '../common/constants.js';
@@ -48,9 +45,8 @@ import { IPluginGitService } from '../common/plugins/pluginGitService.js';
 import { registerChatDeveloperActions } from './actions/chatDeveloperActions.js';
 import { OpenModelRoutersFolderAction } from './actions/openModelRoutersFolderAction.js';
 import { registerChatExportZipAction } from './actions/chatExportZip.js';
-import { registerExportAgentTracesDbAction } from './actions/exportAgentTracesDb.js';
 import { registerInstallDictationModelAction } from './actions/installDictationModelAction.js';
-import { confirmSessionShutdown, getChatUnattendedRestartBlocker, getEffectiveSessionShutdownReason, hasChatWorkThatStops, type IChatShutdownWork, shouldWarnForChatShutdown, willLocalAgentHostResumeWorkingChats } from './chatLifecycle.js';
+import { confirmSessionShutdown, getChatUnattendedRestartBlocker, getEffectiveSessionShutdownReason, shouldWarnForSessionShutdown } from './chatLifecycle.js';
 import { HoldToVoiceChatInChatViewAction, InlineVoiceChatAction, KeywordActivationContribution, QuickVoiceChatAction, ReadChatResponseAloud, StartVoiceChatAction, StopListeningAction, StopListeningAndSubmitAction, StopReadAloud, StopReadChatItemAloud, VoiceChatInChatViewAction } from './actions/voiceChatActions.js';
 import { ShowAgentsWindowEntryPointAction } from './agentSessions/agentsWindowEntryPointSpotlight.js';
 import { AgentsLauncherAction, OpenWorkspaceInAgentsWindowAction, OpenWorkspaceInAgentsContribution, OpenAgentsWindowAction, OpenChatSessionInAgentsWindowAction, CopilotHarnessIntroductionContribution, ToggleOpenInAgentsWindowTitleBarAction, OpenWorkspaceInAgentsWindowChatTitleAction, OpenWorkspaceInAgentsWindowTitleBarAction, ResetCopilotHarnessIntroductionAction } from './agentSessions/agentSessionsActions.js';
@@ -194,13 +190,11 @@ class ChatLifecycleHandler extends Disposable {
 		@INativeHostService private readonly nativeHostService: INativeHostService,
 		@IChatService private readonly chatService: IChatService,
 		@IUnattendedRestartService unattendedRestartService: IUnattendedRestartService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IAgentHostService private readonly agentHostService: IAgentHostService,
 	) {
 		super();
 
 		this._register(lifecycleService.onBeforeShutdown(e => {
-			e.veto(this.shouldVetoShutdown(e.reason, e.willRestart === true), 'veto.chat');
+			e.veto(this.shouldVetoShutdown(e.reason), 'veto.chat');
 		}));
 
 		this._register(unattendedRestartService.registerParticipant({
@@ -208,26 +202,18 @@ class ChatLifecycleHandler extends Disposable {
 		}));
 
 		this._register(extensionService.onWillStop(e => {
-			e.veto(!this.chatEntitlementService.sentiment.hidden && hasChatWorkThatStops(this.getShutdownWork(), ShutdownReason.CLOSE, false), localize('chatRequestInProgress', "A session is in progress."));
+			e.veto(!this.chatEntitlementService.sentiment.hidden && this.agentSessionsService.model.sessions.some(shouldWarnForSessionShutdown), localize('chatRequestInProgress', "A session is in progress."));
 		}));
 	}
 
-	private getShutdownWork(): IChatShutdownWork {
-		return {
-			inFlightRequests: this.chatService.getInFlightRequests(),
-			sessions: this.agentSessionsService.model.sessions,
-		};
-	}
-
-	private async shouldVetoShutdown(reason: ShutdownReason, willRestart: boolean): Promise<boolean> {
+	private async shouldVetoShutdown(reason: ShutdownReason): Promise<boolean> {
 		if (this.environmentService.enableSmokeTestDriver || this.chatEntitlementService.sentiment.hidden) {
 			return false;
 		}
 
 		const windowCount = reason === ShutdownReason.CLOSE ? await this.nativeHostService.getWindowCount() : 0;
 		const effectiveReason = getEffectiveSessionShutdownReason(reason, windowCount, isMacintosh);
-		const work = this.getShutdownWork();
-		if (!await shouldWarnForChatShutdown(work, effectiveReason, () => willLocalAgentHostResumeWorkingChats(this.configurationService, this.agentHostService, work.inFlightRequests, willRestart))) {
+		if (!this.agentSessionsService.model.sessions.some(shouldWarnForSessionShutdown)) {
 			return false;
 		}
 
@@ -264,7 +250,6 @@ registerAction2(StopReadAloud);
 registerChatDeveloperActions();
 registerAction2(OpenModelRoutersFolderAction);
 registerChatExportZipAction();
-registerExportAgentTracesDbAction();
 registerInstallDictationModelAction();
 
 registerWorkbenchContribution2(KeywordActivationContribution.ID, KeywordActivationContribution, WorkbenchPhase.AfterRestored);

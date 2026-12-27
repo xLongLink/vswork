@@ -27,7 +27,7 @@ import { IActionWidgetService } from '../../../../../platform/actionWidget/brows
 import { ActionListItemKind, IActionListDelegate, IActionListItem, IActionListOptions } from '../../../../../platform/actionWidget/browser/actionList.js';
 import { ITabDescriptor } from '../../../../../platform/actionWidget/browser/tabbedActionListWidget.js';
 import { IMenuService, MenuItemAction } from '../../../../../platform/actions/common/actions.js';
-import { IRemoteAgentHostService, RemoteAgentHostConnectionStatus, RemoteAgentHostsEnabledSettingId } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
+import { RemoteAgentHostConnectionStatus, RemoteAgentHostsEnabledSettingId } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
 import { DevContainerSample, devContainerSamples, devContainerSampleUri, findDevContainerSample, getDevContainerSampleUrl } from '../../../../../platform/agentHost/common/devContainerSamples.js';
 import { ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
@@ -47,10 +47,9 @@ import { ThemeIcon } from '../../../../../base/common/themables.js';
 import { IFolderLocation } from '../../../../../platform/workspace/common/folderLocations.js';
 import { WORKSPACE_FILTER } from '../../../../../platform/workspace/common/workspace.js';
 import { FolderLocationKind, getCurrentFolderLocationDescription, getFolderLocationDetail, getNewWorktreeDetail, getNewWorktreeLabel, groupFolderLocations } from '../../../chat/browser/agentSessions/agentHost/agentHostFolderLocationSections.js';
-import { IGitHubInfo, isActiveSessionStatus, ISessionWorkspace, ISessionWorkspaceConfig, ISessionWorkspaceBrowseAction, ISessionWorkspaceBrowseOptions, SESSION_WORKSPACE_GROUP_GITHUB, SESSION_WORKSPACE_GROUP_LOCAL, SESSION_WORKSPACE_GROUP_REMOTE } from '../../../../services/sessions/common/session.js';
+import { IGitHubInfo, ISessionWorkspace, ISessionWorkspaceConfig, ISessionWorkspaceBrowseAction, ISessionWorkspaceBrowseOptions, SESSION_WORKSPACE_GROUP_GITHUB, SESSION_WORKSPACE_GROUP_LOCAL, SESSION_WORKSPACE_GROUP_REMOTE } from '../../../../services/sessions/common/session.js';
 import { ISessionsProvidersService } from '../sessionsProvidersService.js';
 import { cloneRepository } from '../cloneRepository.js';
-import { IAgentHostFilterService } from '../../common/agentHostFilter.js';
 import { IRecentWorkspace, ISessionsRecentWorkspacesService, isWorktreeWorkspaceUri } from '../sessionsRecentWorkspacesService.js';
 import { IAgentHostSessionsProvider, isAgentHostEnvironmentAvailable, isAgentHostProvider, LOCAL_AGENT_HOST_PROVIDER_ID } from '../../common/agentHostSessionsProvider.js';
 import { SessionWorkspacePickerGroupContext } from '../../common/contextkeys.js';
@@ -59,8 +58,6 @@ import { observableSessionWorkspacesEnabled } from '../../common/sessionConfig.j
 import { IProductService } from '../../../../../platform/product/common/productService.js';
 import { DEFAULT_SESSION_WORKSPACE_ICON, getSessionWorkspaceIcon } from '../../../../services/sessions/common/sessionWorkspaceAppearance.js';
 import { EDIT_SESSION_WORKSPACE_COMMAND_ID, INewSessionWorkspaceOptions, NEW_SESSION_WORKSPACE_COMMAND_ID, OPEN_SESSION_WORKSPACE_IN_EDITOR_COMMAND_ID, REMOVE_SESSION_WORKSPACE_COMMAND_ID, SESSION_WORKSPACE_EDITOR_WHEN } from '../workspaceEditor/sessionWorkspaceEditorCommands.js';
-// eslint-disable-next-line local/code-import-patterns -- TODO: move remote host options out of providers
-import { getStatusHover, getStatusLabel, removeRemoteHost, showRemoteHostOptions } from '../../providers/remoteAgentHost/browser/remoteHostOptions.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { defaultButtonStyles, defaultCountBadgeStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
@@ -337,28 +334,6 @@ function getWorkspacePickerItemAriaLabel(item: IActionListItem<IWorkspacePickerI
 	return item.item?.ariaLabel ?? item.label ?? '';
 }
 
-function getRemoteHostStatusDescription(provider: IAgentHostSessionsProvider, status: RemoteAgentHostConnectionStatus): string {
-	if (provider.hostDescription) {
-		const availability = provider.hostDescription.get();
-		if (status.kind === 'disconnected') {
-			return availability;
-		}
-		const connection = status.kind === 'connected' ? localize('workspacePicker.statusConnected', "Connected") : getStatusLabel(status);
-		return localize('workspacePicker.hostDescription', "{0} · {1}", availability, connection);
-	}
-	const statusLabel = getStatusLabel(status);
-	const activeSessionCount = provider.getSessions()
-		.filter(session => !session.isArchived.get() && isActiveSessionStatus(session.status.get()))
-		.length;
-	if (activeSessionCount === 0) {
-		return statusLabel;
-	}
-
-	return activeSessionCount === 1
-		? localize('workspacePicker.statusWithActiveSession', "{0} · {1} active session", statusLabel, activeSessionCount)
-		: localize('workspacePicker.statusWithActiveSessions', "{0} · {1} active sessions", statusLabel, activeSessionCount);
-}
-
 /** The last selection revision of any picker. Each picker's next revision is the next one, so that no two pickers have the same. */
 let lastSelectionRevision = 0;
 
@@ -467,7 +442,6 @@ export class WorkspacePicker extends Disposable {
 	private readonly _triggerContents = new Map<HTMLElement, IWorkspacePickerTriggerElements>();
 	private readonly _contextSelections = new Map<string, ISessionWorkspace[]>();
 	private readonly _workspaceItemIds = new Map<string, number>();
-	private readonly _remoteItemIds = new Map<string, number>();
 	private readonly _renderDisposables = this._register(new DisposableStore());
 	private readonly _additionalRepositorySelections = new Map<string, IAttachedRepositorySelection>();
 	private readonly _additionalFolderSelections = new Map<string, IResolvedFolderWorkspace>();
@@ -494,7 +468,6 @@ export class WorkspacePicker extends Disposable {
 	 */
 	private _activeTab: string | undefined;
 	private readonly _workspacesEnabled: IObservable<boolean>;
-
 
 	get selectedFolderUri(): URI | undefined {
 		return this._selectedFolderUri;
@@ -858,7 +831,6 @@ export class WorkspacePicker extends Disposable {
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
 		@ISessionsProvidersService protected readonly sessionsProvidersService: ISessionsProvidersService,
 		@ISessionsRecentWorkspacesService protected readonly recentWorkspacesService: ISessionsRecentWorkspacesService,
-		@IRemoteAgentHostService private readonly remoteAgentHostService: IRemoteAgentHostService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@ICommandService private readonly commandService: ICommandService,
 		@IMenuService private readonly menuService: IMenuService,
@@ -872,7 +844,6 @@ export class WorkspacePicker extends Disposable {
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
 		@IFileService private readonly fileService: IFileService,
 		@IDialogService private readonly dialogService: IDialogService,
-		@IAgentHostFilterService private readonly agentHostFilterService: IAgentHostFilterService,
 		@IProgressService private readonly progressService: IProgressService,
 		@ISessionWorkspacesService private readonly sessionWorkspacesService: ISessionWorkspacesService,
 		@ILabelService private readonly labelService: ILabelService,
@@ -1211,8 +1182,7 @@ export class WorkspacePicker extends Disposable {
 		if (!triggerElement || this._isReadOnly()) {
 			return;
 		}
-		const alreadyVisible = this.actionWidgetService.isVisible;
-		if (alreadyVisible) {
+		if (this.actionWidgetService.isVisible) {
 			if (this._activeTriggerElement === triggerElement) {
 				if (!force) {
 					this._hidePicker();
@@ -1246,15 +1216,6 @@ export class WorkspacePicker extends Disposable {
 		}
 		this._showFlatPicker(triggerElement);
 		void this._removeMissingLocalWorkspaces().catch(onUnexpectedError);
-		if (!alreadyVisible && (preferredGroup === undefined || preferredGroup === SESSION_WORKSPACE_GROUP_REMOTE)
-			&& this.configurationService.getValue<boolean>(RemoteAgentHostsEnabledSettingId)
-			&& !this.agentHostFilterService.isDiscovering) {
-			void this.agentHostFilterService.rediscover('automatic').then(success => {
-				if (!success) {
-					this.notificationService.warn(localize('workspacePicker.refreshHostsFailed', "Could not refresh remote hosts. Showing the last known hosts."));
-				}
-			}, onUnexpectedError);
-		}
 	}
 
 	protected _setDirectPickerFilter(group: string | undefined, attachesContext: boolean | undefined): void {
@@ -2788,11 +2749,6 @@ export class WorkspacePicker extends Disposable {
 			.filter(({ action }) => remoteAgentHostsEnabled || action.group !== SESSION_WORKSPACE_GROUP_REMOTE)
 			.filter(({ action }) => !workspaceGroupAction?.hideWorkspaceItems || action.group !== workspaceGroupActionGroup)
 			.sort((a, b) => Number(isEnvironmentFolderAction(b.action)) - Number(isEnvironmentFolderAction(a.action)));
-		// Remote providers with connection status — shown as dynamic rows in
-		// the Remote tab or the unified picker.
-		const remoteProviders = allProviders.filter(isAgentHostProvider).filter(p => p.connectionStatus !== undefined);
-		const includeRemoteProviders = !hasEnvironmentPicker && remoteAgentHostsEnabled
-			&& (activeGroup === undefined || activeGroup === SESSION_WORKSPACE_GROUP_REMOTE);
 		if (items.length > 0 && (workspaceGroupAction || allBrowseActions.length > 0)) {
 			items.push({ kind: ActionListItemKind.Separator, label: '' });
 		}
@@ -2926,63 +2882,7 @@ export class WorkspacePicker extends Disposable {
 			items.push(...environmentItems);
 		}
 
-		// Inline "Manage" entries: dynamic remote provider rows + menu-contributed
-		// actions filtered by the `sessionWorkspacePickerGroup` context key.
 		const manageActions: IAction[] = [];
-		if (includeRemoteProviders) {
-			for (const provider of remoteProviders) {
-				const status = provider.connectionStatus!.get();
-				const statusDescription = getRemoteHostStatusDescription(provider, status);
-				const action = toAction({
-					id: `workspacePicker.remote.${getSessionsTelemetryProviderId(provider.id)}.${getOrSet(this._remoteItemIds, provider.id, this._remoteItemIds.size)}`,
-					label: provider.label,
-					tooltip: statusDescription,
-					enabled: true,
-					run: () => {
-						this._hidePicker();
-						this._showRemoteHostOptionsDelayed(provider);
-					},
-				});
-				const extended = action as IWorkspacePickerAction;
-				extended.ariaLabel = localize('workspacePicker.remoteAriaLabel', "{0}, {1}", provider.label, statusDescription);
-				extended.icon = RemoteAgentHostConnectionStatus.isIncompatible(status)
-					? Codicon.warning
-					: Codicon.remote;
-				const lastConnectionError = this.remoteAgentHostService.connections.find(connection => connection.address === provider.remoteAddress)?.lastConnectionError;
-				extended.hoverContent = getStatusHover(status, provider.remoteAddress, lastConnectionError);
-				if (provider.remoteAddress && provider.canRemove !== false) {
-					extended.onRemove = async () => {
-						await removeRemoteHost(provider, this.remoteAgentHostService, this.configurationService);
-					};
-				}
-				if (useRemoteSubmenu) {
-					const submenuAction = toAction({
-						id: action.id,
-						label: localize('workspacePicker.manageRemoteHost', "Manage {0}", action.label),
-						tooltip: action.tooltip,
-						enabled: action.enabled,
-						run: () => setRemotePickerRun(() => action.run()),
-					});
-					Object.assign(submenuAction, {
-						icon: extended.icon,
-						hoverContent: extended.hoverContent,
-						onRemove: extended.onRemove,
-					});
-					remoteSubmenuActions.push(submenuAction);
-					remoteFilterItems.push({
-						kind: ActionListItemKind.Action,
-						label: submenuAction.label,
-						description: submenuAction.tooltip || undefined,
-						group: { title: '', icon: extended.icon },
-						item: { run: () => action.run(), ariaLabel: extended.ariaLabel },
-						onRemove: extended.onRemove,
-					});
-				} else {
-					manageActions.push(action);
-				}
-			}
-		}
-
 		const menuContextKeyService = useRemoteSubmenu
 			? this.contextKeyService.createOverlay([[SessionWorkspacePickerGroupContext.key, SESSION_WORKSPACE_GROUP_REMOTE]])
 			: this.contextKeyService;
@@ -3177,27 +3077,6 @@ export class WorkspacePicker extends Disposable {
 
 	private _getSelectedNoWorkspaceLabel(): string {
 		return this._getNoWorkspaceOption()?.selectedLabel ?? this._getNoWorkspaceLabel();
-	}
-
-	getEnvironmentActions(environment: ISessionCreationEnvironment): IAction[] {
-		const provider = environment.kind === 'remote' && this.sessionsProvidersService.getProvider(environment.providerIds[0]);
-		return provider && isAgentHostProvider(provider) ? [toAction({
-			id: `environmentPicker.manage.${getSessionsTelemetryProviderId(provider.id)}`,
-			label: localize('workspacePicker.manageRemoteHost', "Manage {0}", provider.label),
-			run: () => {
-				this.actionWidgetService.hide();
-				this._showRemoteHostOptionsDelayed(provider);
-			},
-		})] : [];
-	}
-
-	private _showRemoteHostOptionsDelayed(provider: IAgentHostSessionsProvider): void {
-		// Defer one tick so the action widget fully tears down (focus/DOM cleanup)
-		// before the QuickPick opens and claims focus.
-		const timeout = setTimeout(() => {
-			this.instantiationService.invokeFunction(accessor => showRemoteHostOptions(accessor, provider));
-		}, 1);
-		this._renderDisposables.add({ dispose: () => clearTimeout(timeout) });
 	}
 
 	protected _updateTriggerLabel(): void {

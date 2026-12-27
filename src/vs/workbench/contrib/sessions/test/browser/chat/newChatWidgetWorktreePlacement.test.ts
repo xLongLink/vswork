@@ -21,8 +21,6 @@ import { ISession, ISessionWorkspace, SessionStatus } from '../../../../../servi
 import { NewChatWidget } from '../../../browser/chat/newChatWidget.js';
 import { NewWorktreeChoice } from '../../../browser/chat/newWorktreeChoice.js';
 import { INewSessionDraftHost, INewSessionTarget } from '../../../browser/parts/chatView.js';
-import { IChatSubmitRequest } from '../../../../chat/browser/chatSubmitRequestHandlerService.js';
-import { INewSessionWorktreeSendChoiceProvider, INewSessionWorktreeSendChoiceService } from '../../../browser/chat/newSessionWorktreeSendChoice.js';
 import { IWorkspacePickerNewWorktreeOption } from '../../../browser/chat/sessionWorkspacePicker.js';
 import { IPreferredSessionType } from '../../../browser/chat/sessionTypePicker.js';
 import { INewSessionComposerService } from '../../../browser/newSessionComposerService.js';
@@ -41,7 +39,6 @@ interface INewChatWidgetInternals {
 	_applyRequestedWorktreePlacement(): void;
 	_createNewWorktreeCheckboxVisible(newWorktree: NewWorktreeChoice, allowedFolders: IObservable<readonly URI[]>): IObservable<boolean>;
 	_getPickerNewWorktree(newWorktree: NewWorktreeChoice): IWorkspacePickerNewWorktreeOption;
-	_handleWorktreeSendChoice(request: IChatSubmitRequest): Promise<boolean>;
 	_selectSessionType(folderUri: URI | undefined, pick: IPreferredSessionType | undefined): Promise<void>;
 	_onUserWorkspaceSelection(): void;
 }
@@ -253,10 +250,8 @@ suite('NewChatWidget New Worktree offer', () => {
 	const folder = URI.file('/repo');
 
 	/** What an editor window's composer, restricted to `folder`, offers of New Worktree with worktree support on or off. */
-	async function offers(worktreeSupport: boolean) {
+	function offers(worktreeSupport: boolean) {
 		const store = disposables.add(new DisposableStore());
-		let asked = 0;
-		const provider = upcastPartial<INewSessionWorktreeSendChoiceProvider>({ requestSendChoice: async () => { asked++; return undefined; }, isRecentChatInFolder: () => true });
 		const session = upcastPartial<ISession>({ sessionId: 'draft', resource: URI.parse('agent-host-copilot:/untitled-draft'), status: constObservable(SessionStatus.Untitled), workspace: constObservable(upcastPartial<ISessionWorkspace>({ folders: [upcastPartial<ISessionWorkspace['folders'][number]>({ root: folder })] })), isQuickChat: constObservable(false) });
 		const newWorktree = upcastPartial<NewWorktreeChoice>({ isAvailable: () => true, isSelected: () => false, isUserChosen: () => false });
 		const widget = Object.assign(Object.create(NewChatWidget.prototype), {
@@ -266,25 +261,20 @@ suite('NewChatWidget New Worktree offer', () => {
 			_environmentWorkspaceChanged: observableSignal('environmentWorkspaceChanged'),
 			_newWorktree: newWorktree,
 			_newWorktreeCheckboxVisible: constObservable(false),
-			_askingWorktreeOnSend: new Set<string>(),
 			_pendingWorktreePlacement: constObservable(undefined),
-			_getWorktreeSendChoiceControl: () => upcastPartial<HTMLElement>({}),
-			_isRecentChatInFolder: () => true,
-			worktreeSendChoiceService: upcastPartial<INewSessionWorktreeSendChoiceService>({ provider: constObservable(provider) }),
 			contextKeyService: upcastPartial<IContextKeyService>({ onDidChangeContext: Event.None, contextMatchesRules: () => true }),
 			configurationService: new TestConfigurationService({ 'chat.editorWindow.enableWorktree': worktreeSupport, 'chat.viewSessions.sessionsList.enabled': false }),
 			agentsModeService: new NullAgentsModeService(),
 		}) as INewChatWidgetInternals;
 		const checkbox = widget._createNewWorktreeCheckboxVisible(newWorktree, constObservable([folder])).get();
 		const inPicker = widget._getPickerNewWorktree(newWorktree).isAvailable();
-		await widget._handleWorktreeSendChoice(upcastPartial<IChatSubmitRequest>({ sessionResource: session.resource }));
-		return { checkbox, inPicker, askedOnSend: asked > 0 };
+		return { checkbox, inPicker };
 	}
 
-	test('offers New Worktree, as a checkbox, in the folder picker or as the send choice, only with worktree support on', async () => {
-		assert.deepStrictEqual({ off: await offers(false), on: await offers(true) }, {
-			off: { checkbox: false, inPicker: false, askedOnSend: false },
-			on: { checkbox: true, inPicker: true, askedOnSend: true },
+	test('offers New Worktree as a checkbox and in the folder picker only with worktree support on', () => {
+		assert.deepStrictEqual({ off: offers(false), on: offers(true) }, {
+			off: { checkbox: false, inPicker: false },
+			on: { checkbox: true, inPicker: true },
 		});
 	});
 });

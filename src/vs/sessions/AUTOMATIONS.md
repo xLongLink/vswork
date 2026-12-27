@@ -260,5 +260,3 @@ Existing AHP definitions and history are not deleted because an obsolete migrati
 
 - [Sessions architecture](SESSIONS.md)
 - [Sessions list](SESSIONS_LIST.md)
-- [Agent Host sessions provider](../workbench/contrib/sessions/providers/agentHost/AGENT_HOST_SESSIONS_PROVIDER.md)
-- [Remote Agent Host sessions provider](../workbench/contrib/sessions/providers/remoteAgentHost/REMOTE_AGENT_HOST_SESSIONS_PROVIDER.md)

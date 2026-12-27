@@ -8,7 +8,7 @@ import { ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurati
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { NextActionPredictionEnabledSettingId, NextActionPredictionHarnessAnswerQuestionsSettingId, NextActionPredictionHarnessApplySteersSettingId, NextActionPredictionNotificationsSettingId, NextActionPredictionWorkIqSettingId } from '../../common/sessionObserver/chatSessionObserver.js';
 import '../agentSessions/agentHost/agentHostNextActionPredictionActions.js';
-import { AgentHostNextActionPredictionEnabledConfigKey, AgentHostNextActionPredictionEnabledDefault, AgentHostNextActionPredictionHarnessAnswerQuestionsConfigKey, AgentHostNextActionPredictionHarnessApplySteersConfigKey, AgentHostNextActionPredictionWorkIqConfigKey } from '../../../../../platform/agentHost/common/agentHostSchema.js';
+import { AgentHostNextActionPredictionEnabledDefault } from '../../../../../platform/agentHost/common/agentHostSchema.js';
 
 Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerConfiguration({
 	id: 'chat',
@@ -20,7 +20,6 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			description: localize('chat.nextActionPrediction.enabled', "Suggest the next message or a correction in Copilot agent sessions. Suggestions can draw on your other chats. When enabled, also shares with the Copilot runtime the unsent drafts of participating Copilot chats and, from other agents' chats in the same agent host updated in the last 7 days, their titles, repositories and branches and their first and last three exchanges: your messages and the agent's final replies."),
 			scope: ConfigurationScope.APPLICATION,
 			tags: ['experimental', 'advanced'],
-			agentHost: { key: AgentHostNextActionPredictionEnabledConfigKey },
 		},
 		[NextActionPredictionNotificationsSettingId]: {
 			type: 'boolean',
@@ -36,7 +35,6 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			description: localize('chat.nextActionPrediction.workiq.enabled', "Include your Teams chats, meetings, mail and documents through Work IQ."),
 			scope: ConfigurationScope.APPLICATION,
 			tags: ['experimental', 'advanced'],
-			agentHost: { key: AgentHostNextActionPredictionWorkIqConfigKey },
 		},
 		[NextActionPredictionHarnessAnswerQuestionsSettingId]: {
 			type: 'boolean',
@@ -44,7 +42,6 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			default: false,
 			scope: ConfigurationScope.APPLICATION,
 			tags: ['experimental', 'advanced'],
-			agentHost: { key: AgentHostNextActionPredictionHarnessAnswerQuestionsConfigKey },
 		},
 		[NextActionPredictionHarnessApplySteersSettingId]: {
 			type: 'boolean',
@@ -52,7 +49,6 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			default: false,
 			scope: ConfigurationScope.APPLICATION,
 			tags: ['experimental', 'advanced'],
-			agentHost: { key: AgentHostNextActionPredictionHarnessApplySteersConfigKey },
 		},
 	},
 });

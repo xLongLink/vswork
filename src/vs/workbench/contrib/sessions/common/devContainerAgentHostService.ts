@@ -14,7 +14,7 @@ import { URI } from '../../../../base/common/uri.js';
 import { IProtocolTransport } from '../../../../platform/agentHost/common/state/sessionTransport.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 import { findDevContainerSample, IDevContainerRepository } from '../../../../platform/agentHost/common/devContainerSamples.js';
-import { DevContainerEngine, getDevContainerEngines, IDevContainerAgentHostMainService, IDevContainerHostFolderContainer } from '../../../../platform/agentHost/common/devContainerAgentHost.js';
+import { DevContainerEngine, IDevContainerHostFolderContainer } from '../../../../platform/agentHost/common/devContainerAgentHost.js';
 import { RemoteAgentHostsEnabledSettingId } from '../../../../platform/agentHost/common/remoteAgentHostService.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 
@@ -83,11 +83,6 @@ export function isNewDevContainerEngineEnabled(engine: DevContainerEngine, confi
 /** The engines of a host that new Dev Containers can use, see {@link isNewDevContainerEngineEnabled}. */
 export function getNewDevContainerEngines(available: readonly DevContainerEngine[], configurationService: IConfigurationService): readonly DevContainerEngine[] {
 	return available.filter(engine => isNewDevContainerEngineEnabled(engine, configurationService));
-}
-
-/** Whether a host has a container engine that new Dev Containers can use, see {@link getNewDevContainerEngines}. */
-export async function isNewDevContainerEngineAvailable(service: IDevContainerAgentHostMainService, configurationService: IConfigurationService): Promise<boolean> {
-	return getNewDevContainerEngines((await getDevContainerEngines(service)).available, configurationService).length > 0;
 }
 
 /** {@link IDevContainerEnvironment.sourceAddress} of Dev Container environments on this computer. No SSH, Tunnel, or WSL host address equals it. */

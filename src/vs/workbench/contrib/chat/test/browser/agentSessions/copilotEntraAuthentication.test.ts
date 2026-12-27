@@ -15,7 +15,6 @@ import { gitHubCopilotResource } from '../../../../../../platform/agentHost/comm
 import { deriveGitHubEndpoints } from '../../../../../../platform/github/common/githubEndpoints.js';
 import type { ProtectedResourceMetadata } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
 import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { AgentHostCopilotM365EnabledSettingId } from '../../../../../../platform/chat/common/chatSettings.js';
 import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
 import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { IDefaultAccountService } from '../../../../../../platform/defaultAccount/common/defaultAccount.js';
@@ -454,9 +453,7 @@ suite('Agent Host Microsoft credential acquisition', () => {
 			githubCopilot: { requirement: copilot, sessions: [gitHubSession], provider: 'github' },
 		};
 		const answered: Record<string, Record<string, number>> = {};
-		const configuration = f.instantiation.get(IConfigurationService) as TestConfigurationService;
-		for (const [accountName, account] of [...Object.entries(accounts), ...['github', 'none'].map((name): [string, IDefaultAccount | null] => [`${name}SettingOff`, accounts[name]])]) {
-			await configuration.setUserConfiguration(AgentHostCopilotM365EnabledSettingId, !accountName.endsWith('SettingOff'));
+		for (const [accountName, account] of Object.entries(accounts)) {
 			answered[accountName] = {};
 			for (const [name, { requirement, sessions, provider }] of Object.entries(requirements)) {
 				f.defaults.currentDefaultAccount = account;
@@ -472,8 +469,6 @@ suite('Agent Host Microsoft credential acquisition', () => {
 			microsoft: { optionalDiscovery: 1, optionalService: 1, graphNotOptional: 1, githubCopilot: 1 },
 			github: { optionalDiscovery: 0, optionalService: 0, graphNotOptional: 1, githubCopilot: 1 },
 			none: { optionalDiscovery: 0, optionalService: 0, graphNotOptional: 1, githubCopilot: 1 },
-			githubSettingOff: { optionalDiscovery: 0, optionalService: 0, graphNotOptional: 1, githubCopilot: 1 },
-			noneSettingOff: { optionalDiscovery: 0, optionalService: 0, graphNotOptional: 1, githubCopilot: 1 },
 		});
 	});
 

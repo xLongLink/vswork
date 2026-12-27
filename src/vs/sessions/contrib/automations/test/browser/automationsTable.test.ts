@@ -22,7 +22,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { IMissionControlEnvironmentService } from '../../../../../platform/agentHost/common/missionControlEnvironment.js';
 import { IExtensionRemoteAgentHostsService } from '../../../../../platform/agentHost/common/extensionRemoteAgentHosts.js';
 import { getEntryAddress, IRemoteAgentHostEntry, IRemoteAgentHostService, RemoteAgentHostEntryType, RemoteAgentHostsEnabledSettingId } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
-import { IWSLRemoteAgentHostService } from '../../../../../platform/agentHost/common/wslRemoteAgentHost.js';
 import { agentHostAuthority } from '../../../../../platform/agentHost/common/agentHostUri.js';
 import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { ConfigurationTarget, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
@@ -47,7 +46,7 @@ import { NullLogService } from '../../../../../platform/log/common/log.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { AutomationsModalWidget } from '../../browser/automationsModalWidget.js';
-import { TableAutomationService, TableEnvironmentService, TableExtensionRemoteHostsService, TableRemoteService, TableWslService, tableAutomation, setupModalHistoryServices } from './automationsTableTestUtils.js';
+import { TableAutomationService, TableEnvironmentService, TableExtensionRemoteHostsService, TableRemoteService, tableAutomation, setupModalHistoryServices } from './automationsTableTestUtils.js';
 import { createDragEvent, fileDataTransfer, ProtectedModeDataTransfer } from './automationDragTestUtils.js';
 import { createTestSession } from '../../../sessions/test/browser/sessionsListTestUtils.js';
 import { SessionArtifactKind, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
@@ -124,7 +123,6 @@ suite('Automations modal table', () => {
 		services.stub(IRemoteAgentHostService, remoteAgentHostService);
 		services.stub(IMissionControlEnvironmentService, new TableEnvironmentService());
 		services.stub(IExtensionRemoteAgentHostsService, new TableExtensionRemoteHostsService());
-		services.stub(IWSLRemoteAgentHostService, new TableWslService());
 		const configurationService = new TestConfigurationService({ chat: { automations: { enabled: true, cloud: { enabled: true } } } });
 		services.stub(IConfigurationService, configurationService);
 		const contextKeyService = store.add(services.createInstance(ContextKeyService));

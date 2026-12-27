@@ -869,7 +869,6 @@ class StandaloneBulkEditService implements IBulkEditService {
 			array.push(EditOperation.replaceMove(Range.lift(edit.textEdit.range), edit.textEdit.text));
 		}
 
-
 		let totalEdits = 0;
 		let totalFiles = 0;
 		for (const [model, edits] of textEdits) {
@@ -940,7 +939,6 @@ class StandaloneUriLabelService implements ILabelService {
 		return undefined;
 	}
 }
-
 
 class StandaloneContextViewService extends ContextViewService {
 
@@ -1124,20 +1122,11 @@ class StandaloneDefaultAccountService implements IDefaultAccountService {
 	async signOut(): Promise<void> {
 		// no-op
 	}
-
-	async rememberMicrosoftAccount(): Promise<void> {
-		// no-op
-	}
-
-	async forgetMicrosoftAccount(): Promise<void> {
-		// no-op
-	}
 }
 
 export interface IEditorOverrideServices {
 	[index: string]: unknown;
 }
-
 
 registerSingleton(IWebWorkerService, StandaloneWebWorkerService, InstantiationType.Eager);
 registerSingleton(ILogService, StandaloneLogService, InstantiationType.Eager);

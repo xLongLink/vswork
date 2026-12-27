@@ -5,7 +5,6 @@
 
 import * as nls from '../../../nls.js';
 import { ConfigurationScope, IConfigurationPropertySchema } from '../../configuration/common/configurationRegistry.js';
-import { AgentHostWorkPresentationConfigKey } from './agentHostSchema.js';
 
 /** Turns on the `present_work` tool and the rendering of its presentations in the Agents window. */
 export const WorkPresentationSettingId = 'chat.workPresentation.enabled';
@@ -18,6 +17,5 @@ export const workPresentationConfigurationProperties = {
 		scope: ConfigurationScope.APPLICATION,
 		tags: ['experimental'],
 		experiment: { mode: 'auto' },
-		agentHost: { key: AgentHostWorkPresentationConfigKey },
 	},
 } satisfies Record<string, IConfigurationPropertySchema>;

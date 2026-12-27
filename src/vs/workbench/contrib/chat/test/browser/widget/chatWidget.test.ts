@@ -25,7 +25,6 @@ import { IBulkEditService } from '../../../../../../editor/browser/services/bulk
 import { DocumentPasteEditProvider } from '../../../../../../editor/common/languages.js';
 import { withAsyncTestCodeEditor } from '../../../../../../editor/test/browser/testCodeEditor.js';
 import { IActionWidgetService } from '../../../../../../platform/actionWidget/browser/actionWidget.js';
-import { AgentHostClientConnectionKind } from '../../../../../../platform/agentHost/common/agentHostTelemetry.js';
 import { withNextActionPredictionSteer } from '../../../../../../platform/agentHost/common/meta/agentNextActionPredictionMeta.js';
 import { Codicon } from '../../../../../../base/common/codicons.js';
 import { CodeEditorWidget } from '../../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
@@ -2178,119 +2177,98 @@ suite('ChatWidget', () => {
 		assert.deepStrictEqual({ whileHidden, afterLayouts: rerenders() }, { whileHidden: 0, afterLayouts: 1 });
 	});
 
-	for (const mode of ['local', 'remote', 'unsupported'] as const) {
-		const canMove = mode !== 'unsupported';
-		const isRemote = mode === 'remote';
-		test(`policy read-only banner follows history switches and does not relabel other read-only states (${mode})`, () => {
-			const offered: object[] = [];
-			const instantiation = store.add(new TestInstantiationService());
-			instantiation.stub(IHoverService, NullHoverService);
-			instantiation.stub(IOpenerService, { open: async () => true });
-			const banner = store.add(instantiation.createInstance(ChatReadOnlyBanner));
-			const container = dom.$('div');
-			container.appendChild(banner.domNode);
-			dom.append(container, dom.$('div'));
-			const policy = observableValue('policy', true);
-			const sessionChanges = store.add(new Emitter<void>());
-			let archivedState = false;
-			let readOnlyUpdates = 0;
-			const local = upcastPartial<IChatModel>({
-				sessionResource: LocalChatSessionUri.forSession('old-local'), hasRequests: true,
-				isReadOnly: constObservable(false), isInputBlocked: policy,
-			});
-			const copilot = upcastPartial<IChatModel>({
-				sessionResource: URI.from({ scheme: SessionType.AgentHostCopilot, path: '/new' }), hasRequests: true,
-				isReadOnly: constObservable(false), isInputBlocked: constObservable(false),
-			});
-			const inline = upcastPartial<IChatModel>({
-				sessionResource: LocalChatSessionUri.forSession('inline'), initialLocation: ChatAgentLocation.EditorInline,
-				hasRequests: true, isReadOnly: constObservable(false), isInputBlocked: constObservable(false),
-			});
-			const archived = upcastPartial<IChatModel>({
-				sessionResource: LocalChatSessionUri.forSession('archived'), hasRequests: true,
-				isReadOnly: constObservable(true), isInputBlocked: constObservable(false),
-			});
-			const selected = observableValue('selected', local);
-			const visible = observableValue('visible', false);
-			const widget: {
-				observeSessionArchived(model: IChatModel): IObservable<boolean>;
-				updateReadOnlyState(model: IChatModel, archived: boolean, reader: IReader): void;
-				reportMigrationOffers(model: IChatModel, archived: IObservable<boolean>): IDisposable;
-				_viewModel: { sessionResource: URI; model: IChatModel };
-			} = Object.assign(Object.create(ChatWidget.prototype), {
-				_readOnly: false, _draftOnly: observableValue('draftOnly', false), _visible: visible,
-				_readOnlyContextKey: { set: () => { } }, policyRequiresAgentHost: policy, readOnlyBanner: banner, readOnlyBannerMessage: 'This chat is read-only',
-				agentSessionsService: {
-					model: { onDidChangeSessions: sessionChanges.event },
-					getSession: () => ({ isArchived: () => selected.get() === local && archivedState }),
-				},
-				chatSuggestNextWidget: { hide: () => { } }, hasInputFocus: () => false,
-				setInputVisible: () => { }, renderChatSuggestNextWidget: () => { },
-				listWidget: { updateRendererOptions: () => { readOnlyUpdates++; }, domNode: { isConnected: false } },
-				inputPartDisposable: { value: { inputUri: URI.parse('vscode-chat-input:policy-banner') } },
-				_agentHostService: {
-					supportsConversationImport: canMove,
-					clientConnectionKind: isRemote ? AgentHostClientConnectionKind.RemoteExtensionHost : AgentHostClientConnectionKind.Local,
-					initializeResult: constObservable({}),
-				},
-				viewOptions: {}, viewContext: {},
-				telemetryService: { publicLog2: (event: string, data: object) => { if (event === 'chat.localChatMigrationOffered') { offered.push(data); } } },
-			});
-			store.add(autorun(reader => {
-				const model = selected.read(reader);
-				widget._viewModel = { sessionResource: model.sessionResource, model };
-				const archived = widget.observeSessionArchived(model);
-				reader.store.add(autorun(reader => widget.updateReadOnlyState(model, archived.read(reader), reader)));
-				reader.store.add(widget.reportMigrationOffers(model, archived));
-			}));
-			const snapshot = () => ({
-				visible: banner.visible, text: banner.domNode.querySelector('.chat-readonly-banner-text')?.textContent,
-				action: banner.domNode.querySelector('a')?.textContent,
-				atTop: container.firstChild === banner.domNode,
-			});
-			const original = snapshot();
-			// An offer counts only once the chat is shown.
-			const offeredWhileHidden = offered.length;
-			visible.set(true, undefined);
-			const initialUpdates = readOnlyUpdates;
-			sessionChanges.fire();
-			const unrelatedUpdateChangedBanner = readOnlyUpdates !== initialUpdates;
-			selected.set(copilot, undefined);
-			const away = snapshot();
-			selected.set(inline, undefined);
-			const inlineUnderPolicy = snapshot();
-			selected.set(local, undefined);
-			const returned = snapshot();
-			archivedState = true;
-			sessionChanges.fire();
-			const archivedUnderPolicy = snapshot();
-			selected.set(copilot, undefined);
-			const otherProviderWhileArchived = snapshot();
-			selected.set(local, undefined);
-			policy.set(false, undefined);
-			const archivedAfterRemoval = snapshot();
-			archivedState = false;
-			sessionChanges.fire();
-			const removed = snapshot();
-			selected.set(archived, undefined);
-			assert.deepStrictEqual({ original, unrelatedUpdateChangedBanner, away, inlineUnderPolicy, returned, archivedUnderPolicy, otherProviderWhileArchived, archivedAfterRemoval, removed, archived: snapshot(), offeredWhileHidden, offered }, {
-				original: { visible: true, text: 'This chat is read-only because your organization requires the new Copilot experience.', action: canMove ? 'Move to Copilot' : 'Continue in Copilot', atTop: true },
-				unrelatedUpdateChangedBanner: false,
-				away: { visible: false, text: 'This chat is read-only', action: '', atTop: true },
-				inlineUnderPolicy: { visible: false, text: 'This chat is read-only', action: '', atTop: true },
-				returned: original,
-				// Without import support or on a remote host, an archived chat still offers the manual banner action.
-				archivedUnderPolicy: canMove && !isRemote ? { visible: true, text: 'This chat is read-only', action: '', atTop: true } : original,
-				otherProviderWhileArchived: { visible: false, text: 'This chat is read-only', action: '', atTop: true },
-				archivedAfterRemoval: { visible: false, text: 'This chat is read-only', action: '', atTop: true },
-				removed: { visible: false, text: 'This chat is read-only', action: '', atTop: true },
-				archived: { visible: true, text: 'This chat is read-only', action: '', atTop: true },
-				offeredWhileHidden: 0,
-				// The policy chat is reported as offered to be moved once, however often it is shown again.
-				offered: [{ policyRequired: true, hasRequests: true, archived: false, blockedReason: canMove ? 'none' : 'importUnsupported', remoteExtensionHost: isRemote, location: 'editor' }],
-			});
+	test(`policy read-only banner follows history switches and does not relabel other read-only states`, () => {
+		const instantiation = store.add(new TestInstantiationService());
+		instantiation.stub(IHoverService, NullHoverService);
+		instantiation.stub(IOpenerService, { open: async () => true });
+		const banner = store.add(instantiation.createInstance(ChatReadOnlyBanner));
+		const container = dom.$('div');
+		container.appendChild(banner.domNode);
+		dom.append(container, dom.$('div'));
+		const policy = observableValue('policy', true);
+		const sessionChanges = store.add(new Emitter<void>());
+		let archivedState = false;
+		let readOnlyUpdates = 0;
+		const local = upcastPartial<IChatModel>({
+			sessionResource: LocalChatSessionUri.forSession('old-local'), hasRequests: true,
+			isReadOnly: constObservable(false), isInputBlocked: policy,
 		});
-	}
+		const copilot = upcastPartial<IChatModel>({
+			sessionResource: URI.from({ scheme: SessionType.AgentHostCopilot, path: '/new' }), hasRequests: true,
+			isReadOnly: constObservable(false), isInputBlocked: constObservable(false),
+		});
+		const inline = upcastPartial<IChatModel>({
+			sessionResource: LocalChatSessionUri.forSession('inline'), initialLocation: ChatAgentLocation.EditorInline,
+			hasRequests: true, isReadOnly: constObservable(false), isInputBlocked: constObservable(false),
+		});
+		const archived = upcastPartial<IChatModel>({
+			sessionResource: LocalChatSessionUri.forSession('archived'), hasRequests: true,
+			isReadOnly: constObservable(true), isInputBlocked: constObservable(false),
+		});
+		const selected = observableValue('selected', local);
+		const widget: {
+			observeSessionArchived(model: IChatModel): IObservable<boolean>;
+			updateReadOnlyState(model: IChatModel, archived: boolean, reader: IReader): void;
+			_viewModel: { sessionResource: URI; model: IChatModel };
+		} = Object.assign(Object.create(ChatWidget.prototype), {
+			_readOnly: false, _draftOnly: observableValue('draftOnly', false), _visible: constObservable(true),
+			_readOnlyContextKey: { set: () => { } }, policyRequiresAgentHost: policy, readOnlyBanner: banner, readOnlyBannerMessage: 'This chat is read-only',
+			agentSessionsService: {
+				model: { onDidChangeSessions: sessionChanges.event },
+				getSession: () => ({ isArchived: () => selected.get() === local && archivedState }),
+			},
+			chatSuggestNextWidget: { hide: () => { } }, hasInputFocus: () => false,
+			setInputVisible: () => { }, renderChatSuggestNextWidget: () => { },
+			listWidget: { updateRendererOptions: () => { readOnlyUpdates++; }, domNode: { isConnected: false } },
+			inputPartDisposable: { value: { inputUri: URI.parse('vscode-chat-input:policy-banner') } },
+			viewOptions: {}, viewContext: {},
+		});
+		store.add(autorun(reader => {
+			const model = selected.read(reader);
+			widget._viewModel = { sessionResource: model.sessionResource, model };
+			const archived = widget.observeSessionArchived(model);
+			reader.store.add(autorun(reader => widget.updateReadOnlyState(model, archived.read(reader), reader)));
+		}));
+		const snapshot = () => ({
+			visible: banner.visible, text: banner.domNode.querySelector('.chat-readonly-banner-text')?.textContent,
+			action: banner.domNode.querySelector('a')?.textContent,
+			atTop: container.firstChild === banner.domNode,
+		});
+		const original = snapshot();
+		const initialUpdates = readOnlyUpdates;
+		sessionChanges.fire();
+		const unrelatedUpdateChangedBanner = readOnlyUpdates !== initialUpdates;
+		selected.set(copilot, undefined);
+		const away = snapshot();
+		selected.set(inline, undefined);
+		const inlineUnderPolicy = snapshot();
+		selected.set(local, undefined);
+		const returned = snapshot();
+		archivedState = true;
+		sessionChanges.fire();
+		const archivedUnderPolicy = snapshot();
+		selected.set(copilot, undefined);
+		const otherProviderWhileArchived = snapshot();
+		selected.set(local, undefined);
+		policy.set(false, undefined);
+		const archivedAfterRemoval = snapshot();
+		archivedState = false;
+		sessionChanges.fire();
+		const removed = snapshot();
+		selected.set(archived, undefined);
+		assert.deepStrictEqual({ original, unrelatedUpdateChangedBanner, away, inlineUnderPolicy, returned, archivedUnderPolicy, otherProviderWhileArchived, archivedAfterRemoval, removed, archived: snapshot() }, {
+			original: { visible: true, text: 'This chat is read-only because your organization requires the new Copilot experience.', action: '', atTop: true },
+			unrelatedUpdateChangedBanner: false,
+			away: { visible: false, text: 'This chat is read-only', action: '', atTop: true },
+			inlineUnderPolicy: { visible: false, text: 'This chat is read-only', action: '', atTop: true },
+			returned: original,
+			archivedUnderPolicy: original,
+			otherProviderWhileArchived: { visible: false, text: 'This chat is read-only', action: '', atTop: true },
+			archivedAfterRemoval: { visible: false, text: 'This chat is read-only', action: '', atTop: true },
+			removed: { visible: false, text: 'This chat is read-only', action: '', atTop: true },
+			archived: { visible: true, text: 'This chat is read-only', action: '', atTop: true },
+		});
+	});
 
 	test('offers to restore an archived Agent Host session from the read-only banner', () => {
 		const instantiation = store.add(new TestInstantiationService());
@@ -3390,8 +3368,6 @@ suite('ChatWidget - acceptInput submission', () => {
 			_chatSessionSupportsSideChatContextKey: { value: ChatContextKeys.chatSessionSupportsSideChat.bindTo(fixture.contextKeyService) },
 			_chatSessionSupportsRenameContextKey: { value: fixture.contextKeyService.createKey('test.sessionSupportsRename', false) },
 			chatAgentService: { value: mockObject<IChatAgentService>()() },
-			_updateAgentHostWorkingDirectoryContextKeys: { value: () => { } },
-			_updateFolderPickerDecision: { value: () => { } },
 			renderWelcomeViewContentIfNeeded: { value: () => { } },
 		});
 		const registerContribution = (sessionType: string) => {

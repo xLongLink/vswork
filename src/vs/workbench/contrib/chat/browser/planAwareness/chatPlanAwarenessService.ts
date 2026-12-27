@@ -36,7 +36,6 @@ import { ACTION_ID_NEW_CHAT, CHAT_OPEN_ACTION_ID, IChatViewOpenOptions } from '.
 import { AgentSessionProviders, AgentSessionTarget } from '../agentSessions/agentSessions.js';
 import { SessionTypeAvailability } from '../agentSessions/sessionTypeAvailability.js';
 import { IManagedSettingsService } from '../../../../../platform/policy/common/copilotManagedSettings.js';
-import { IAgentSdkSetupService } from '../../../../services/agentHost/browser/agentSdkSetupService.js';
 import { IChatSessionsService } from '../../common/chatSessionsService.js';
 import { getConfiguredSessionTypePickerAvailability } from '../widget/input/sessionTargetPickerActionItem.js';
 import { IAgentSessionsService } from '../agentSessions/agentSessionsService.js';
@@ -47,7 +46,6 @@ export const ChatPlanAwarenessDeveloperModeSettingId = 'chat.planAwareness.devel
 
 export const CLOSE_PLAN_MOMENT_COMMAND_ID = '_chat.planAwareness.closeMoment';
 export const FOCUS_PLAN_MOMENT_COMMAND_ID = 'workbench.action.chat.planAwareness.focusMoment';
-
 
 export namespace ChatPlanAwarenessContextKeys {
 	export const searchFallback = new RawContextKey<boolean>('chatPlanAwarenessSearchFallback', false, { type: 'boolean', description: localize('chatPlanAwarenessSearchFallback', "True when Search and Quick Open offer to ask Copilot when they find nothing.") });
@@ -322,7 +320,6 @@ export class ChatPlanAwarenessService extends Disposable implements IChatPlanAwa
 		@IAgentSessionsService private readonly agentSessionsService: IAgentSessionsService,
 		@IAgentHostEnablementService agentHostEnablementService: IAgentHostEnablementService,
 		@IChatSessionsService chatSessionsService: IChatSessionsService,
-		@IAgentSdkSetupService agentSdkSetupService: IAgentSdkSetupService,
 		@IManagedSettingsService managedSettingsService: IManagedSettingsService,
 		@IConfigurationService configurationService: IConfigurationService,
 		@IContextKeyService contextKeyService: IContextKeyService,
@@ -367,14 +364,13 @@ export class ChatPlanAwarenessService extends Disposable implements IChatPlanAwa
 		const harnessesChanged = observableSignalFromEvent(this, Event.any<unknown>(
 			chatSessionsService.onDidChangeAvailability,
 			chatSessionsService.onDidChangeItemsProviders,
-			agentSdkSetupService.onDidChangeSetups,
 			managedSettingsService.onDidChangeManagedSettings,
 		));
 		// Like the harness picker, which offers a registered harness once it can be picked
 		const offersHarness = (type: AgentSessionTarget) => {
 			const contribution = chatSessionsService.getChatSessionContribution(type);
 			return !!contribution && !contribution.hideFromSessionTypePicker
-				&& getConfiguredSessionTypePickerAvailability(type, configurationService, chatSessionsService, chatEntitlementService, languageModelsService, agentSdkSetupService, managedSettingsService) === SessionTypeAvailability.Available;
+				&& getConfiguredSessionTypePickerAvailability(type, configurationService, chatSessionsService, chatEntitlementService, languageModelsService, managedSettingsService) === SessionTypeAvailability.Available;
 		};
 		const chatEnabled = observableContextKey<boolean>(ChatContextKeys.enabled.key, contextKeyService);
 		const entitlementChanged = observableSignalFromEvent(this, chatEntitlementService.onDidChangeEntitlement);

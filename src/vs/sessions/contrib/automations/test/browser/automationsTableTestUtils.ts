@@ -20,7 +20,6 @@ import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/
 import { IMissionControlEnvironmentService } from '../../../../../platform/agentHost/common/missionControlEnvironment.js';
 import { IExtensionRemoteAgentHost, IExtensionRemoteAgentHostsService } from '../../../../../platform/agentHost/common/extensionRemoteAgentHosts.js';
 import { IRemoteAgentHostEntry, IRemoteAgentHostService } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
-import { IWSLCachedDistro, IWSLRemoteAgentHostService } from '../../../../../platform/agentHost/common/wslRemoteAgentHost.js';
 import { IAutomationDescriptor, IAutomationRun } from '../../../../../workbench/contrib/chat/common/automations/automation.js';
 import { AutomationCatalogueState, IAutomationProviderConfiguration, IAutomationProviderDescriptor, IAutomationRefreshOptions, IAutomationService } from '../../../../../workbench/contrib/chat/common/automations/automationService.js';
 import { IChatService } from '../../../../../workbench/contrib/chat/common/chatService/chatService.js';
@@ -165,10 +164,4 @@ export class TableEnvironmentService extends mock<IMissionControlEnvironmentServ
 
 export class TableExtensionRemoteHostsService extends mock<IExtensionRemoteAgentHostsService>() {
 	override readonly hosts = constObservable<readonly IExtensionRemoteAgentHost[]>([]);
-}
-
-export class TableWslService extends mock<IWSLRemoteAgentHostService>() {
-	override getCachedDistros(): readonly IWSLCachedDistro[] {
-		return [];
-	}
 }

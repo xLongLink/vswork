@@ -61,7 +61,7 @@
 /* Show the sessions logo above the workspace picker — same asset as the auth page */
 
 .agent-sessions-workbench.phone-layout .default-new-session .new-session-workspace-picker-container::before,
-.agent-sessions-workbench.phone-layout .sessions-chat-widget:not(.new-chat-in-session) .default-new-session > .new-chat-widget-content.experimental-new-session-composer:not(.no-agent-host)::before {
+.agent-sessions-workbench.phone-layout .sessions-chat-widget:not(.new-chat-in-session) .default-new-session > .new-chat-widget-content.experimental-new-session-composer::before {
 	content: '';
 	display: block;
 	width: 64px;
@@ -76,8 +76,8 @@
 
 .vs .agent-sessions-workbench.phone-layout .default-new-session .new-session-workspace-picker-container::before,
 .hc-light .agent-sessions-workbench.phone-layout .default-new-session .new-session-workspace-picker-container::before,
-.vs .agent-sessions-workbench.phone-layout .sessions-chat-widget:not(.new-chat-in-session) .default-new-session > .new-chat-widget-content.experimental-new-session-composer:not(.no-agent-host)::before,
-.hc-light .agent-sessions-workbench.phone-layout .sessions-chat-widget:not(.new-chat-in-session) .default-new-session > .new-chat-widget-content.experimental-new-session-composer:not(.no-agent-host)::before {
+.vs .agent-sessions-workbench.phone-layout .sessions-chat-widget:not(.new-chat-in-session) .default-new-session > .new-chat-widget-content.experimental-new-session-composer::before,
+.hc-light .agent-sessions-workbench.phone-layout .sessions-chat-widget:not(.new-chat-in-session) .default-new-session > .new-chat-widget-content.experimental-new-session-composer::before {
 	background-image: url('../../media/sessions-logo-dark.svg');
 }
 
@@ -85,19 +85,19 @@
 	align-items: stretch !important;
 }
 
-.agent-sessions-workbench.phone-layout .default-new-session > .experimental-new-session-composer:not(.no-agent-host) .new-session-workspace-picker-container {
+.agent-sessions-workbench.phone-layout .default-new-session > .experimental-new-session-composer .new-session-workspace-picker-container {
 	order: 1;
 	flex: 0 0 auto;
 	margin: 0;
 }
 
-.agent-sessions-workbench.phone-layout .default-new-session > .experimental-new-session-composer:not(.no-agent-host) .new-session-workspace-picker-container::before {
+.agent-sessions-workbench.phone-layout .default-new-session > .experimental-new-session-composer .new-session-workspace-picker-container::before {
 	display: none;
 }
 
 /* Keep the hero independent so notices precede the picker tray docked to the input. */
 
-.agent-sessions-workbench.phone-layout .sessions-chat-widget:not(.new-chat-in-session) .default-new-session > .new-chat-widget-content.experimental-new-session-composer:not(.no-agent-host)::before {
+.agent-sessions-workbench.phone-layout .sessions-chat-widget:not(.new-chat-in-session) .default-new-session > .new-chat-widget-content.experimental-new-session-composer::before {
 	flex: 1;
 	width: 100%;
 	height: auto;
@@ -105,7 +105,7 @@
 	background-size: 64px 64px;
 }
 
-.agent-sessions-workbench.phone-layout .sessions-chat-widget:not(.new-chat-in-session) .default-new-session > .new-chat-widget-content.experimental-new-session-composer.welcome-phrases-visible:not(.no-agent-host) .new-session-welcome-message {
+.agent-sessions-workbench.phone-layout .sessions-chat-widget:not(.new-chat-in-session) .default-new-session > .new-chat-widget-content.experimental-new-session-composer.welcome-phrases-visible .new-session-welcome-message {
 	top: auto;
 	flex-shrink: 0;
 	margin-bottom: var(--vscode-spacing-size160);

@@ -31,8 +31,8 @@ import { IWorkspaceTrustManagementService, IWorkspaceTrustRequestService } from 
 import { IWorkbenchLayoutService } from '../../../../services/layout/browser/layoutService.js';
 import { ChatEntitlement, ChatEntitlementContext, ChatEntitlementService, IChatEntitlementService, isProUser } from '../../../../services/chat/common/chatEntitlementService.js';
 import { IChatWidgetService } from '../chat.js';
-import { ChatSetupController, ChatSetupControllerResult, IChatSetupControllerOptions } from './chatSetupController.js';
-import { IChatSetupResult, ChatSetupAnonymous, ChatSetupDialogVisibleContext, ChatSetupError, IChatSetupCopilotService, InstallChatEvent, InstallChatClassification, ChatSetupSource, ChatSetupStrategy, ChatSetupResultValue, IChatSetupRunOptions } from './chatSetup.js';
+import { ChatSetupController, IChatSetupControllerOptions } from './chatSetupController.js';
+import { IChatSetupResult, ChatSetupAnonymous, ChatSetupDialogVisibleContext, ChatSetupError, InstallChatEvent, InstallChatClassification, ChatSetupSource, ChatSetupStrategy, ChatSetupResultValue, IChatSetupRunOptions } from './chatSetup.js';
 import { GitHubPaths, IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
@@ -40,8 +40,6 @@ import { ExtensionIdentifier } from '../../../../../platform/extensions/common/e
 import { raceTimeout } from '../../../../../base/common/async.js';
 import { IChatMicrosoftSignInProbeService } from './chatSetupMicrosoftProbe.js';
 import { isCancellationError } from '../../../../../base/common/errors.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { AgentHostCopilotM365EnabledSettingId } from '../../../../../platform/chat/common/chatSettings.js';
 
 type ChatSetupDialogShownEvent = {
 	source: ChatSetupSource;
@@ -333,7 +331,6 @@ export class ChatSetup {
 		@IWorkspaceTrustManagementService private readonly workspaceTrustManagementService: IWorkspaceTrustManagementService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IChatMicrosoftSignInProbeService private readonly microsoftSignInProbeService: IChatMicrosoftSignInProbeService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
 	) { }
 
 	skipDialog(): void {
@@ -400,13 +397,11 @@ export class ChatSetup {
 		}
 
 		let success: ChatSetupResultValue = undefined;
-		let copilotServices: readonly IChatSetupCopilotService[] | undefined;
 		let setupError: Error | undefined;
 		let errorAlreadyHandled = false;
-		const microsoftSetup = setupStrategy === ChatSetupStrategy.SetupWithMicrosoftProvider && this.configurationService.getValue(AgentHostCopilotM365EnabledSettingId) === true;
 		const setupCancellation = new CancellationTokenSource(options?.cancellationToken);
 		try {
-			if (!microsoftSetup && (entersProviderAuthentication(setupStrategy) || (setupStrategy === ChatSetupStrategy.DefaultSetup && !signedInAccount))) {
+			if (entersProviderAuthentication(setupStrategy) || (setupStrategy === ChatSetupStrategy.DefaultSetup && !signedInAccount)) {
 				options?.onSignInStarted?.(() => setupCancellation.cancel());
 			}
 
@@ -416,17 +411,11 @@ export class ChatSetup {
 				this.widgetService.revealWidget();
 			}
 
-			const result = await this.runSetupStrategy(setupStrategy, {
+			success = await this.runSetupStrategy(setupStrategy, {
 				...options,
 				useEnterpriseProvider: signedInAccount?.authenticationProvider.enterprise,
 				cancellationToken: setupCancellation.token,
 			});
-			// The services to choose from are neither a success nor a failure: setup ended for the caller to ask.
-			if (typeof result === 'object') {
-				copilotServices = result;
-			} else {
-				success = result;
-			}
 		} catch (error) {
 			this.logService.error(`[chat setup] Error during setup: ${toErrorMessage(error)}`);
 			success = false;
@@ -448,7 +437,7 @@ export class ChatSetup {
 			this.context.update({ completed: true });
 		}
 
-		return { success, dialogSkipped, error: setupError, errorAlreadyHandled, copilotServices };
+		return { success, dialogSkipped, error: setupError, errorAlreadyHandled };
 	}
 
 	private async getSetupStrategy(options: IChatSetupRunOptions | undefined, dialogSkipped: boolean): Promise<ChatSetupStrategy> {
@@ -464,7 +453,7 @@ export class ChatSetup {
 		return this.showDialog(options);
 	}
 
-	private async runSetupStrategy(strategy: ChatSetupStrategy, options: IChatSetupControllerOptions): Promise<ChatSetupControllerResult> {
+	private async runSetupStrategy(strategy: ChatSetupStrategy, options: IChatSetupControllerOptions): Promise<ChatSetupResultValue> {
 		switch (strategy) {
 			case ChatSetupStrategy.SetupWithEnterpriseProvider:
 				return this.controller.value.setupWithProvider({ ...options, useEnterpriseProvider: true, useSocialProvider: undefined });

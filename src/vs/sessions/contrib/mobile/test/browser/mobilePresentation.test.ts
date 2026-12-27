@@ -136,13 +136,13 @@ suite('Mobile presentation composition', () => {
 			factory.createChatView(instantiationService, options);
 			const passedOptions = createInstance.getCalls().map(call => call.args.at(-1) as IChatViewOptions);
 			assert.deepStrictEqual(passedOptions.map(value => ({
-				input: value.inputEditorOptions, icon: value.showEmptyStateIcon, welcome: typeof value.newSessionPresentation?.create, pet: value.renderChatPet,
+				input: value.inputEditorOptions, welcome: typeof value.newSessionPresentation?.create, pet: value.renderChatPet,
 				background: value.background?.hasBackground() ?? false,
 				composerPresentation: typeof value.newSessionInput?.createComposer,
 				isolationPresentation: typeof factory.newSessionInput?.createIsolationPicker,
 			})), Array.from({ length: 3 }, () => ({
 				input: mobile ? { fontSize: 16, lineHeight: 24 } : undefined,
-				icon: mobile ? false : undefined, welcome: 'function', pet: false,
+				welcome: 'function', pet: false,
 				background: !mobile,
 				composerPresentation: mobile ? 'undefined' : 'function',
 				isolationPresentation: mobile ? 'undefined' : 'function',

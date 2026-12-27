@@ -71,8 +71,6 @@ class DefaultAccountProvider implements IDefaultAccountProvider {
 	}
 
 	async signOut(): Promise<void> { }
-	async rememberMicrosoftAccount(): Promise<void> { }
-	async forgetMicrosoftAccount(): Promise<void> { }
 }
 
 suite('MultiplexPolicyService', () => {
@@ -174,7 +172,6 @@ suite('MultiplexPolicyService', () => {
 			},
 		}
 	};
-
 
 	suiteSetup(() => Registry.as<IConfigurationRegistry>(Extensions.Configuration).registerConfiguration(policyConfigurationNode));
 	suiteTeardown(() => Registry.as<IConfigurationRegistry>(Extensions.Configuration).deregisterConfigurations([policyConfigurationNode]));

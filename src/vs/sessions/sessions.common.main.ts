@@ -22,7 +22,6 @@ getColorRegistry().updateDefaultColor(TERMINAL_BACKGROUND_COLOR, agentsPanelBack
 
 //#endregion
 
-
 //#region --- workbench actions
 
 import '../workbench/browser/actions/textInputActions.js';
@@ -39,7 +38,6 @@ import '../workbench/browser/actions/widgetNavigationCommands.js';
 
 //#endregion
 
-
 //#region --- API Extension Points
 
 import '../workbench/services/actions/common/menusExtensionPoint.js';
@@ -47,7 +45,6 @@ import '../workbench/api/common/configurationExtensionPoint.js';
 import '../workbench/api/browser/viewsExtensionPoint.js';
 
 //#endregion
-
 
 //#region --- workbench parts
 
@@ -58,7 +55,6 @@ import '../workbench/browser/parts/banner/bannerPart.js';
 import '../workbench/browser/parts/statusbar/statusbarPart.js';
 
 //#endregion
-
 
 //#region --- workbench services
 
@@ -148,7 +144,6 @@ import '../workbench/services/chat/common/chatEntitlementService.js';
 import '../workbench/services/log/common/defaultLogLevels.js';
 import '../workbench/services/agentHost/common/agentHostResourceService.js';
 import '../platform/agentHost/browser/agentHostConnectionsService.js';
-import '../platform/agentHost/browser/remoteAgentHostLocationPreferenceService.js';
 import '../platform/agentHost/browser/agentHostEnablementService.js';
 
 import { InstantiationType, registerSingleton } from '../platform/instantiation/common/extensions.js';
@@ -204,7 +199,6 @@ registerSingleton(ISessionsSetUpService, SessionsSetUpService, InstantiationType
 registerSingleton(IAgentHostMcpOAuthMetadataService, AgentHostMcpOAuthMetadataService, InstantiationType.Delayed);
 
 //#endregion
-
 
 //#region --- workbench contributions
 
@@ -529,7 +523,6 @@ import '../workbench/services/policies/browser/managedSettingsUpdate.contributio
 import './contrib/automations/browser/automations.contribution.js';
 import './contrib/automations/browser/automations.desktop.contribution.js';
 import './contrib/canvases/browser/windowCanvases.contribution.js';
-import './contrib/remoteSessions/browser/remoteSessions.contribution.js';
 import './contrib/customViewTest/browser/customViewTest.contribution.js';
 
 // Onboarding: the engine + spotlight presentation (from the workbench layer) and

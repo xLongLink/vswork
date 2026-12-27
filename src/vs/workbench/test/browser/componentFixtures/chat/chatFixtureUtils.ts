@@ -46,7 +46,7 @@ import { INotebookDocumentService } from '../../../../services/notebook/common/n
 import { IViewDescriptorService } from '../../../../common/views.js';
 import { ISCMService } from '../../../../contrib/scm/common/scm.js';
 import { IBrowserViewWorkbenchService } from '../../../../contrib/browserView/common/browserView.js';
-import { IAgentHostNetworkDiagnosticsInfo, IAgentHostService } from '../../../../../platform/agentHost/common/agentService.js';
+import { IAgentHostService } from '../../../../../platform/agentHost/common/agentService.js';
 import { AgentHostConnectionsService } from '../../../../../platform/agentHost/browser/agentHostConnectionsService.js';
 import { IAgentHostConnectionsService } from '../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { IRemoteAgentHostService, NullRemoteAgentHostService } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
@@ -60,7 +60,6 @@ import { IAgentHostSessionWorkingDirectoryResolver } from '../../../../contrib/c
 import { IAgentHostNewSessionFolderService } from '../../../../contrib/chat/browser/agentSessions/agentHost/agentHostNewSessionFolderService.js';
 import { IAgentHostCustomizationService } from '../../../../contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
 import { TestPathService, TestProgressService, TestRemoteAgentService } from '../../workbenchTestServices.js';
-import { IAgentSdkSetupService } from '../../../../services/agentHost/browser/agentSdkSetupService.js';
 import { ICodexAccountService } from '../../../../services/agentHost/browser/codexAccountService.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
 import { IVoiceModeOnboardingService } from '../../../../contrib/agentsVoice/browser/voiceModeOnboarding.js';
@@ -471,10 +470,6 @@ export function registerChatFixtureServices(reg: ServiceRegistration, options: I
 		}
 		override announceRendered() { }
 	}());
-	reg.defineInstance(IAgentSdkSetupService, new class extends mock<IAgentSdkSetupService>() {
-		override readonly setups = [];
-		override readonly onDidChangeSetups = Event.None;
-	}());
 	reg.defineInstance(ICodexAccountService, new class extends mock<ICodexAccountService>() {
 		override readonly account = { status: 'unknown' as const };
 		override readonly onDidChangeAccount = Event.None;
@@ -505,9 +500,6 @@ export function registerChatFixtureServices(reg: ServiceRegistration, options: I
 			onWillApplyAction: Event.None,
 			onDidApplyAction: Event.None,
 		};
-		override async getNetworkDiagnosticsInfo(): Promise<IAgentHostNetworkDiagnosticsInfo> {
-			return { version: '1', os: 'linux', arch: 'x64', proxySettings: {}, proxyEnv: {}, endpoints: [] };
-		}
 		override getSubscription<T>(_kind: StateComponents, _resource: URI): IReference<IAgentSubscription<T>> {
 			return {
 				object: {

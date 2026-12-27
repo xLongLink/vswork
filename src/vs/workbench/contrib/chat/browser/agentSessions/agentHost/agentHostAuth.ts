@@ -397,7 +397,6 @@ export class AgentHostAuthenticationRecovery {
 		const defaultAccountService = accessor.get(IDefaultAccountService);
 		const commandService = accessor.get(ICommandService);
 		// Copilot's optional Microsoft requirements are answered only by a window whose account is Microsoft; other windows leave the choice to the one that is.
-		// This holds whatever chat.agentHost.copilot.m365.enabled says: a window with the setting off has no way to take a host off a Microsoft account again, so it must not put it there.
 		if (resource.required === false && (resource.resource === copilotEntraDiscoveryResource || isCopilotEntraServiceResource(resource))
 			&& defaultAccountService.currentDefaultAccount?.authenticationProvider.id !== MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID) {
 			return;

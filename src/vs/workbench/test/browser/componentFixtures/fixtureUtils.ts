@@ -282,7 +282,6 @@ class NullStorageService implements IStorageService {
 	}
 }
 
-
 // ============================================================================
 // Themes
 // ============================================================================
@@ -568,7 +567,6 @@ function getPlatformClass(): string {
 	}
 }
 
-
 // ============================================================================
 // Services
 // ============================================================================
@@ -759,8 +757,6 @@ export function createEditorServices(disposables: DisposableStore, options?: Cre
 		refresh: async () => null,
 		signIn: async () => null,
 		signOut: async () => { },
-		rememberMicrosoftAccount: async () => { },
-		forgetMicrosoftAccount: async () => { },
 	});
 
 	const overrideFocus = disposables instanceof FixtureDisposableStore ? disposables.overrideFocus : true;
@@ -1011,7 +1007,6 @@ export function registerWorkbenchServices(registration: ServiceRegistration): vo
 	registration.defineInstance(IChatPasteTargetService, new ChatPasteTargetService());
 }
 
-
 // ============================================================================
 // Text Models
 // ============================================================================
@@ -1032,7 +1027,6 @@ export function createTextModel(
 	model.tokenization.forceTokenization(model.getLineCount());
 	return model;
 }
-
 
 // ============================================================================
 // Fixture Adapters

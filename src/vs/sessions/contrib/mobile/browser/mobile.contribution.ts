@@ -20,8 +20,6 @@ import { MobileActionWidgetService } from './mobileActionWidgetService.js';
 import { MobileContextMenuService } from './mobileContextMenuService.js';
 import { MobileKeybindingService } from './mobileKeybindingService.js';
 import { MobileNullAgentHostTerminalService } from './mobileNullAgentHostTerminalService.js';
-import { MobileAgentHostSandboxRepairService } from './mobileAgentHostSandboxRepairService.js';
-import { IAgentHostSandboxRepairService } from '../../../../workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSandboxRepairService.js';
 import { MobileNullAquariumService } from './mobileNullAquariumService.js';
 import { NullChatWindowService } from '../../../../workbench/contrib/chatWindow/browser/nullChatWindowService.js';
 import { MobileQuickInputService } from './mobileQuickInputService.js';
@@ -85,9 +83,6 @@ registerSingleton(IKeybindingService, MobileKeybindingService, InstantiationType
 
 // The phone bundle ships no terminal. See MobileNullAgentHostTerminalService.
 registerSingleton(IAgentHostTerminalService, MobileNullAgentHostTerminalService, InstantiationType.Delayed);
-
-// The sandbox warning has no Repair action without a terminal. See MobileAgentHostSandboxRepairService.
-registerSingleton(IAgentHostSandboxRepairService, MobileAgentHostSandboxRepairService, InstantiationType.Delayed);
 
 // The aquarium easter egg does not exist on the phone. See MobileNullAquariumService.
 registerSingleton(IAquariumService, MobileNullAquariumService, InstantiationType.Delayed);

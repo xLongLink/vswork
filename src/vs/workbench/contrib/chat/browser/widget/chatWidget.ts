@@ -38,13 +38,10 @@ import { Range } from '../../../../../editor/common/core/range.js';
 import { CopyPasteController } from '../../../../../editor/contrib/dropOrPasteInto/browser/copyPasteController.js';
 import { localize } from '../../../../../nls.js';
 import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
 import { MenuId } from '../../../../../platform/actions/common/actions.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { AgentHostClientConnectionKind } from '../../../../../platform/agentHost/common/agentHostTelemetry.js';
 import { isNextActionPredictionSteerMessage } from '../../../../../platform/agentHost/common/meta/agentNextActionPredictionMeta.js';
-import { IAgentHostService } from '../../../../../platform/agentHost/common/agentService.js';
 import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 
 import { ITextResourceEditorInput } from '../../../../../platform/editor/common/editor.js';
@@ -79,7 +76,6 @@ import { getChatSessionTelemetryContext } from '../../common/chatService/chatSer
 import { getAgentHostProviderForTelemetry, IChatSessionsService, isAgentHostTarget, localChatSessionType } from '../../common/chatSessionsService.js';
 import { IChatSessionHistoryStatus } from '../../../../../platform/chat/common/chatSessionHistory.js';
 import { ChatSessionArchiveActionWording, ChatSessionArchiveActionWordingSettingId, getChatSessionArchiveActionWording } from '../../../../../platform/chat/common/sessionArchiveActions.js';
-import { logLocalChatMigrationOffered, type LocalChatMigrationTrigger } from '../agentSessions/agentHost/localChatMigrationTelemetry.js';
 import { IChatSlashCommandService } from '../../common/participants/chatSlashCommands.js';
 import { IChatTodoListService } from '../../common/tools/chatTodoListService.js';
 import { recoverAttachmentMentions } from '../../common/attachments/chatInlineAttachments.js';
@@ -87,10 +83,8 @@ import { ChatRequestVariableSet, ChatSessionReferenceVariableId, IChatRequestTra
 import { ChatViewModel, IChatResponseViewModel, IChatScheduledRequestEditing, IChatScheduledRequestViewModel, IChatViewModelChangeEvent, isSuggestedRequestVM, isRequestVM, isResponseVM, isScheduledRequestVM } from '../../common/model/chatViewModel.js';
 import { IChatSuggestedRequestService } from '../../common/sessionObserver/chatSessionObserver.js';
 import { ChatMessageRole, IChatMessage } from '../../common/languageModels.js';
-import { ChatAgentLocation, ChatConfiguration, ChatModeKind, ChatPermissionLevel, CONTINUE_CHAT_IN_COPILOT_ACTION_ID, getAgentHostSessionResource, IResolvedNewChatSessionType, isLocalChatSessionSubjectToManagedPolicy, managedPolicyRequiresAgentHostMessage, ThinkingDisplayMode } from '../../common/constants.js';
+import { ChatAgentLocation, ChatConfiguration, ChatModeKind, ChatPermissionLevel, getAgentHostSessionResource, IResolvedNewChatSessionType, isLocalChatSessionSubjectToManagedPolicy, managedPolicyRequiresAgentHostMessage, ThinkingDisplayMode } from '../../common/constants.js';
 import { IManagedSettingsService, requiresCopilotAgentHost } from '../../../../../platform/policy/common/copilotManagedSettings.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { MarshalledId } from '../../../../../base/common/marshallingIds.js';
 import { IChatGoalSummaryService } from '../chatGoalSummaryService.js';
 import { ILanguageModelToolsService, isToolSet } from '../../common/tools/languageModelToolsService.js';
 import { IHandOff, PromptHeader } from '../../common/promptSyntax/promptFileParser.js';
@@ -116,8 +110,6 @@ import { ChatEditorOptions, SESSIONS_CHAT_CONTENT_HORIZONTAL_PADDING } from './c
 import { ChatViewWelcomePart, IChatViewWelcomeContent } from '../viewsWelcome/chatViewWelcomeController.js';
 import { chatWelcomeContentRegistry } from '../viewsWelcome/chatWelcomeContent.js';
 import { ChatCustomizationMigrationNotice, IChatCustomizationMigrationNoticeContext } from '../aiCustomization/chatCustomizationMigrationNotice.js';
-import { hasImmutablePrimaryWorkingDirectory, resolveFolderPickerDecisionUpdate, IAgentHostNewSessionFolderService } from '../agentSessions/agentHost/agentHostNewSessionFolderService.js';
-import { IAgentHostCustomizationService } from '../agentSessions/agentHost/agentHostCustomizationService.js';
 import { IChatTipService } from '../chatTipService.js';
 import { ChatInputTipPresenter } from './input/chatInputTipPresenter.js';
 import { isModelRouter } from './input/modelPicker/modelPickerPresentation.js';
@@ -488,8 +480,6 @@ export class ChatWidget extends Disposable implements IChatWidget {
 	private policyReadOnly = false;
 	/** Whether the shown chat is read-only because it or its session is archived. */
 	private archivedReadOnly = false;
-	/** Local chats this view has reported as offered to be moved, each once. */
-	private _reportedMigrationOffers: ResourceSet | undefined;
 
 	private recentlyRestoredCheckpoint: boolean = false;
 	private _requestEditSnapshot: { readonly input: string; readonly attachmentIds: ReadonlySet<string> } | undefined;
@@ -620,10 +610,6 @@ export class ChatWidget extends Disposable implements IChatWidget {
 	private readonly _readOnlyContextKey: IContextKey<boolean>;
 	private readonly _chatIsAgentHostSessionContextKey: IContextKey<boolean>;
 	private readonly _chatAgentHostProviderIdContextKey: IContextKey<string>;
-	private readonly _chatAgentHostHasImmutablePrimaryWorkingDirectoryContextKey: IContextKey<boolean>;
-	private readonly _chatAgentHostFolderPickerVisibleContextKey: IContextKey<boolean>;
-	/** The session resource the {@link _chatAgentHostFolderPickerVisibleContextKey} value currently reflects, so a transient `undefined` decision during provisional recreation retains the value instead of flashing the chip. */
-	private _folderPickerDecisionSessionResource: URI | undefined;
 	private readonly _chatSessionSupportsForkContextKey: IContextKey<boolean>;
 	private readonly _chatSessionSupportsSideChatContextKey: IContextKey<boolean>;
 	private readonly _chatSessionSupportsRenameContextKey: IContextKey<boolean>;
@@ -782,13 +768,8 @@ export class ChatWidget extends Disposable implements IChatWidget {
 		@IChatSubmitRequestHandlerService private readonly chatSubmitRequestHandlerService: IChatSubmitRequestHandlerService,
 		@IChatPetService private readonly chatPetService: IChatPetService,
 		@IChatPetWidgetService private readonly chatPetWidgetService: IChatPetWidgetService,
-		@IAgentHostService private readonly _agentHostService: IAgentHostService,
-		@IAgentHostCustomizationService private readonly _agentHostCustomizationService: IAgentHostCustomizationService,
-		@IAgentHostNewSessionFolderService private readonly _agentHostNewSessionFolderService: IAgentHostNewSessionFolderService,
-		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService,
 		@IWorkbenchLayoutService private readonly layoutService: IWorkbenchLayoutService,
 		@IManagedSettingsService managedSettingsService: IManagedSettingsService,
-		@ICommandService private readonly commandService: ICommandService,
 		@IChatOpenDiagnosticsService private readonly chatOpenDiagnosticsService: IChatOpenDiagnosticsService,
 		@IChatSuggestedRequestService private readonly suggestedRequestService: IChatSuggestedRequestService,
 	) {
@@ -813,8 +794,6 @@ export class ChatWidget extends Disposable implements IChatWidget {
 		this._chatIsAgentHostSessionContextKey = ChatContextKeys.chatIsAgentHostSession.bindTo(this.contextKeyService);
 		ChatContextKeys.inSessionsChat.bindTo(this.contextKeyService).set(!!viewOptions.isSessionsWindow);
 		this._chatAgentHostProviderIdContextKey = ChatContextKeys.chatAgentHostProviderId.bindTo(this.contextKeyService);
-		this._chatAgentHostHasImmutablePrimaryWorkingDirectoryContextKey = ChatContextKeys.chatAgentHostHasImmutablePrimaryWorkingDirectory.bindTo(this.contextKeyService);
-		this._chatAgentHostFolderPickerVisibleContextKey = ChatContextKeys.chatAgentHostFolderPickerVisible.bindTo(this.contextKeyService);
 		this._chatSessionSupportsForkContextKey = ChatContextKeys.chatSessionSupportsFork.bindTo(this.contextKeyService);
 		this._chatSessionSupportsSideChatContextKey = ChatContextKeys.chatSessionSupportsSideChat.bindTo(this.contextKeyService);
 		this._chatSessionSupportsRenameContextKey = ChatContextKeys.chatSessionSupportsRename.bindTo(this.contextKeyService);
@@ -833,33 +812,6 @@ export class ChatWidget extends Disposable implements IChatWidget {
 				this._sessionHasDebugDataContextKey.set(true);
 			}
 		}));
-
-		// The folder picker's visibility depends on whether the locked Agent Host
-		// provider pins an immutable primary working directory. That capability
-		// hydrates after the agent host connects (and can reset on restart), and
-		// `rootState` is a placeholder subscription whose `onDidChange` is
-		// `Event.None` until then — so (re)bind on every start and listen for both
-		// value and error transitions, mirroring agentHostSignedOutModelsNotification.
-		const rootStateListeners = this._register(new DisposableStore());
-		const bindRootState = () => {
-			rootStateListeners.clear();
-			const rootState = this._agentHostService.rootState;
-			rootStateListeners.add(rootState.onDidChange(() => this._updateAgentHostWorkingDirectoryContextKeys(this._lockedAgent?.agentHostProviderId)));
-			if (rootState.onDidError) {
-				rootStateListeners.add(rootState.onDidError(() => this._updateAgentHostWorkingDirectoryContextKeys(this._lockedAgent?.agentHostProviderId)));
-			}
-			this._updateAgentHostWorkingDirectoryContextKeys(this._lockedAgent?.agentHostProviderId);
-		};
-		bindRootState();
-		this._register(this._agentHostService.onAgentHostStart(bindRootState));
-
-		// The harness may hide the Folder picker (and pin a primary) via a
-		// per-session decision in `_meta` — e.g. Copilot auto-selects the sole
-		// workspace folder carrying hooks. Read it from the customization service
-		// (which already subscribes to the session's state) and recompute when it
-		// changes or the widget rebinds to another session.
-		this._register(this._agentHostCustomizationService.onDidChangeCustomizations(() => this._updateFolderPickerDecision()));
-		this._register(this.onDidChangeViewModel(() => this._updateFolderPickerDecision()));
 
 		this.viewContext = viewContext ?? {};
 
@@ -1081,58 +1033,6 @@ export class ChatWidget extends Disposable implements IChatWidget {
 	private _updateSupportsAttachments(capabilities: IChatAgentAttachmentCapabilities): void {
 		const supportsAttachments = Object.keys(filter(capabilities, (key, value) => value === true)).length > 0;
 		this._agentSupportsAttachmentsContextKey.set(supportsAttachments);
-	}
-
-	/**
-	 * Updates the context key that gates the multi-root folder picker: it is set
-	 * only when the locked Agent Host provider pins an immutable primary working
-	 * directory. Defaults to (and falls back to) `false`, so the picker stays
-	 * hidden until the provider's capabilities are known.
-	 */
-	private _updateAgentHostWorkingDirectoryContextKeys(agentHostProviderId: string | undefined): void {
-		this._chatAgentHostHasImmutablePrimaryWorkingDirectoryContextKey.set(
-			!!agentHostProviderId && hasImmutablePrimaryWorkingDirectory(this._agentHostService.rootState.value, agentHostProviderId));
-	}
-
-	/**
-	 * Applies the harness-owned Folder-picker decision for the current session:
-	 * it sets the visibility context key from the decision and, when the decision
-	 * pins a primary and the session is still empty, auto-selects that folder. The
-	 * decision lives in the session's `_meta` and is surfaced by
-	 * {@link IAgentHostCustomizationService}; the resolution itself lives in the
-	 * pure {@link resolveFolderPickerDecisionUpdate} so it stays testable.
-	 *
-	 * The picker is hidden by default and only revealed once a decision says so,
-	 * so it never flashes visible-then-hidden. A transient `undefined` decision
-	 * for the *same* session is retained rather than reset, so the chip does not
-	 * flicker while a folder change recreates the provisional session.
-	 */
-	private _updateFolderPickerDecision(): void {
-		const sessionResource = this.viewModel?.sessionResource;
-		const agentHostProviderId = this._lockedAgent?.agentHostProviderId;
-		const decision = sessionResource && agentHostProviderId
-			? this._agentHostCustomizationService.getFolderPickerDecision(sessionResource)
-			: undefined;
-		const update = resolveFolderPickerDecisionUpdate(
-			sessionResource,
-			agentHostProviderId,
-			decision,
-			this._folderPickerDecisionSessionResource,
-			!!this.viewOptions.isSessionsWindow,
-			(this.viewModel?.model.getRequests().length ?? 0) === 0,
-			sessionResource ? this._agentHostNewSessionFolderService.getFolder(sessionResource) : undefined,
-			this._uriIdentityService.extUri,
-		);
-		if (update.kind === 'noop') {
-			return;
-		}
-		this._chatAgentHostFolderPickerVisibleContextKey.set(update.visible);
-		this._folderPickerDecisionSessionResource = update.trackedSessionResource;
-		// `setFolder` deliberately overrides any prior selection, since a hidden
-		// picker leaves the user no way to choose.
-		if (update.selectPrimary && sessionResource) {
-			this._agentHostNewSessionFolderService.setFolder(sessionResource, update.selectPrimary);
-		}
 	}
 
 	get supportsFileReferences(): boolean {
@@ -1968,7 +1868,6 @@ export class ChatWidget extends Disposable implements IChatWidget {
 		this._gettingStartedTip.value?.clear();
 	}
 
-
 	private _getGenerateInstructionsMessage(): IMarkdownString {
 		// Start checking for instruction files immediately if not already done
 		if (!this._instructionFilesCheckPromise) {
@@ -2421,27 +2320,7 @@ export class ChatWidget extends Disposable implements IChatWidget {
 		const resource = this.viewModel?.sessionResource;
 		if (this.policyReadOnly) {
 			const message = localize('chatReadOnlyBanner.managedPolicy', "This chat is read-only because your organization requires the new Copilot experience.");
-			if (!resource) {
-				return { message, action: historyStatus?.action };
-			}
-			const hasRequests = this.viewModel?.model.hasRequests;
-			const canMove = hasRequests && this._agentHostService.supportsConversationImport;
-			return {
-				message,
-				action: {
-					label: !hasRequests
-						? localize('chatReadOnlyBanner.newCopilot', "New Copilot Chat")
-						: canMove
-							? localize('chatReadOnlyBanner.continueInCopilot', "Move to Copilot")
-							: localize('chatReadOnlyBanner.continueWithTranscript', "Continue in Copilot"),
-					tooltip: !hasRequests
-						? localize('chatReadOnlyBanner.newDescription', "Start a new Copilot chat with your draft. Nothing will be sent automatically.")
-						: canMove
-							? localize('chatReadOnlyBanner.continueDescription', "Keep your conversation and draft in Copilot, then archive this chat. Nothing will be sent automatically.")
-							: localize('chatReadOnlyBanner.continueWithTranscriptDescription', "Start a new Copilot chat with this conversation attached as context and your draft. This chat stays available. Nothing will be sent automatically."),
-					run: () => this.moveLocalChatToCopilot(resource, 'manual'),
-				},
-			};
+			return { message, action: historyStatus?.action };
 		}
 		if (this.archivedReadOnly && resource) {
 			const archived = getArchivedChatReadOnlyBannerContent(this.archiveActionWording.get(), () => this.restoreArchivedSession(resource));
@@ -2476,64 +2355,20 @@ export class ChatWidget extends Disposable implements IChatWidget {
 			: constObservable(false);
 	}
 
-	/** Moves a Local chat to Copilot, reporting whether it ran on its own or the user chose it. */
-	private moveLocalChatToCopilot(sessionResource: URI, trigger: LocalChatMigrationTrigger): Promise<void> {
-		return this.commandService.executeCommand<void>(CONTINUE_CHAT_IN_COPILOT_ACTION_ID, {
-			$mid: MarshalledId.ChatViewContext, sessionResource, inputUri: this.input.inputUri, trigger,
-		});
-	}
-
 	private updateReadOnlyState(model: IChatModel, archived: boolean, reader: IReader): void {
-		const policyRequired = this.isPolicyRequired(model, reader);
-		this.policyReadOnly = this.isPolicyReadOnly(policyRequired, archived);
+		this.policyReadOnly = this.isPolicyRequired(model, reader);
 		// Archiving makes an Agent Host chat read-only, which restoring its session undoes.
 		this.archivedReadOnly = archived && isAgentHostTarget(getChatSessionType(model.sessionResource));
 		if (this.archivedReadOnly && this.readOnlyBanner) {
 			// The banner labels its restore action with the configured archive wording.
 			this.archiveActionWording.read(reader);
 		}
-		const readOnly = model.isReadOnly.read(reader) || policyRequired || this.archivedReadOnly;
-		this.setReadOnly(readOnly, !policyRequired && !archived && model.isInputBlocked.read(reader), model.historyStatus?.read(reader));
+		const readOnly = model.isReadOnly.read(reader) || this.policyReadOnly || this.archivedReadOnly;
+		this.setReadOnly(readOnly, !this.policyReadOnly && !archived && model.isInputBlocked.read(reader), model.historyStatus?.read(reader));
 	}
 
 	private isPolicyRequired(model: IChatModel, reader: IReader): boolean {
 		return isLocalChatSessionSubjectToManagedPolicy(model.sessionResource, model.initialLocation) && this.policyRequiresAgentHost.read(reader);
-	}
-
-	/**
-	 * An archived chat was already moved, unless the host cannot import history or
-	 * runs on a remote (where earlier moves archived the source before remote import
-	 * was supported); keep offering the manual action there without auto-moving.
-	 */
-	private isPolicyReadOnly(policyRequired: boolean, archived: boolean): boolean {
-		return policyRequired && (!archived || !this._agentHostService.supportsConversationImport || this._agentHostService.clientConnectionKind === AgentHostClientConnectionKind.RemoteExtensionHost);
-	}
-
-	/**
-	 * Reports, once per chat in this view, that a Local chat is offered to be moved because a policy requires Copilot.
-	 * Whether the chat can import its conversation is only known once the host has started, and an offer counts only
-	 * once the user can see it.
-	 */
-	private reportMigrationOffers(model: IChatModel, archived: IObservable<boolean>): IDisposable {
-		return autorun(reader => {
-			const isArchived = archived.read(reader);
-			if (!this._visible.read(reader) || !this.isPolicyReadOnly(this.isPolicyRequired(model, reader), isArchived) || this._agentHostService.initializeResult?.read(reader) === undefined) {
-				return;
-			}
-			const reported = this._reportedMigrationOffers ??= new ResourceSet();
-			if (reported.has(model.sessionResource)) {
-				return;
-			}
-			reported.add(model.sessionResource);
-			logLocalChatMigrationOffered(this.telemetryService, {
-				policyRequired: true,
-				hasRequests: model.hasRequests,
-				archived: isArchived,
-				blockedReason: this._agentHostService.supportsConversationImport ? 'none' : 'importUnsupported',
-				remoteExtensionHost: this._agentHostService.clientConnectionKind === AgentHostClientConnectionKind.RemoteExtensionHost,
-				location: this.viewOptions.isSessionsWindow ? 'agentsWindow' : isIChatViewViewContext(this.viewContext) ? 'panel' : 'editor',
-			});
-		});
 	}
 
 	/**
@@ -3556,7 +3391,6 @@ export class ChatWidget extends Disposable implements IChatWidget {
 		const archived = this.observeSessionArchived(model);
 		if (!this.viewOptions.isSessionsWindow) {
 			this.viewModelDisposables.add(autorun(reader => this.updateReadOnlyState(model, archived.read(reader), reader)));
-			this.viewModelDisposables.add(this.reportMigrationOffers(model, archived));
 		}
 
 		CloudSandboxSessionTrace.get(model)?.record('widgetBound');
@@ -3926,8 +3760,6 @@ export class ChatWidget extends Disposable implements IChatWidget {
 		this._lockedCodingAgentIdContextKey.set(agentId);
 		this._chatIsAgentHostSessionContextKey.set(!!agentHostProviderId);
 		this._chatAgentHostProviderIdContextKey.set(agentHostProviderId ?? '');
-		this._updateAgentHostWorkingDirectoryContextKeys(agentHostProviderId);
-		this._updateFolderPickerDecision();
 		this.renderWelcomeViewContentIfNeeded();
 		// Update capabilities for the locked agent
 		const agent = this.chatAgentService.getAgent(agentId);
@@ -3950,9 +3782,6 @@ export class ChatWidget extends Disposable implements IChatWidget {
 		this._lockedCodingAgentIdContextKey.set('');
 		this._chatIsAgentHostSessionContextKey.set(false);
 		this._chatAgentHostProviderIdContextKey.set('');
-		this._chatAgentHostHasImmutablePrimaryWorkingDirectoryContextKey.set(false);
-		this._chatAgentHostFolderPickerVisibleContextKey.set(false);
-		this._folderPickerDecisionSessionResource = undefined;
 		this._chatSessionSupportsForkContextKey.set(false);
 		this._chatSessionSupportsSideChatContextKey.set(false);
 		this._chatSessionSupportsRenameContextKey.set(false);

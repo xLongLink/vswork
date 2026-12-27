@@ -9,10 +9,8 @@ import './levelUp/levelUp.contribution.js';
 import './planAwareness/chatPlanAwareness.contribution.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { ForkConversationAction } from './actions/chatForkActions.js';
-import { ContinueChatInCopilotAction } from './actions/chatContinueInAction.js';
 import { IChatResponseFileChangesService } from './chatResponseFileChangesService.js';
 import { EditorChatResponseFileChangesService } from './editorChatResponseFileChangesService.js';
 
 registerAction2(ForkConversationAction);
-registerAction2(ContinueChatInCopilotAction);
 registerSingleton(IChatResponseFileChangesService, EditorChatResponseFileChangesService, InstantiationType.Delayed);

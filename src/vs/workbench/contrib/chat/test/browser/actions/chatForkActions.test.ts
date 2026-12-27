@@ -13,18 +13,13 @@ import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js'
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
 import { Range } from '../../../../../../editor/common/core/range.js';
 import { OffsetRange } from '../../../../../../editor/common/core/ranges/offsetRange.js';
-import { IAgentHostConnectionsService } from '../../../../../../platform/agentHost/common/agentHostConnectionsService.js';
-import { IAgentHostService } from '../../../../../../platform/agentHost/common/agentService.js';
 import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
 import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
 import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { INotificationService, IPromptChoice } from '../../../../../../platform/notification/common/notification.js';
 import { TestNotificationService } from '../../../../../../platform/notification/test/common/testNotificationService.js';
-import { IWorkspaceContextService } from '../../../../../../platform/workspace/common/workspace.js';
 import { IWorkbenchEnvironmentService } from '../../../../../services/environment/common/environmentService.js';
-import { IAgentHostSessionWorkingDirectoryResolver } from '../../../browser/agentSessions/agentHost/agentHostSessionWorkingDirectoryResolver.js';
-import { IAgentHostUntitledProvisionalSessionService } from '../../../browser/agentSessions/agentHost/agentHostUntitledProvisionalSessionService.js';
 import { IAgentSessionsService } from '../../../browser/agentSessions/agentSessionsService.js';
 import { captureForkPromptSourceInput, ForkConversationAction, IForkConversationOptions } from '../../../browser/actions/chatForkActions.js';
 import { ChatViewPaneTarget, IChatWidget, IChatWidgetService } from '../../../browser/chat.js';
@@ -105,10 +100,7 @@ suite('ForkConversationAction', () => {
 			slashCommandService, commandService, new class extends mock<IChatAgentService>() { }(),
 			disposables.add(new TestInstantiationService()), new class extends mock<IAgentSessionsService>() { }(),
 			new class extends mock<IChatService>() { }(), configurationService, new class extends mock<IChatWidgetService>() { }(),
-			new class extends mock<IAgentHostService>() { }(), new class extends mock<IAgentHostUntitledProvisionalSessionService>() { }(),
-			new class extends mock<IAgentHostSessionWorkingDirectoryResolver>() { }(), new class extends mock<IWorkspaceContextService>() { }(),
 			new class extends mock<IChatPetService>() { }(), new class extends mock<IWorkbenchEnvironmentService>() { override readonly isSessionsWindow = false; }(),
-			new class extends mock<IAgentHostConnectionsService>() { }(),
 		));
 		assert.deepStrictEqual(forkData?.completionVariants?.map(variant => [variant.label, variant.insertText, variant.argumentHint, variant.executeImmediately, variant.detail ?? forkData?.detail]), [
 			['/fork', '', undefined, true, 'Fork conversation into a new chat session'],
@@ -346,13 +338,8 @@ suite('ForkConversationAction', () => {
 			new class extends mock<IChatService>() { }(),
 			configurationService,
 			new class extends mock<IChatWidgetService>() { }(),
-			new class extends mock<IAgentHostService>() { }(),
-			new class extends mock<IAgentHostUntitledProvisionalSessionService>() { }(),
-			new class extends mock<IAgentHostSessionWorkingDirectoryResolver>() { }(),
-			new class extends mock<IWorkspaceContextService>() { }(),
 			new class extends mock<IChatPetService>() { }(),
 			new class extends mock<IWorkbenchEnvironmentService>() { override readonly isSessionsWindow = false; }(),
-			new class extends mock<IAgentHostConnectionsService>() { }(),
 		));
 		const agentHostResource = URI.parse('agent-host-copilot:/source');
 

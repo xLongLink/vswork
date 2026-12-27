@@ -27,7 +27,7 @@ import {
 	IResourceReadResult,
 	LOCAL_AGENT_HOST_RESOURCE_IDENTITY,
 } from '../../../../platform/agentHost/common/agentHostResourceService.js';
-import { getGlobalConfigurationValue } from '../../../../platform/agentHost/common/agentHostConfigurationSync.js';
+import { getGlobalConfigurationValue } from '../../../../platform/configuration/common/globalConfigurationValue.js';
 import { normalizeRemoteAgentHostAddress } from '../../../../platform/agentHost/common/agentHostUri.js';
 import {
 	ContentEncoding,

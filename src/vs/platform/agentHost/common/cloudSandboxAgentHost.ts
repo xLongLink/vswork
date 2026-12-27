@@ -6,9 +6,6 @@
 // Contracts for connecting to Copilot cloud "sandbox" sessions (agent slug
 // `copilot-developer-cli`), which run the Copilot agent runtime (`copilotd`) inside a Mission
 // Control managed sandbox and speak the Agent Host Protocol over an Azure Web PubSub relay.
-//
-// Like `tunnelAgentHost.ts` / `sshRemoteAgentHost.ts` / `wslRemoteAgentHost.ts`, this describes how
-// to reach an agent host over one transport; it does not define a new kind of agent host.
 
 import { CancellationToken } from '../../../base/common/cancellation.js';
 import { Event } from '../../../base/common/event.js';
@@ -23,16 +20,6 @@ import { SessionModelInfo } from './state/protocol/state.js';
 import { isRetryableMissionControlError, MissionControlErrorMetadata } from '../../github/common/missionControl/missionControlError.js';
 import { CLOUD_SANDBOX_TASK_SCHEME } from './agentHostSessionType.js';
 export { CLOUD_SANDBOX_TASK_SCHEME } from './agentHostSessionType.js';
-
-export const CloudSandboxAutoConnectOnOpenSettingId = 'chat.agentHost.cloudSandbox.autoConnectOnOpen';
-
-export const CloudSandboxSessionFeedEnabledSettingId = 'chat.agentHost.cloudSandbox.sessionFeed.enabled';
-
-/**
- * Configuration key showing the Ports panel of a cloud sandbox in the Agents Window. Disabled by
- * default, because GitHub enables port forwarding per account.
- */
-export const CloudSandboxPortForwardingEnabledSettingId = 'chat.agentHost.cloudSandbox.portForwarding.enabled';
 
 /**
  * Whether cloud sandbox sessions can be created or connected to. A sandbox is reached over the

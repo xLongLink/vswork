@@ -31,20 +31,17 @@ import { IAgentHostEnablementService } from '../../../../../../platform/agentHos
 import { requiresCopilotAgentHost, IManagedSettingsService } from '../../../../../../platform/policy/common/copilotManagedSettings.js';
 import { IsSessionsWindowContext } from '../../../../../common/contextkeys.js';
 import { IChatEntitlementService } from '../../../../../services/chat/common/chatEntitlementService.js';
-import { IAgentSdkSetupService } from '../../../../../services/agentHost/browser/agentSdkSetupService.js';
 import { IChatSessionsService, SessionType } from '../../../common/chatSessionsService.js';
 import { getChatSessionTelemetryContext } from '../../../common/chatService/chatServiceTelemetry.js';
 import { ILanguageModelsService } from '../../../common/languageModels.js';
 import { AgentSessionProviders, AgentSessionTarget, getAgentSessionProvider, getAgentSessionProviderDescription, getAgentSessionProviderIcon, getAgentSessionProviderName, isFirstPartyAgentSessionProvider } from '../../agentSessions/agentSessions.js';
 import { getSessionTypeAvailability, getSessionTypePickerAvailability, getSessionTypeUnavailableDescription, getSessionTypeUnavailableHover, SessionTypeAvailability } from '../../agentSessions/sessionTypeAvailability.js';
-import { hasAgentSdkSetupForSessionType } from '../../agentSessions/agentHost/agentHostSdkSetupNotification.js';
 import { ChatConfiguration, CopilotHarnessIntroductionMode, getCopilotHarnessIntroductionMode, getDefaultNewChatSessionType, isVisibleEditorChatSessionType, recordUserSelectedSessionType } from '../../../common/constants.js';
 import { IChatHarnessSwitchFeedbackSurveyService } from '../../feedbackSurvey/chatHarnessSwitchFeedbackSurveyService.js';
 import { ChatInputPickerActionViewItem, IChatInputPickerOptions } from './chatInputPickerActionItem.js';
 import { ISessionTypePickerDelegate } from '../../chat.js';
 import { IActionProvider } from '../../../../../../base/browser/ui/dropdown/dropdown.js';
 import { ILocalChatAvailabilityService } from '../../../common/localChatAvailability.js';
-
 
 export interface ISessionTypeItem {
 	type: AgentSessionTarget;
@@ -147,18 +144,16 @@ export function getConfiguredSessionTypePickerAvailability(
 	chatSessionsService: IChatSessionsService,
 	chatEntitlementService: IChatEntitlementService,
 	languageModelsService: ILanguageModelsService,
-	agentSdkSetupService: IAgentSdkSetupService,
 	managedSettingsService: IManagedSettingsService,
 ): SessionTypeAvailability {
 	if (type === AgentSessionProviders.Local && requiresCopilotAgentHost(managedSettingsService, configurationService)) {
 		return SessionTypeAvailability.DisabledByPolicy;
 	}
 
-	const hasAgentSdkSetup = hasAgentSdkSetupForSessionType(agentSdkSetupService.setups, type);
 	return getSessionTypePickerAvailability(
 		type,
 		getSessionTypeAvailability(chatSessionsService, chatEntitlementService, languageModelsService, type),
-		hasAgentSdkSetup,
+		false,
 	);
 }
 
@@ -189,7 +184,6 @@ export class SessionTypePickerActionItem extends ChatInputPickerActionViewItem {
 		@IStorageService protected readonly storageService: IStorageService,
 		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService,
 		@IAgentHostEnablementService private readonly agentHostEnablementService: IAgentHostEnablementService,
-		@IAgentSdkSetupService protected readonly agentSdkSetupService: IAgentSdkSetupService,
 		@IChatHarnessSwitchFeedbackSurveyService private readonly harnessSwitchFeedbackSurveyService: IChatHarnessSwitchFeedbackSurveyService,
 		@IManagedSettingsService private readonly managedSettingsService: IManagedSettingsService,
 		@ILocalChatAvailabilityService private readonly localChatAvailabilityService: ILocalChatAvailabilityService,
@@ -207,7 +201,6 @@ export class SessionTypePickerActionItem extends ChatInputPickerActionViewItem {
 						this.chatSessionsService,
 						this.chatEntitlementService,
 						this.languageModelsService,
-						this.agentSdkSetupService,
 						this.managedSettingsService,
 					);
 					actions.push(createSessionTypePickerAction(
@@ -307,7 +300,7 @@ export class SessionTypePickerActionItem extends ChatInputPickerActionViewItem {
 		if (!sessionTypeItem || !this._isSessionTypeEnabled(type) || (type === AgentSessionProviders.Local && requiresCopilotAgentHost(this.managedSettingsService, this.configurationService))) {
 			return undefined;
 		}
-		const availability = getConfiguredSessionTypePickerAvailability(type, this.configurationService, this.chatSessionsService, this.chatEntitlementService, this.languageModelsService, this.agentSdkSetupService, this.managedSettingsService);
+		const availability = getConfiguredSessionTypePickerAvailability(type, this.configurationService, this.chatSessionsService, this.chatEntitlementService, this.languageModelsService, this.managedSettingsService);
 		if (availability !== SessionTypeAvailability.Available) {
 			return undefined;
 		}

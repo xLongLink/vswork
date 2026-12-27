@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CLAUDE_AGENT_PROVIDER_ID, CODEX_AGENT_PROVIDER_ID, COPILOT_CLI_AGENT_PROVIDER_ID } from '../../../../platform/agentHost/common/agent.js';
 import { GeneralShellType } from '../../../../platform/terminal/common/terminal.js';
 import { AiTool, AiToolSignal } from './aiToolUsage.js';
 
@@ -22,16 +21,6 @@ const terminalShellTypes: ReadonlyMap<string, AiTool> = new Map([
  */
 export function getTerminalShellTypeTool(shellType: string | undefined): AiTool | undefined {
 	return shellType ? terminalShellTypes.get(shellType) : undefined;
-}
-
-const agentHostProviders: ReadonlyMap<string, AiTool> = new Map([
-	[CLAUDE_AGENT_PROVIDER_ID, AiTool.ClaudeCode],
-	[CODEX_AGENT_PROVIDER_ID, AiTool.Codex],
-	[COPILOT_CLI_AGENT_PROVIDER_ID, AiTool.Copilot],
-]);
-
-export function getAgentHostProviderTool(provider: string): AiTool | undefined {
-	return agentHostProviders.get(provider);
 }
 
 export const aiToolExtensions: readonly { readonly id: string; readonly tool: AiTool }[] = [

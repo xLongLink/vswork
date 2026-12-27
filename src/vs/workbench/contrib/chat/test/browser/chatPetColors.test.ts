@@ -15,8 +15,6 @@ import { URI } from '../../../../../base/common/uri.js';
 import { mock } from '../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { IAgentHostService } from '../../../../../platform/agentHost/common/agentService.js';
-import { IAgentHostConnectionsService } from '../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
@@ -25,7 +23,6 @@ import { NullLogService } from '../../../../../platform/log/common/log.js';
 import { StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 import { NullTelemetryServiceShape } from '../../../../../platform/telemetry/common/telemetryUtils.js';
 import { TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
-import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { TestChatEntitlementService, TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
@@ -37,8 +34,6 @@ import { ChatPetAppearanceTarget, ChatPetContextKeys, ChatPetService, IChatPetSe
 import { ChatPetAchievementsEditorInput, IChatPetCustomizationEditorOptions } from '../../browser/chatPetAchievementsEditorInput.js';
 import { ChatPetColorsWidget } from '../../browser/chatPetColorsWidget.js';
 import { IChatWidgetService } from '../../browser/chat.js';
-import { IAgentHostSessionWorkingDirectoryResolver } from '../../browser/agentSessions/agentHost/agentHostSessionWorkingDirectoryResolver.js';
-import { IAgentHostUntitledProvisionalSessionService } from '../../browser/agentSessions/agentHost/agentHostUntitledProvisionalSessionService.js';
 import { IAgentSessionsService } from '../../browser/agentSessions/agentSessionsService.js';
 import { ChatSlashCommandsContribution } from '../../browser/chatSlashCommands.js';
 import { getChatPetSpriteSources } from '../../browser/widget/chatPetWidget.js';
@@ -372,13 +367,8 @@ suite('Chat Pet Colors', () => {
 			new class extends mock<IChatService>() { }(),
 			configuration,
 			new class extends mock<IChatWidgetService>() { }(),
-			new class extends mock<IAgentHostService>() { }(),
-			new class extends mock<IAgentHostUntitledProvisionalSessionService>() { }(),
-			new class extends mock<IAgentHostSessionWorkingDirectoryResolver>() { }(),
-			new class extends mock<IWorkspaceContextService>() { }(),
 			createService(),
 			new class extends mock<IWorkbenchEnvironmentService>() { override readonly isSessionsWindow = false; }(),
-			new class extends mock<IAgentHostConnectionsService>() { }(),
 		));
 		const blobby = slashCommands.find(command => command.command === 'blobby');
 		const changeColor = MenuRegistry.getCommand(CHAT_PET_CHANGE_COLOR_COMMAND_ID);

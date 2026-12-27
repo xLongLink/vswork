@@ -36,7 +36,6 @@ import { InMemoryStorageService, IStorageService } from '../../../../../../../pl
 import { ITelemetryService } from '../../../../../../../platform/telemetry/common/telemetry.js';
 import { NullTelemetryService } from '../../../../../../../platform/telemetry/common/telemetryUtils.js';
 import { IWorkspaceContextService } from '../../../../../../../platform/workspace/common/workspace.js';
-import { IAgentSdkSetupService } from '../../../../../../services/agentHost/browser/agentSdkSetupService.js';
 import { ICodexAccountService } from '../../../../../../services/agentHost/browser/codexAccountService.js';
 import { ChatEntitlement, IChatEntitlementService } from '../../../../../../services/chat/common/chatEntitlementService.js';
 import { TestChatEntitlementService, TestContextService } from '../../../../../../test/common/workbenchTestServices.js';
@@ -77,12 +76,10 @@ interface IAvailabilityInputs {
 	/** Whether the harness is gated on a Copilot account. */
 	readonly requiresCopilotSignIn: boolean;
 	readonly entitlement?: ChatEntitlement;
-	/** Agents that advertise a demand-driven SDK setup path. */
-	readonly setupAgents?: readonly string[];
 }
 
 /** Availability for a harness that needs its own models and has none. */
-function getAvailability({ type, requiresCopilotSignIn, entitlement = ChatEntitlement.Unknown, setupAgents = [] }: IAvailabilityInputs): SessionTypeAvailability {
+function getAvailability({ type, requiresCopilotSignIn, entitlement = ChatEntitlement.Unknown }: IAvailabilityInputs): SessionTypeAvailability {
 	const chatSessionsService = new class extends mock<IChatSessionsService>() {
 		override getChatSessionContribution(candidate: string): ResolvedChatSessionsExtensionPoint | undefined {
 			return candidate === type
@@ -115,9 +112,6 @@ function getAvailability({ type, requiresCopilotSignIn, entitlement = ChatEntitl
 			return [];
 		}
 	}();
-	const agentSdkSetupService = new class extends mock<IAgentSdkSetupService>() {
-		override readonly setups = setupAgents.map(agent => ({ agent, download: 'ready' as const }));
-	}();
 
 	return getConfiguredSessionTypePickerAvailability(
 		type,
@@ -125,7 +119,6 @@ function getAvailability({ type, requiresCopilotSignIn, entitlement = ChatEntitl
 		chatSessionsService,
 		entitlementService,
 		languageModelsService,
-		agentSdkSetupService,
 		new NullManagedSettingsService(),
 	);
 }
@@ -237,7 +230,6 @@ suite('SessionTypePickerActionItem', () => {
 		instantiation.stub(IWorkspaceContextService, new TestContextService());
 		instantiation.stub(IChatEntitlementService, new TestChatEntitlementService());
 		instantiation.stub(ILanguageModelsService, { getLanguageModelIds: () => [] });
-		instantiation.stub(IAgentSdkSetupService, { setups: [] });
 		instantiation.stub(ICodexAccountService, { account: { status: 'unknown' } });
 		instantiation.stub(IChatHarnessSwitchFeedbackSurveyService, { prompt: () => { } });
 		const action = instantiation.createInstance(MenuItemAction, { id: 'test.harnessPicker', title: 'Harness' }, undefined, undefined, undefined, undefined);
@@ -377,47 +369,6 @@ suite('SessionTypePickerActionItem', () => {
 
 	test('applies signed-out Agent Host availability in editor chat', () => {
 		assert.strictEqual(getCopilotAvailability(), SessionTypeAvailability.Available);
-	});
-
-	test('a harness whose agent advertises setup stays selectable, so demand-driven discovery can start', () => {
-		const claude = (setupAgents: readonly string[]) => getAvailability({
-			type: SessionType.AgentHostClaude,
-			requiresCopilotSignIn: false,
-			setupAgents,
-		});
-
-		assert.deepStrictEqual({
-			withSetup: claude(['claude']),
-			withoutSetup: claude([]),
-		}, {
-			withSetup: SessionTypeAvailability.Available,
-			withoutSetup: SessionTypeAvailability.NoModels,
-		});
-	});
-
-	test('another agent\'s setup does not unlock this harness', () => {
-		assert.strictEqual(getAvailability({
-			type: SessionType.AgentHostCodex,
-			requiresCopilotSignIn: false,
-			setupAgents: ['claude'],
-		}), SessionTypeAvailability.NoModels);
-	});
-
-	test('a Copilot Free account can initialize Codex without GitHub', () => {
-		assert.strictEqual(getAvailability({
-			type: SessionType.AgentHostCodex,
-			requiresCopilotSignIn: false,
-			entitlement: ChatEntitlement.Free,
-			setupAgents: ['codex'],
-		}), SessionTypeAvailability.Available);
-	});
-
-	test('a signed-out user can initialize Codex without a provider account', () => {
-		assert.strictEqual(getAvailability({
-			type: SessionType.AgentHostCodex,
-			requiresCopilotSignIn: true,
-			setupAgents: ['codex'],
-		}), SessionTypeAvailability.Available);
 	});
 
 	test('creates an available Codex extension action with hover context', () => {

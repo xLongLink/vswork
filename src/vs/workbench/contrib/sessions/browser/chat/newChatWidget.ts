@@ -11,10 +11,10 @@ import { Action, toAction } from '../../../../../base/common/actions.js';
 import { disposableTimeout, raceTimeout } from '../../../../../base/common/async.js';
 import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
 import { isErrorWithActions, toErrorMessage } from '../../../../../base/common/errorMessage.js';
-import { CancellationError, isCancellationError, onUnexpectedError } from '../../../../../base/common/errors.js';
+import { isCancellationError, onUnexpectedError } from '../../../../../base/common/errors.js';
 import { Emitter, Event } from '../../../../../base/common/event.js';
 import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, constObservable, derived, derivedObservableWithCache, disposableObservableValue, IObservable, IReader, observableFromEvent, observableSignal, observableSignalFromEvent, observableValue, waitForState } from '../../../../../base/common/observable.js';
+import { autorun, constObservable, derived, derivedObservableWithCache, IObservable, IReader, observableFromEvent, observableSignal, observableSignalFromEvent, observableValue, waitForState } from '../../../../../base/common/observable.js';
 import { isWeb } from '../../../../../base/common/platform.js';
 import { basename, isEqual } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
@@ -49,9 +49,6 @@ import { IAquariumService, IMountedToggleHandle } from '../aquarium.js';
 import { IWorkspacePickerNewWorktreeOption, IWorkspacePickerNoWorkspaceOption, IWorkspacePickerTrigger, WorkspacePicker } from './sessionWorkspacePicker.js';
 import { NewWorktreeChoice } from './newWorktreeChoice.js';
 import { NewWorktreeCheckbox } from './newWorktreeCheckbox.js';
-import { INewSessionWorktreeSendChoiceProvider, INewSessionWorktreeSendChoiceService, NewSessionWorktreeSendChoice } from './newSessionWorktreeSendChoice.js';
-import { WorktreeSendChoiceTarget } from '../../../chat/browser/agentSessions/worktreeSendChoiceTarget.js';
-import { IChatSubmitRequest, IChatSubmitRequestHandlerService } from '../../../chat/browser/chatSubmitRequestHandlerService.js';
 import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
 import { WebWorkspacePicker } from './webWorkspacePicker.js';
 import { SessionFolderPills } from './sessionFolderPills.js';
@@ -59,7 +56,6 @@ import { IPickedSessionType, IPreferredSessionType } from './sessionTypePicker.j
 import { INewChatComposerInputOptions, NEW_SESSION_PROMPT_PLACEHOLDER } from './newChatComposerInput.js';
 import { SharedChatInputComposer } from './sharedChatInputComposer.js';
 import { getDefaultSessionCreationEnvironment, getEnvironmentWorkspaceProvider, getFolderDevContainerEnvironmentLabel, getPickedSessionCreationEnvironment, getRemoteSessionCreationEnvironment, getSessionCreationEnvironments, ISessionCreationEnvironment, SessionEnvironmentPicker } from './sessionEnvironmentPicker.js';
-import { NoAgentHostEmptyState } from './noAgentHostEmptyState.js';
 import { IChatRequestVariableEntry } from '../../../chat/common/attachments/chatVariableEntries.js';
 import { IAgentHostFilterService } from '../../common/agentHostFilter.js';
 import { IChatViewOptions, INewSessionDraftHost, INewSessionTarget, INewSessionViewOptions } from '../parts/chatView.js';
@@ -67,7 +63,7 @@ import { INewSessionPresentationController } from '../newSessionPresentation.js'
 import { NewChatUserInteraction } from './newChatUserInteraction.js';
 import { WorkspaceSelectionOrigin, ISelectNoWorkspaceOptions, ISelectWorkspaceOptions, WorkspaceSelectionResult } from '../../../../services/sessions/common/workspaceSelection.js';
 import { IRecentSessionWorkspace } from '../../../../services/sessions/common/sessionWorkspaces.js';
-import { ISessionPickerFocusOptions, ISessionPickerVisibility, noSessionPickerVisibility } from '../../common/sessionPickerVisibility.js';
+import { ISessionPickerFocusOptions, ISessionPickerVisibility } from '../../common/sessionPickerVisibility.js';
 import { AGENT_FEEDBACK_NEW_SESSION_RESOURCE, IAgentFeedbackService } from '../agentFeedback.js';
 import { AgentFeedbackState, IAgentFeedback } from '../agentFeedbackModel.js';
 import { buildNewSessionPrompt } from '../agentFeedbackAttachmentEntry.js';
@@ -139,8 +135,8 @@ const CARRIED_CHOICES_CHECK_TIMEOUT = 30_000;
  */
 const MIN_SESSIONS_FOR_FIRST_RUN_NOTICES = 2;
 
-export function shouldShowNewSessionChatTip(hasAgentHost: boolean, foregroundSessionCount: number | undefined): boolean {
-	return hasAgentHost && foregroundSessionCount === 1;
+export function shouldShowNewSessionChatTip(foregroundSessionCount: number | undefined): boolean {
+	return foregroundSessionCount === 1;
 }
 
 const WELCOME_PHRASE_INDEX_STORAGE_KEY = 'agentSessions.newSession.welcomePhraseIndex';
@@ -318,18 +314,7 @@ export class NewChatWidget extends Disposable {
 	private _preferredDevContainerFolderUri: URI | undefined;
 	private _workspaceSelectionCleared = false;
 
-	/**
-	 * The currently mounted no-agent-host empty state, if any. Set by
-	 * {@link _renderEmptyStateGate} while the empty state replaces the
-	 * workspace picker; consulted by {@link focusInput} to route focus to
-	 * the visible heading instead of the (hidden) chat input.
-	 */
-	private readonly _activeEmptyState = this._register(disposableObservableValue<NoAgentHostEmptyState | undefined>(this, undefined));
 	private _workspacePickerRow: HTMLElement | undefined;
-	/** The New Worktree checkbox beside the workspace picker, once rendered. */
-	private _newWorktreeCheckbox: NewWorktreeCheckbox | undefined;
-	/** The drafts whose first request waits while the user is asked where it works. */
-	private readonly _askingWorktreeOnSend = new Set<string>();
 	/** Whether the composer is in an editor window ({@link _inEditorWindow} tells whether it composes as one). */
 	private readonly _inEditorWindowHost: boolean;
 	/** Whether it composes as the Agents window's composer does, while in an editor window: see {@link composesForAllSessions}. */
@@ -401,7 +386,6 @@ export class NewChatWidget extends Disposable {
 		@IStorageService private readonly storageService: IStorageService,
 		@INewSessionComposerService private readonly newSessionComposerService: INewSessionComposerService,
 		@IHoverService private readonly hoverService: IHoverService,
-		@IChatSubmitRequestHandlerService chatSubmitRequestHandlerService: IChatSubmitRequestHandlerService,
 		@ICommandService private readonly commandService: ICommandService,
 		@ISessionComparisonService private readonly sessionComparisonService: ISessionComparisonService,
 		@INotificationService private readonly notificationService: INotificationService,
@@ -409,7 +393,6 @@ export class NewChatWidget extends Disposable {
 		@ILanguageModelsService private readonly languageModelsService: ILanguageModelsService,
 		@ISessionDraftsService private readonly sessionDraftsService: ISessionDraftsService,
 		@IScheduledChatsService private readonly scheduledChatsService: IScheduledChatsService,
-		@INewSessionWorktreeSendChoiceService private readonly worktreeSendChoiceService: INewSessionWorktreeSendChoiceService,
 		@IWorkspaceContextService workspaceContextService: IWorkspaceContextService,
 		@IChatContextPickService private readonly chatContextPickService: IChatContextPickService,
 		@IAgentsModeService private readonly agentsModeService: IAgentsModeService,
@@ -521,7 +504,7 @@ export class NewChatWidget extends Disposable {
 			sessionTypesChanged.read(reader);
 			return this._getWorkspaceOptOutTarget(this._environment.read(reader), this._session.read(reader));
 		});
-		this._environmentPicker = this._register(this.instantiationService.createInstance(SessionEnvironmentPicker, this._environments, this._environment, environment => this._selectEnvironment(environment), environment => this._workspacePicker.getEnvironmentActions(environment), environment => this._getEnvironmentDetail(environment)));
+		this._environmentPicker = this._register(this.instantiationService.createInstance(SessionEnvironmentPicker, this._environments, this._environment, environment => this._selectEnvironment(environment), () => [], environment => this._getEnvironmentDetail(environment)));
 
 		// On web (vscode.dev / insiders.vscode.dev), use {@link WebWorkspacePicker}
 		// which scopes recents to the active host and renders as a bottom
@@ -532,13 +515,6 @@ export class NewChatWidget extends Disposable {
 		this._newWorktreeCheckboxVisible = this._createNewWorktreeCheckboxVisible(this._newWorktree, newWorktreeFolders);
 		this._register(bindNewSessionFolderPickerOffersNewWorktree(this.contextKeyService, newWorktreeFolders));
 		const newWorktree = this._newWorktree;
-		if (newWorktree) {
-			// As its first request is sent in its folder, the draft can be asked to work in a new worktree instead
-			this._register(chatSubmitRequestHandlerService.register({
-				id: 'newSession.worktreeSendChoice',
-				tryHandle: request => this._handleWorktreeSendChoice(request),
-			}));
-		}
 		const PickerCtor = isWeb ? WebWorkspacePicker : WorkspacePicker;
 		this._workspacePicker = this._register(this.instantiationService.createInstance(PickerCtor, {
 			searchWorkspaceTargetDirectly: this.options.newSessionPresentation.searchWorkspaceTargetDirectly,
@@ -828,9 +804,7 @@ export class NewChatWidget extends Disposable {
 		}
 		this._register(this._trackSessionPreparation());
 		this._register(this._trackComparisonSelection(comparisonConfigResolving));
-		this.pickerVisibility = derived(this, reader => this._activeEmptyState.read(reader)
-			? noSessionPickerVisibility
-			: newChatInput.pickerVisibility.visibility.read(reader));
+		this.pickerVisibility = newChatInput.pickerVisibility.visibility;
 		const workspacePickerSelectionChanged = observableSignalFromEvent(this, this._workspacePicker.onDidChangeSelection);
 		const selectedSessionTypeChanged = observableSignalFromEvent(this, this._newChatInput.sessionTypePicker.onDidChangeSelectedPick);
 		this._newChatInput.sessionTypePicker.setSessionWorkspaceFolderSource(derived(this, reader => {
@@ -1185,15 +1159,7 @@ export class NewChatWidget extends Disposable {
 
 		this._renderBackgroundSendStatus(chatWidgetContent);
 		const workspacePickerContainer = dom.append(chatWidgetContent, dom.$('.new-session-workspace-picker-container'));
-		// On web (vscode.dev / insiders.vscode.dev) the workspace picker is
-		// scoped to the currently selected agent host. When no hosts are
-		// known there is nothing for the user to pick, so swap the picker
-		// out for the no-agent-host empty state. On Electron desktop the
-		// regular picker is always functional (the local Copilot provider
-		// is always available) so this branch is web-only.
-		this._register(isWeb
-			? this._renderEmptyStateGate(workspacePickerContainer, chatWidgetContent)
-			: this._renderWorkspacePicker(workspacePickerContainer));
+		this._register(this._renderWorkspacePicker(workspacePickerContainer));
 
 		if (!isWeb) {
 			this._quickChatHeaderPickerHost = dom.append(chatWidgetContent, dom.$('.new-session-quick-chat-header.sessions-workspace-category-picker'));
@@ -1259,9 +1225,8 @@ export class NewChatWidget extends Disposable {
 			() => this.contextKeyService.getContextKeyValue<number>(ChatContextKeys.foregroundSessionCount.key));
 		const tipsEnabled = observableConfigValue<boolean>('chat.tips.enabled', true, this.configurationService);
 		// The composer owns one foreground chat widget itself. Another foreground widget raises the count
-		// above one and suppresses the tip, as does the no-agent-host empty state.
+		// above one and suppresses the tip.
 		const chatTipBanner = this._register(banners.register(NewSessionBannerPriority.Tip, derived(this, reader => tipsEnabled.read(reader) && shouldShowNewSessionChatTip(
-			!this._activeEmptyState.read(reader),
 			foregroundSessionCount.read(reader),
 		))));
 		this._chatTipPresenter.value = this.instantiationService.createInstance(
@@ -1949,108 +1914,6 @@ export class NewChatWidget extends Disposable {
 				this._bindWorktreePlacement(placement, result);
 			}
 		}
-	}
-
-	private _warnNewWorktreeUnavailable(): void {
-		this.notificationService.warn(localize('newChatWidget.newWorktreeUnavailable', "This agent cannot start a session in a new worktree. The new chat works in the folder."));
-	}
-
-	/**
-	 * As the first request of the draft is sent and it would work in its folder, asks the registered provider whether it
-	 * works in a new worktree instead ({@link INewSessionWorktreeSendChoiceService}), while the send waits, and applies the
-	 * answer; the send then goes out once, where chosen. Never where the user chose for the draft, nor with AI features off.
-	 * Returns whether it took the request in place of the send: only one sent again while it asks, as the first is sent.
-	 */
-	private async _handleWorktreeSendChoice(request: IChatSubmitRequest): Promise<boolean> {
-		const session = this._session.get();
-		if (!session || !isEqual(request.sessionResource, session.resource) || !isOnInAgentsMode(ChatConfiguration.EditorWindowEnableWorktree, this.configurationService, this.agentsModeService)) {
-			return false;
-		}
-		if (this._askingWorktreeOnSend.has(session.sessionId)) {
-			return true;
-		}
-		const provider = this.worktreeSendChoiceService.provider.get();
-		const newWorktree = this._newWorktree;
-		const folder = session.workspace.get()?.folders[0]?.root;
-		// Without a control of its own, there is nothing that the provider's question could anchor on
-		if (!provider || !newWorktree || !folder || !this._getWorktreeSendChoiceControl() || isSessionCreated(session) || session.isQuickChat?.get()
-			|| !this.contextKeyService.contextMatchesRules(ChatContextKeys.enabled)
-			|| this._pendingWorktreePlacement.get()
-			|| !newWorktree.isAvailable() || newWorktree.isSelected() || newWorktree.isUserChosen()
-			|| !this._isRecentChatInFolder(provider, folder, session.resource)) {
-			return false;
-		}
-		// Held from the question to the answer applied: the send then goes out once, from the composer.
-		this._askingWorktreeOnSend.add(session.sessionId);
-		try {
-			let choice: NewSessionWorktreeSendChoice | undefined;
-			try {
-				// `undefined` is no answer, such as where the question could not be shown: the request is sent in the folder.
-				choice = await provider.requestSendChoice(session.resource);
-			} catch (error) {
-				// Nothing changed yet: the request is sent in the folder, as it would have been
-				onUnexpectedError(error);
-				return false;
-			}
-			// Only to the draft it asked for: one the user switched from or closed meanwhile is not sent by the composer.
-			const isSourceDraft = () => !this._store.isDisposed && this._session.get()?.sessionId === session.sessionId;
-			if (choice !== 'worktree' || !isSourceDraft()) {
-				return false;
-			}
-			// As the draft is once its agent settled the write, not as the write tells: an agent can take the write without
-			// New Worktree, or reject it after it showed New Worktree. Read as it is, also where it can no longer change.
-			const applied = newWorktree.isAvailable() && await newWorktree.setSelected(true) && newWorktree.getIsolation() === 'worktree';
-			if (applied || !isSourceDraft()) {
-				return false;
-			}
-			if (newWorktree.getIsolation() !== 'folder') {
-				await newWorktree.setSelected(false);
-			}
-			if (!isSourceDraft()) {
-				return false;
-			}
-			// Only in its folder, as its agent tells, is it sent there
-			if (newWorktree.getIsolation() !== 'folder') {
-				// Neither in a new worktree as chosen, nor in its folder: not sent, and the draft is kept for the user.
-				this.notificationService.error(localize('newChatWidget.worktreeSendChoiceFailed', "The request was not sent because the new chat could not be set up to work in a new worktree or in its folder. Your draft was kept."));
-				throw new CancellationError();
-			}
-			this._warnNewWorktreeUnavailable();
-		} finally {
-			this._askingWorktreeOnSend.delete(session.sessionId);
-		}
-		return false;
-	}
-
-	/** Never at the cost of the request: where the provider fails to tell, there is no choice. */
-	private _isRecentChatInFolder(provider: INewSessionWorktreeSendChoiceProvider, folder: URI, draft: URI): boolean {
-		try {
-			return provider.isRecentChatInFolder(folder, draft);
-		} catch (error) {
-			onUnexpectedError(error);
-			return false;
-		}
-	}
-
-	/**
-	 * Marks `element` as the target of the registered provider's callout while the provider asks about the composer's draft
-	 * and `element` is where the composer offers New Worktree now ({@link WorktreeSendChoiceTarget}).
-	 */
-	private _markWorktreeSendChoiceTarget(element: HTMLElement): IDisposable {
-		const draft = derived(this, reader => this._session.read(reader)?.resource);
-		return autorun(reader => {
-			const provider = this.worktreeSendChoiceService.provider.read(reader);
-			if (provider) {
-				reader.store.add(this.instantiationService.createInstance(WorktreeSendChoiceTarget, element, provider, draft, () => this._getWorktreeSendChoiceControl() === element));
-			}
-		});
-	}
-
-	/** Where the composer offers New Worktree: its checkbox while shown, else its workspace picker. */
-	private _getWorktreeSendChoiceControl(): HTMLElement | undefined {
-		const checkbox = this._newWorktreeCheckboxVisible.get() ? this._newWorktreeCheckbox?.element : undefined;
-		const control = checkbox ?? this._workspacePickerRow;
-		return control?.isConnected ? control : undefined;
 	}
 
 	/** Whether `session` works in `folderUri`. */
@@ -3077,11 +2940,10 @@ export class NewChatWidget extends Disposable {
 		], undefined, this._newChatInput.pickerHoverDelegate);
 		const newWorktreeChoice = this._newWorktree;
 		if (newWorktreeChoice) {
-			this._newWorktreeCheckbox = store.add(new NewWorktreeCheckbox(row, { isSelected: () => newWorktreeChoice.isSelected(), setSelected: selected => this._setNewWorktreeByUser(newWorktreeChoice, selected) }, this._newWorktreeCheckboxVisible, reader => {
+			store.add(new NewWorktreeCheckbox(row, { isSelected: () => newWorktreeChoice.isSelected(), setSelected: selected => this._setNewWorktreeByUser(newWorktreeChoice, selected) }, this._newWorktreeCheckboxVisible, reader => {
 				this._environmentWorkspaceChanged.read(reader);
 				this._session.read(reader);
 			}, this.hoverService, this._newChatInput.pickerHoverDelegate));
-			store.add(this._markWorktreeSendChoiceTarget(this._newWorktreeCheckbox.element));
 		}
 		store.add(autorun(reader => {
 			if (canOptOut.read(reader)) {
@@ -3097,7 +2959,6 @@ export class NewChatWidget extends Disposable {
 		const environmentPicker = store.add(new MutableDisposable<ReturnType<SessionEnvironmentPicker['render']>>());
 		const repositoryControlsHost = presentation.repositoryControlsHost;
 		this._workspacePickerRow = row;
-		store.add(this._markWorktreeSendChoiceTarget(row));
 		this._workspaceRepositoryControlsHost = repositoryControlsHost;
 		this._workspaceSessionOptionsHost = sessionOptions;
 		this._renderSessionTypePicker(sessionOptions, false);
@@ -3437,89 +3298,6 @@ export class NewChatWidget extends Disposable {
 
 	openModelComparison(): void {
 		this._newChatInput.modelPicker?.openComparison?.();
-	}
-
-	private _renderEmptyState(container: HTMLElement): IDisposable {
-		this._newChatInput.pickerVisibility.setVisible('workspace', false);
-		const emptyState = this.instantiationService.createInstance(NoAgentHostEmptyState, this.options.showEmptyStateIcon);
-		this._activeEmptyState.set(emptyState, undefined);
-		emptyState.render(container);
-		return toDisposable(() => {
-			if (this._activeEmptyState.get() === emptyState) {
-				this._activeEmptyState.set(undefined, undefined);
-			}
-		});
-	}
-
-	/**
-	 * Web-only: hosts the workspace picker, but swaps it out for the
-	 * no-agent-host empty state once we are *sure* there are no hosts —
-	 * i.e. after a discovery cycle has completed. Rendering the empty
-	 * state before discovery has run would briefly flash it at users who
-	 * actually have hosts that just haven't been discovered yet (e.g.
-	 * cached tunnels resolved on startup). Until then we keep the regular
-	 * workspace picker, which has its own loading affordance.
-	 */
-	private _renderEmptyStateGate(container: HTMLElement, chatWidgetContent: HTMLElement): IDisposable {
-		const store = new DisposableStore();
-		const pickerSlot = dom.append(container, dom.$('.session-workspace-picker-slot'));
-		const stateDisposables = store.add(new MutableDisposable());
-
-		const showPicker = () => {
-			chatWidgetContent.classList.remove('no-agent-host');
-			dom.clearNode(pickerSlot);
-			stateDisposables.value = this._renderWorkspacePicker(pickerSlot);
-		};
-
-		const showEmptyState = () => {
-			chatWidgetContent.classList.add('no-agent-host');
-			dom.clearNode(pickerSlot);
-			stateDisposables.value = this._renderEmptyState(pickerSlot);
-		};
-
-		const filter = this.agentHostFilterService;
-		let hasCompletedDiscovery = filter.hosts.length > 0;
-
-		// If no discovery cycle is in flight or has completed yet, kick one
-		// off so the empty state can resolve in a bounded time. The
-		// `tunnelAgentHost.contribution` already triggers a startup
-		// rediscover, but in the (rare) case the view mounts before the
-		// contribution gets a chance, this prevents the user from being
-		// stuck on a picker that never gets populated.
-		if (!hasCompletedDiscovery && !filter.isDiscovering) {
-			filter.rediscover('automatic');
-		}
-
-		const update = () => {
-			if (hasCompletedDiscovery && !filter.isDiscovering && filter.hosts.length === 0) {
-				showEmptyState();
-			} else {
-				showPicker();
-			}
-		};
-
-		update();
-
-		// `onDidChange` fires when the host list changes — entering or
-		// leaving the empty state if the last host disconnects or the
-		// first host appears.
-		store.add(filter.onDidChange(() => {
-			if (filter.hosts.length > 0) {
-				hasCompletedDiscovery = true;
-			}
-			update();
-		}));
-		// `onDidChangeDiscovering` fires on discovery start *and* end; we
-		// treat any transition out of discovering as having completed at
-		// least one cycle.
-		store.add(filter.onDidChangeDiscovering(() => {
-			if (!filter.isDiscovering) {
-				hasCompletedDiscovery = true;
-			}
-			update();
-		}));
-
-		return store;
 	}
 
 	// --- Send ---
@@ -4062,15 +3840,6 @@ export class NewChatWidget extends Disposable {
 	}
 
 	focusInput(): void {
-		// While the empty state is mounted, the chat input is hidden via
-		// CSS (`.no-agent-host` on `.new-chat-widget-content`) so focusing
-		// it would just send focus to <body>. Land on the empty state's
-		// heading instead so the user has a visible focus target.
-		const emptyState = this._activeEmptyState.get();
-		if (emptyState) {
-			emptyState.focus();
-			return;
-		}
 		this._newChatInput.focus();
 	}
 

@@ -8,7 +8,7 @@ import sinon from 'sinon';
 import { getWindow } from '../../../../../base/browser/dom.js';
 import { isManagedHoverTooltipMarkdownString } from '../../../../../base/browser/ui/hover/hover.js';
 import { getBaseLayerHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegate2.js';
-import { IAction, SubmenuAction, toAction } from '../../../../../base/common/actions.js';
+import { SubmenuAction, toAction } from '../../../../../base/common/actions.js';
 import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
 import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
@@ -35,8 +35,7 @@ import { mainWindow } from '../../../../../base/browser/window.js';
 import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
 import { NullOpenerService } from '../../../../../platform/opener/test/common/nullOpenerService.js';
 import '../../../../../base/browser/ui/codicons/codiconStyles.js';
-import { RemoteAgentHostConnectionStatus, IRemoteAgentHostConnectionInfo, IRemoteAgentHostService, RemoteAgentHostsEnabledSettingId } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
-import { TUNNEL_ADDRESS_PREFIX } from '../../../../../platform/agentHost/common/tunnelAgentHost.js';
+import { RemoteAgentHostConnectionStatus, IRemoteAgentHostService, RemoteAgentHostsEnabledSettingId } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
 import { cloudSandboxAddress } from '../../../../../platform/agentHost/common/cloudSandboxAgentHost.js';
 import { AGENT_HOST_SCHEME, agentHostAuthority } from '../../../../../platform/agentHost/common/agentHostUri.js';
 import { devContainerSamples, devContainerSampleUri, findDevContainerSample } from '../../../../../platform/agentHost/common/devContainerSamples.js';
@@ -2364,8 +2363,6 @@ suite('WorkspacePicker - Environment', () => {
 					'Dev Container Folders',
 					'Work in Repository',
 					'Dev Container Sample',
-					'separator',
-					'Remote',
 				]);
 			}
 		});
@@ -3278,16 +3275,12 @@ suite('WorkspacePicker - Connection Status', () => {
 			const storedRecents = storage.get(STORAGE_KEY_RECENT_WORKSPACES, StorageScope.PROFILE);
 			const picker = createTestablePicker(disposables, providersService, true, {}, undefined, storage);
 			const items = picker.getItems();
-			const remoteItem = items.find(item => item.label === 'Remote');
-			const submenu = remoteItem?.submenuActions?.[0];
 			await picker.select('Browse SSH');
 
 			assert.deepStrictEqual({
 				folderProviders: items.flatMap(item => item.item?.folderUri ? [item.item.providerId] : []),
 				browseLabels: items.filter(item => item.item?.browseActionIndex !== undefined).map(item => item.label),
 				hostLabels: items.filter(item => item.label?.startsWith('Provider ')).map(item => item.label),
-				submenuLabels: submenu instanceof SubmenuAction ? submenu.actions.map(action => action.label) : [],
-				filterLabels: remoteItem?.filterItems?.map(item => item.label) ?? [],
 				selectedProvider: picker.selectedResolved?.providerId,
 				selectedBrowseProviders,
 				recentsUnchanged: storage.get(STORAGE_KEY_RECENT_WORKSPACES, StorageScope.PROFILE) === storedRecents,
@@ -3295,8 +3288,6 @@ suite('WorkspacePicker - Connection Status', () => {
 				folderProviders: [remote.id, local.id],
 				browseLabels: ['Browse SSH'],
 				hostLabels: [],
-				submenuLabels: ['Manage Provider agenthost-remote-1'],
-				filterLabels: ['Manage Provider agenthost-remote-1'],
 				selectedProvider: remote.id,
 				selectedBrowseProviders: [remote.id],
 				recentsUnchanged: true,
@@ -3337,7 +3328,7 @@ suite('WorkspacePicker - Connection Status', () => {
 		});
 	});
 
-	test('hides offline Mission Control workspaces, browse actions and management rows in the unified picker', () => {
+	test('hides offline Mission Control workspaces, and browse actions in the unified picker', () => {
 		const visibility = observableValue('visibility', false);
 		const sessions: ISession[] = [];
 		const environment = createMockProvider('agenthost-mission-control', {
@@ -3372,8 +3363,6 @@ suite('WorkspacePicker - Connection Status', () => {
 			return {
 				workspaces: items.flatMap(item => item.item?.folderUri ? [item.item.providerId] : []),
 				browse: items.filter(item => item.item?.browseActionIndex !== undefined).map(item => item.label),
-				hosts: items.find(item => item.label === 'Remote')?.filterItems?.map(item => item.label) ?? [],
-				hostIcons: items.find(item => item.label === 'Remote')?.filterItems?.map(item => item.group?.icon?.id) ?? [],
 			};
 		};
 		const states = [snapshot()];
@@ -3383,8 +3372,6 @@ suite('WorkspacePicker - Connection Status', () => {
 		states.push(snapshot());
 		const offline = {
 			workspaces: [tunnel.id], browse: ['Browse Tunnel'],
-			hosts: [`Manage ${tunnel.label}`],
-			hostIcons: [Codicon.remote.id],
 		};
 		assert.deepStrictEqual({
 			states, retainedSessions: environment.getSessions().length,
@@ -3392,14 +3379,12 @@ suite('WorkspacePicker - Connection Status', () => {
 		}, {
 			states: [offline, {
 				workspaces: [environment.id, tunnel.id], browse: ['Browse Environment', 'Browse Tunnel'],
-				hosts: [environment, tunnel].map(provider => `Manage ${provider.label}`),
-				hostIcons: [Codicon.remote.id, Codicon.remote.id],
 			}, offline],
 			retainedSessions: 1, recentsUnchanged: true,
 		});
 	});
 
-	test('updates an open workspace picker when environment visibility changes without restarting discovery', () => {
+	test('updates an open workspace picker when environment visibility changes', () => {
 		const visibility = observableValue('visibility', true);
 		const environment = createMockProvider('agenthost-mission-control', {
 			connectionStatus: observableValue('status', RemoteAgentHostConnectionStatus.disconnected),
@@ -3409,22 +3394,18 @@ suite('WorkspacePicker - Connection Status', () => {
 		providersService.setProviders([environment]);
 		let visible = false;
 		let shows = 0;
-		let discoveries = 0;
 		const updates: string[][] = [];
 		const picker = createTestablePicker(disposables, providersService, true, { restoreFromSessions: false }, undefined, undefined, {
 			get isVisible() { return visible; },
 			show: () => { visible = true; shows++; },
 			hide: () => { visible = false; },
 			updateItems: items => { updates.push(items.flatMap(item => item.filterItems?.flatMap(item => item.label ? [item.label] : []) ?? [])); },
-		}, {
-			isDiscovering: false,
-			rediscover: async () => { discoveries++; return true; },
 		});
 		picker.showPicker(false, document.createElement('button'));
 		visibility.set(false, undefined);
 		visibility.set(true, undefined);
-		assert.deepStrictEqual({ shows, discoveries, updates }, {
-			shows: 1, discoveries: 1, updates: [[], [`Manage ${environment.label}`]],
+		assert.deepStrictEqual({ shows, updates }, {
+			shows: 1, updates: [[], []],
 		});
 	});
 
@@ -3478,251 +3459,7 @@ suite('WorkspacePicker - Connection Status', () => {
 		assert.deepStrictEqual({ selected: await selection, folder: picker.selectedFolderUri }, { selected: false, folder: undefined });
 	});
 
-	test('Mission Control rows distinguish host availability from connection status without redundant text', () => {
-		const status = observableValue<RemoteAgentHostConnectionStatus>('status', RemoteAgentHostConnectionStatus.disconnected);
-		const availability = observableValue('availability', 'Online');
-		const provider = createMockProvider('agenthost-mission-control', {
-			connectionStatus: status,
-			hostDescription: availability,
-			remoteAddress: cloudSandboxAddress('environment'),
-			canRemove: false,
-		});
-		providersService.setProviders([provider]);
-		const unified = createTestablePicker(disposables, providersService, true, { restoreFromSessions: false }, undefined, undefined);
-		const rows = () => {
-			const unifiedItem = unified.getItems().find(item => item.label === 'Remote')?.filterItems?.find(item => item.label === `Manage ${provider.label}`);
-			const submenu = unified.getItems().find(item => item.label === 'Remote')?.submenuActions?.[0];
-			const submenuAction: (IAction & { onRemove?: () => void }) | undefined = submenu instanceof SubmenuAction ? submenu.actions.find(action => action.label === `Manage ${provider.label}`) : undefined;
-			return {
-				row: { description: unifiedItem?.description, ariaLabel: unifiedItem?.item?.ariaLabel, onRemove: unifiedItem?.onRemove },
-				submenuOnRemove: submenuAction?.onRemove,
-			};
-		};
-		const states = [rows()];
-		status.set(RemoteAgentHostConnectionStatus.connecting, undefined);
-		states.push(rows());
-		status.set(RemoteAgentHostConnectionStatus.connected, undefined);
-		states.push(rows());
-		status.set(RemoteAgentHostConnectionStatus.reconnecting, undefined);
-		states.push(rows());
-		status.set(RemoteAgentHostConnectionStatus.disconnected, undefined);
-		availability.set('Offline', undefined);
-		states.push(rows());
-		assert.deepStrictEqual(states, ['Online', 'Online · Connecting', 'Online · Connected', 'Online · Reconnecting', 'Offline'].map(description => ({
-			row: { description, ariaLabel: `${provider.label}, ${description}`, onRemove: undefined },
-			submenuOnRemove: undefined,
-		})));
-	});
-
-	test('remote picker hover uses service-owned error metadata independently of provider status', () => {
-		const status = observableValue<RemoteAgentHostConnectionStatus>('status', RemoteAgentHostConnectionStatus.connecting);
-		providersService.setProviders([createMockProvider('agenthost-remote-1', {
-			connectionStatus: status, remoteAddress: 'ssh:host',
-		})]);
-		const picker = createTestablePicker(disposables, providersService, true, {
-			restoreFromSessions: false,
-			remoteConnections: [{ address: 'ssh:host', name: 'Host', status: RemoteAgentHostConnectionStatus.connecting, lastConnectionError: 'Connection refused' }],
-		}, undefined, undefined);
-		const submenu = picker.getItems().find(item => item.label === 'Remote')?.submenuActions?.[0];
-		assert.ok(submenu instanceof SubmenuAction);
-		const action: (IAction & { readonly hoverContent?: string }) | undefined = submenu.actions.find(action => action.label === 'Manage Provider agenthost-remote-1');
-		assert.deepStrictEqual(action?.hoverContent, 'Retrying connection. Last error: Connection refused\n\nAddress: ssh:host');
-	});
-
-	test('shows active session counts for remote providers', () => {
-		const createSession = (status: SessionStatus, isArchived = false): ISession => upcastPartial<ISession>({
-			status: constObservable(status),
-			isArchived: constObservable(isArchived),
-		});
-		const connected = () => observableValue<RemoteAgentHostConnectionStatus>('status', RemoteAgentHostConnectionStatus.connected);
-		const tunnelWithOneSession = createMockProvider('agenthost-tunnel-one', {
-			connectionStatus: connected(),
-			remoteAddress: `${TUNNEL_ADDRESS_PREFIX}one`,
-			getSessions: () => [createSession(SessionStatus.InProgress)],
-		});
-		const tunnelWithTwoSessions = createMockProvider('agenthost-tunnel-two', {
-			connectionStatus: connected(),
-			remoteAddress: `${TUNNEL_ADDRESS_PREFIX}two`,
-			getSessions: () => [
-				createSession(SessionStatus.InProgress),
-				createSession(SessionStatus.NeedsInput),
-				createSession(SessionStatus.Completed),
-				createSession(SessionStatus.InProgress, true),
-			],
-		});
-		const tunnelWithoutActiveSessions = createMockProvider('agenthost-tunnel-idle', {
-			connectionStatus: connected(),
-			remoteAddress: `${TUNNEL_ADDRESS_PREFIX}idle`,
-			getSessions: () => [createSession(SessionStatus.Completed)],
-		});
-		const sshWithActiveSession = createMockProvider('agenthost-ssh', {
-			connectionStatus: connected(),
-			remoteAddress: 'ssh:host',
-			getSessions: () => [createSession(SessionStatus.InProgress)],
-		});
-		const wslWithActiveSessions = createMockProvider('agenthost-wsl', {
-			connectionStatus: connected(),
-			remoteAddress: 'wsl:Ubuntu',
-			getSessions: () => [
-				createSession(SessionStatus.InProgress),
-				createSession(SessionStatus.NeedsInput),
-			],
-		});
-		providersService.setProviders([tunnelWithOneSession, tunnelWithTwoSessions, tunnelWithoutActiveSessions, sshWithActiveSession, wslWithActiveSessions]);
-		const unifiedPicker = createTestablePicker(disposables, providersService, true, { restoreFromSessions: false }, undefined, undefined);
-		const getRemoteItems = (picker: TestablePicker) => picker.getItems()
-			.filter(item => item.label?.startsWith('Provider agenthost-'))
-			.map(item => ({ label: item.label, description: item.description, ariaLabel: item.item?.ariaLabel }));
-		const unifiedRemoteItem = unifiedPicker.getItems().find(item => item.label === 'Remote');
-		const unifiedRemoteActions = unifiedRemoteItem?.submenuActions?.[0];
-
-		assert.deepStrictEqual({
-			unifiedTopLevel: getRemoteItems(unifiedPicker),
-			unifiedListOptions: {
-				submenuPointerIntent: unifiedPicker.getListOptions().submenuPointerIntent,
-				submenuHoverDelay: unifiedPicker.getListOptions().submenuHoverDelay,
-				preserveVerticalPosition: unifiedRemoteItem?.hover?.preserveVerticalPosition,
-				alignToAnchorTop: unifiedRemoteItem?.hover?.alignToAnchorTop,
-				submenuFilter: unifiedRemoteItem?.submenuOptions?.showFilter,
-				submenuFilterPlaceholder: unifiedRemoteItem?.submenuOptions?.filterPlaceholder,
-				submenuFocusFilterOnOpen: unifiedRemoteItem?.submenuOptions?.focusFilterOnOpen,
-				submenuWidth: {
-					min: unifiedRemoteItem?.submenuOptions?.minWidth,
-					max: unifiedRemoteItem?.submenuOptions?.maxWidth,
-				},
-				openSubmenuOnClick: unifiedRemoteItem?.openSubmenuOnClick,
-			},
-			unifiedFilteredRemoteItems: unifiedRemoteItem?.filterItems?.map(item => ({
-				label: item.label,
-				ariaLabel: item.item?.ariaLabel,
-			})),
-			unifiedSubmenu: unifiedRemoteActions instanceof SubmenuAction
-				? unifiedRemoteActions.actions.map(action => ({
-					label: action.label,
-					icon: (action as { icon?: ThemeIcon }).icon?.id,
-				}))
-				: undefined,
-		}, {
-			unifiedTopLevel: [],
-			unifiedListOptions: {
-				submenuPointerIntent: true,
-				submenuHoverDelay: 0,
-				preserveVerticalPosition: true,
-				alignToAnchorTop: true,
-				submenuFilter: true,
-				submenuFilterPlaceholder: 'Search Remote',
-				submenuFocusFilterOnOpen: true,
-				submenuWidth: { min: 180, max: undefined },
-				openSubmenuOnClick: true,
-			},
-			unifiedFilteredRemoteItems: [
-				{ label: 'Manage Provider agenthost-tunnel-one', ariaLabel: 'Provider agenthost-tunnel-one, Online · 1 active session' },
-				{ label: 'Manage Provider agenthost-tunnel-two', ariaLabel: 'Provider agenthost-tunnel-two, Online · 2 active sessions' },
-				{ label: 'Manage Provider agenthost-tunnel-idle', ariaLabel: 'Provider agenthost-tunnel-idle, Online' },
-				{ label: 'Manage Provider agenthost-ssh', ariaLabel: 'Provider agenthost-ssh, Online · 1 active session' },
-				{ label: 'Manage Provider agenthost-wsl', ariaLabel: 'Provider agenthost-wsl, Online · 2 active sessions' },
-			],
-			unifiedSubmenu: [
-				{ label: 'Manage Provider agenthost-tunnel-one', icon: Codicon.remote.id },
-				{ label: 'Manage Provider agenthost-tunnel-two', icon: Codicon.remote.id },
-				{ label: 'Manage Provider agenthost-tunnel-idle', icon: Codicon.remote.id },
-				{ label: 'Manage Provider agenthost-ssh', icon: Codicon.remote.id },
-				{ label: 'Manage Provider agenthost-wsl', icon: Codicon.remote.id },
-			],
-		});
-	});
-
-	test('shows cached remote hosts immediately and refreshes once per fresh picker open', async () => {
-		const deleted = createMockProvider('agenthost-deleted', {
-			connectionStatus: observableValue('status', RemoteAgentHostConnectionStatus.disconnected),
-			remoteAddress: cloudSandboxAddress('deleted'),
-		});
-		const remaining = createMockProvider('agenthost-remaining', {
-			connectionStatus: observableValue('status', RemoteAgentHostConnectionStatus.disconnected),
-			remoteAddress: cloudSandboxAddress('remaining'),
-		});
-		providersService.setProviders([deleted, remaining]);
-		const refreshed = new DeferredPromise<boolean>();
-		let requests = 0;
-		const discoveryReasons: (string | undefined)[] = [];
-		let visible = false;
-		const picker = createTestablePicker(disposables, providersService, true, { restoreFromSessions: false }, undefined, undefined, {
-			get isVisible() { return visible; },
-			show: () => { visible = true; },
-			hide: () => { visible = false; },
-			updateItems: () => { },
-		}, {
-			isDiscovering: false,
-			rediscover: async reason => {
-				requests++;
-				discoveryReasons.push(reason);
-				await refreshed.p;
-				providersService.setProviders([remaining]);
-				return true;
-			},
-		});
-		const anchor = document.createElement('button');
-		const labels = () => picker.getItems().find(item => item.label === 'Remote')?.filterItems?.map(item => item.label);
-		picker.showPicker(false, anchor);
-		const cached = { labels: labels(), requests };
-		picker.showPicker(true, anchor);
-		const rebuiltRequests = requests;
-		await refreshed.complete(true);
-		await timeout(0);
-		const updated = { labels: labels(), visible, requests };
-		picker.showPicker(false, anchor);
-		picker.showPicker(false, anchor);
-		await timeout(0);
-		assert.deepStrictEqual({ cached, rebuiltRequests, updated, reopenedRequests: requests, discoveryReasons }, {
-			cached: { labels: ['Manage Provider agenthost-deleted', 'Manage Provider agenthost-remaining'], requests: 1 },
-			rebuiltRequests: 1,
-			updated: { labels: ['Manage Provider agenthost-remaining'], visible: true, requests: 1 },
-			reopenedRequests: 2,
-			discoveryReasons: ['automatic', 'automatic'],
-		});
-	});
-
-	for (const { name, group, enabled, discovering } of [
-		{ name: 'local-only picker', group: SESSION_WORKSPACE_GROUP_LOCAL, enabled: true, discovering: false },
-		{ name: 'disabled remote hosts', group: undefined, enabled: false, discovering: false },
-		{ name: 'discovery already running', group: SESSION_WORKSPACE_GROUP_REMOTE, enabled: true, discovering: true },
-	]) {
-		test(`does not start host discovery for ${name}`, () => {
-			let requests = 0;
-			const picker = createTestablePicker(disposables, providersService, enabled, { restoreFromSessions: false }, undefined, undefined, undefined, {
-				isDiscovering: discovering,
-				rediscover: async () => { requests++; return true; },
-			});
-			picker.showPicker(false, document.createElement('button'), group);
-			assert.strictEqual(requests, 0);
-		});
-	}
-
-	test('failed host discovery keeps cached providers and reports the refresh failure', async () => {
-		const provider = createMockProvider('agenthost-cached', {
-			connectionStatus: observableValue('status', RemoteAgentHostConnectionStatus.disconnected),
-			remoteAddress: cloudSandboxAddress('cached'),
-		});
-		providersService.setProviders([provider]);
-		const notifications = new class extends TestNotificationService {
-			readonly warnings: string[] = [];
-			override warn(message: Parameters<TestNotificationService['warn']>[0]) {
-				this.warnings.push(String(message));
-				return super.warn(message);
-			}
-		}();
-		const picker = createTestPicker(disposables, providersService, undefined, notifications, WorkspacePicker,
-			undefined, undefined, undefined, { restoreFromSessions: false, configuration: {} },
-			undefined, undefined, undefined, upcastPartial<IAgentHostFilterService>({ isDiscovering: false, rediscover: async () => false }));
-		picker.showPicker(false, document.createElement('button'));
-		await timeout(0);
-		assert.deepStrictEqual({
-			providers: providersService.getProviders().map(provider => provider.id),
-			warnings: notifications.warnings,
-		}, { providers: ['agenthost-cached'], warnings: ['Could not refresh remote hosts. Showing the last known hosts.'] });
-	});
-
-	test('keeps the unified remote submenu open when a provider is removed', () => {
+	test('keeps the picker open when a provider is removed', () => {
 		const firstProvider = createMockProvider('agenthost-remote-1', {
 			connectionStatus: observableValue('status', RemoteAgentHostConnectionStatus.connected),
 			remoteAddress: 'ssh:first',
@@ -3758,20 +3495,16 @@ suite('WorkspacePicker - Connection Status', () => {
 
 		providersService.setProviders([secondProvider]);
 
-		const remoteItem = updates[0]?.find(item => item.label === 'Remote');
-		const submenu = remoteItem?.submenuActions?.[0];
 		assert.deepStrictEqual({
 			showCount,
 			hideCount,
 			updateCount: updates.length,
 			preserveOpenPanel,
-			remoteActions: submenu instanceof SubmenuAction ? submenu.actions.map(action => action.label) : undefined,
 		}, {
 			showCount: 1,
 			hideCount: 0,
 			updateCount: 1,
 			preserveOpenPanel: [true],
-			remoteActions: ['Manage Provider agenthost-remote-2'],
 		});
 	});
 
@@ -3843,7 +3576,7 @@ suite('WorkspacePicker - Connection Status', () => {
 		});
 	});
 
-	test('keeps the unified remote submenu open when session types change while open', () => {
+	test('keeps the picker open when session types change while open', () => {
 		const onDidChangeSessionTypes = disposables.add(new Emitter<void>());
 		const provider = createMockProvider('agenthost-remote-1', {
 			connectionStatus: observableValue('status', RemoteAgentHostConnectionStatus.connected),
@@ -3877,23 +3610,20 @@ suite('WorkspacePicker - Connection Status', () => {
 
 		onDidChangeSessionTypes.fire();
 
-		const remoteItem = updates[0]?.find(item => item.label === 'Remote');
 		assert.deepStrictEqual({
 			showCount,
 			hideCount,
 			updateCount: updates.length,
 			preserveOpenPanel,
-			hasRemoteSubmenu: !!remoteItem?.submenuActions?.length,
 		}, {
 			showCount: 1,
 			hideCount: 0,
 			updateCount: 1,
 			preserveOpenPanel: [true],
-			hasRemoteSubmenu: true,
 		});
 	});
 
-	test('keeps the unified remote submenu open when dev container availability changes while open', async () => {
+	test('keeps the picker open when dev container availability changes while open', async () => {
 		const onDidChangeDevContainerAvailability = disposables.add(new Emitter<void>());
 		const provider = createMockProvider('agenthost-remote-1', {
 			connectionStatus: observableValue('status', RemoteAgentHostConnectionStatus.connected),
@@ -3935,19 +3665,16 @@ suite('WorkspacePicker - Connection Status', () => {
 		onDidChangeDevContainerAvailability.fire();
 		await timeout(80);
 
-		const remoteItem = updates[0]?.find(item => item.label === 'Remote');
 		assert.deepStrictEqual({
 			showCount,
 			hideCount,
 			updateCount: updates.length,
 			preserveOpenPanel,
-			hasRemoteSubmenu: !!remoteItem?.submenuActions?.length,
 		}, {
 			showCount: 1,
 			hideCount: 0,
 			updateCount: 1,
 			preserveOpenPanel: [true],
-			hasRemoteSubmenu: true,
 		});
 	});
 
@@ -8443,7 +8170,7 @@ suite('AutomationsWorkspacePicker', () => {
 		assert.ok(picker instanceof TestAutomationsWorkspacePicker);
 
 		assert.deepStrictEqual(picker.getItems().flatMap(item => item.label ? [item.label] : []), [
-			'Chat', 'remote/project', 'local/project', 'Remote',
+			'Chat', 'remote/project', 'local/project',
 		]);
 	});
 
@@ -9283,11 +9010,10 @@ function createTestablePicker(
 	disposables: DisposableStore,
 	providersService: MockSessionsProvidersService,
 	remoteAgentHostsEnabled = true,
-	options: IWorkspacePickerOptions & { readonly remoteConnections?: readonly IRemoteAgentHostConnectionInfo[] } = {},
+	options: IWorkspacePickerOptions = {},
 	commandService: Partial<ICommandService> = { executeCommand: async () => { } },
 	storageService: IStorageService = disposables.add(new TestStorageService()),
 	actionWidgetService: Partial<IActionWidgetService> = { isVisible: false, hide: () => { }, show: () => { }, updateItems: () => { } },
-	agentHostFilterService: Partial<IAgentHostFilterService> = { isDiscovering: false, rediscover: async () => true },
 ): TestablePicker {
 	const instantiationService = disposables.add(new TestInstantiationService());
 	instantiationService.stub(IActionWidgetService, actionWidgetService);
@@ -9296,8 +9022,6 @@ function createTestablePicker(
 	instantiationService.stub(IKeybindingService, new MockKeybindingService());
 	instantiationService.stub(IUriIdentityService, { extUri });
 	instantiationService.stub(ISessionsProvidersService, providersService);
-	instantiationService.stub(IAgentHostFilterService, agentHostFilterService);
-	instantiationService.stub(IRemoteAgentHostService, { connections: options.remoteConnections ?? [] });
 	instantiationService.stub(IQuickInputService, {});
 	instantiationService.stub(IClipboardService, {});
 	instantiationService.stub(IPreferencesService, {});
@@ -10353,16 +10077,9 @@ suite('WorkspacePicker - Tab discovery', () => {
 
 		picker.selectWorkspaceActions();
 		picker.selectTab(SESSION_WORKSPACE_GROUP_REMOTE);
-		const remoteItem = picker.getItems().find(item => item.label === 'Remote');
-		const remoteActions = remoteItem?.submenuActions?.[0];
 
 		assert.deepStrictEqual({
 			items: picker.getItemLabels(),
-			remoteItems: remoteActions instanceof SubmenuAction ? remoteActions.actions.map(action => ({
-				label: action.label,
-				enabled: action.enabled,
-				removable: typeof (action as { onRemove?: () => void }).onRemove === 'function',
-			})) : undefined,
 		}, {
 			items: [
 				'remote-project',
@@ -10371,10 +10088,6 @@ suite('WorkspacePicker - Tab discovery', () => {
 				'Provider agenthost-menu',
 				'Repository',
 				'Attach Repository',
-				'Remote',
-			],
-			remoteItems: [
-				{ label: 'Manage Provider agenthost-menu', enabled: true, removable: false },
 			],
 		});
 	});

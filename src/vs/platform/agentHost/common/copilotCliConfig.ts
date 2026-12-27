@@ -122,21 +122,6 @@ export const enum CopilotCliConfigKey {
 
 export const CopilotCliVSCodeAssignmentContextKey = 'copilotCliVSCodeAssignmentContext';
 
-// Client setting IDs forwarded into the matching provider-owned root-config keys.
-
-export const AgentHostCustomTerminalToolEnabledSettingId = 'chat.agentHost.customTerminalTool.enabled';
-
-/** Enable VS Code's generated init script for the SDK built-in shell tool. */
-export const AgentHostShellToolInitScriptEnabledSettingId = 'chat.agentHost.shellTool.initScript.enabled';
-
-export const AgentHostCopilotSdkLogLevelSettingId = 'chat.agentHost.copilotSdk.logLevel';
-
-export const AgentHostCopilotRuntimePathSettingId = 'chat.agentHost.copilot.runtimePath';
-
-export const AgentHostCopilotPolicyHelperSettingId = 'chat.agentHost.copilot.policyHelper';
-
-export const AgentHostCopilotPolicyHelperFailureModeSettingId = 'chat.agentHost.copilot.policyHelperFailureMode';
-
 export type CopilotPolicyHelperFailureMode = 'ignore' | 'failClosed';
 
 /** Returns only failure modes supported by the runtime environment contract. */
@@ -162,73 +147,19 @@ export function normalizeCopilotPolicyHelperConfig(value: unknown): ICopilotPoli
 	return { path: value.path, args: value.args ?? [], ...(value.timeoutMs === undefined ? {} : { timeoutMs: value.timeoutMs }) };
 }
 
-export const CopilotClaudeAdvisorEnabledSettingId = 'chat.copilot.claudeAdvisor.enabled';
-
-export const CopilotIndexedSearchEnabledSettingId = 'chat.copilot.indexedSearch.enabled';
-
-export const CopilotSearchSubagentEnabledSettingId = 'chat.copilot.searchSubagent.enabled';
-export const CopilotSearchSubagentGrepNudgeSettingId = 'chat.copilot.searchSubagent.grepNudge.enabled';
 /** Selects the image model offered to Copilot agents, or turns image generation off. */
 export const CopilotImageGenerationModelSettingId = 'chat.copilot.imageGeneration.model';
 /** Legacy boolean setting, migrated to {@link CopilotImageGenerationModelSettingId}. */
 export const CopilotImageGenerationEnabledSettingId = 'chat.copilot.imageGeneration.enabled';
 export const CopilotImageGenerationWatermarkSettingId = 'chat.copilot.imageGeneration.watermark';
 
-export const CopilotSearchSubagentModelSettingId = 'chat.copilot.searchSubagent.model';
-
-export const CopilotExploreAgentEnabledSettingId = 'chat.copilot.exploreAgent.enabled';
-
-export const AgentHostCopilotExecutionSubagentEnabledSettingId = 'chat.agentHost.copilot.executionSubagent.enabled';
-
-export const AgentHostCopilotExecutionSubagentModelSettingId = 'chat.agentHost.copilot.executionSubagent.model';
-
 export const DEFAULT_COPILOT_EXECUTION_SUBAGENT_MODEL = 'gpt-5.6-luna';
-
-export const CopilotLocalIndexEnabledSettingId = 'github.copilot.chat.localIndex.enabled';
-
-export const AgentHostOpus48PromptEnabledSettingId = 'chat.agentHost.opus48Prompt.enabled';
-
-export const CopilotAdaptivePromptCacheVariantSettingId = 'chat.copilot.adaptivePromptCache.variant';
 
 /** The runtime's adaptive Anthropic prompt-cache arms, in the order each phase adds to the previous one. */
 export const copilotAdaptivePromptCacheVariants = ['off', 'ttl_select', 'ttl_select_refresh', 'ttl_select_refresh_keepalive'] as const;
 
-export const CopilotCompactionAtRunEndEnabledSettingId = 'chat.copilot.compactionAtRunEnd.enabled';
-
-export const CopilotContextManagementVariantSettingId = 'chat.copilot.contextManagement.variant';
-
-export const CopilotHydraFusionHistoryScoringEnabledSettingId = 'chat.copilot.hydraFusion.historyScoring.enabled';
-
-export const CopilotProgrammaticToolCallingEnabledSettingId = 'chat.copilot.programmaticToolCalling.enabled';
-
-export const CopilotSecurityReviewSecretDetectionEnabledSettingId = 'chat.copilot.securityReview.secretDetection.enabled';
-
-export const CopilotCodeReviewAgentEnabledSettingId = 'chat.copilot.codeReviewAgent.enabled';
-
-export const AgentHostCopilotProgressUpdatesPromptSettingId = 'chat.agentHost.copilot.progressUpdatesPrompt.enabled';
-
-/**
- * Root config key that hosts before Auto's tiers always came from the Copilot service read to launch the runtime
- * with `DYNAMIC_AUTO_TIERS`. Current hosts always do; clients keep sending `true` so older hosts present Auto the same way.
- */
-export const LegacyDynamicAutoTiersConfigKey = 'dynamicAutoTiers';
-
-export const AgentHostCopilotLocalMemoryEnabledSettingId = 'chat.copilot.memory.local.enabled';
-
-export const AgentHostCopilotMemoryModeSettingId = 'chat.copilot.memory.mode';
-
 export const copilotMemoryModeValues = ['system-prompt', 'user-prompt'] as const;
 export type CopilotMemoryMode = typeof copilotMemoryModeValues[number];
-
-export const CopilotSkillCharBudgetSettingId = 'chat.copilot.skillCharBudget';
-
-export const CopilotAutoModeTierOverrideSettingId = 'github.copilot.chat.autoModeTierOverride';
-
-export const AgentHostCopilotModelCapabilityOverridesSettingId = 'chat.agentHost.copilot.modelCapabilityOverrides';
-
-export const AgentHostCopilotIncludeCoAuthoredBySettingId = 'chat.agentHost.copilot.includeCoAuthoredBy';
-
-export const AgentHostCopilotShellAuthenticationEnabledSettingId = 'chat.agentHost.copilot.shellAuthentication.enabled';
 
 export const copilotSdkLogLevelSettingValues = ['info', 'trace'] as const;
 export type CopilotSdkLogLevelSetting = typeof copilotSdkLogLevelSettingValues[number];

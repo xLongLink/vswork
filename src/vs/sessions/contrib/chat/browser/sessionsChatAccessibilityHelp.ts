@@ -7,7 +7,6 @@ import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js
 import { getActiveElement, isHTMLElement } from '../../../../base/browser/dom.js';
 import { isMacintosh, isWeb } from '../../../../base/common/platform.js';
 import { AccessibleViewProviderId, AccessibleViewType, AccessibleContentProvider } from '../../../../platform/accessibility/browser/accessibleView.js';
-import { getModePickerAccessibilityHelp } from '../../../../workbench/contrib/chat/browser/agentSessions/agentHost/agentHostModePickerPresentation.js';
 import { getBackgroundShellsPillAccessibilityHelp } from '../../../../workbench/contrib/chat/browser/sessionBackgroundShellsControl.js';
 import { getAppWindowScreenshotAccessibilityHelp, getChatInputSessionLinkAccessibilityHelp, getChatResponseStatsAccessibilityHelp, getChatThinkingAccessibilityHelp, getChatViewModeAccessibilityHelp, getModelPickerConfigurationAccessibilityHelp, getSessionFoldersAccessibilityHelp, getSideChatsInSidePaneAccessibilityHelp } from '../../../../workbench/contrib/chat/browser/actions/chatAccessibilityHelp.js';
 import { isResponseSelectionSupported } from '../../../../workbench/contrib/chat/browser/chat.js';
@@ -44,7 +43,7 @@ import { logSettingExperimentTrigger } from '../../../../platform/telemetry/comm
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { IAgentHostFilterService } from '../../../../workbench/contrib/sessions/common/agentHostFilter.js';
 import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
-import { RemoteAgentHostAutoConnectSettingId, RemoteAgentHostsEnabledSettingId } from '../../../../platform/agentHost/common/remoteAgentHostService.js';
+import { RemoteAgentHostsEnabledSettingId } from '../../../../platform/agentHost/common/remoteAgentHostService.js';
 import { IChatEntitlementService } from '../../../../workbench/services/chat/common/chatEntitlementService.js';
 import { areDevContainerSamplesEnabled } from '../../../../workbench/contrib/sessions/common/devContainerAgentHostService.js';
 import { CustomizationMarketplaceConfiguration } from '../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
@@ -102,24 +101,11 @@ export class SessionsChatAccessibilityHelp implements IAccessibleViewImplementat
 			if (!isWeb && configurationService.getValue<boolean>(ChatConfiguration.AppWindowScreenshotsEnabled)) {
 				content.push(getAppWindowScreenshotAccessibilityHelp());
 			}
-			content.push(localize('sessionsChat.remoteConnections.renameHelp', "In the Remote Connections menu, press Tab to reach the name link in the footer, then Enter or Space to rename the shared environment. Enter saves and Escape cancels. Shift+Tab returns to the connection options."));
-			content.push(localize('sessionsChat.remoteConnections.policyHelp', "If GitHub Environments is disabled by your organization, the footer explains the restriction. Press Tab to reach View Setting and Enter to open the managed setting. Shift+Tab returns to the connection options."));
-			content.push(localize('sessionsChat.remoteConnections', "On desktop, the title bar offers Remote Connections. Use Tab to reach the title bar, arrow keys to reach the button, Enter or Space to open it, Up and Down Arrow to choose Off, Dev Tunnels, or GitHub Environments when available, and Enter to select. Escape returns focus to the button. The footer identifies this machine and its connection state."));
-		}
-		if (!accessor.get(IChatEntitlementService).sentiment.hidden
-			&& configurationService.getValue<boolean>('chat.disableAIFeatures') !== true
-			&& configurationService.getValue<boolean>(RemoteAgentHostsEnabledSettingId)) {
-			content.push(localize('sessionsChat.missionControlHosts', "In the workspace picker, choose GitHub Environments. Use the arrow keys to choose an environment and Enter to connect. Tab reaches Refresh Environments. Escape returns to the previous control. Environment options offer Reconnect, Disconnect, and Rename."));
-			content.push(localize('sessionsChat.environmentFolders', "Choose GitHub Environments in the workspace picker to connect to a GitHub environment, then select a folder on that host. The picker starts in the host's home directory. Enter a folder path to browse another location or drive. Use the arrow keys to navigate, Enter to select, and Escape to cancel either picker."));
-			if (isWeb) {
-				content.push(localize('sessionsChat.webMissionControlHosts', "On the web, use Tab to reach the host picker, Enter or Space to open it, and arrow keys and Enter to choose a host, Connect, Disconnect, or Re-discover Hosts. On phones, the Hosts sheet offers Re-discover hosts and Open Connection Information. The {0} setting controls automatic connections.", RemoteAgentHostAutoConnectSettingId));
-			}
 		}
 		content.push(localize('sessionsChat.input', "You are in the chat input. Type a message and press Enter to send it."));
 		content.push(localize('sessionsChat.offlineDraft', "While a cloud sandbox connects, you can read history and compose a draft; Send, mode, and permissions remain unavailable until it is ready. If connecting fails, use Tab to reach Retry in the banner and press Enter or Space. Retry does not send your draft."));
 		content.push(localize('sessionsChat.reopenConversation', "If a conversation cannot be reopened, use Tab to reach Retry in its banner and press Enter or Space."));
 		content.push(localize('sessionsChat.historyRefresh', "If recent messages cannot be loaded, use Tab to reach Refresh in the banner and press Enter or Space to retry loading recorded messages."));
-		content.push(localize('sessionsChat.policyContinuation', "If a conversation is read-only because of your organization's restrictions, use Tab to focus Continue in Copilot in its banner, then press Enter or Space to continue there."));
 		content.push(localize('sessionsChat.harnessSwitchFeedbackSurvey', "Use Shift+Tab to reach a feedback survey above the input. Use Up and Down Arrow to choose an answer, then Enter or Space to submit. Dismiss Survey or Escape closes it."));
 		if (configurationService.getValue<boolean>(NEW_SESSION_WELCOME_PHRASES_SETTING)) {
 			content.push(localize('sessionsChat.welcomeName', "In a new session, the welcome heading is announced when shown. To disable this announcement, set accessibility.verbosity.newSessionWelcome to false. Press Tab to reach Customize Welcome Message beside the welcome heading, or open its context menu{0}. Choose Name to enter a custom name, or clear it to use your GitHub first name when available. Choose Phrases to open the setting where you add or replace welcome phrases, using {1} to position the name.", '<keybinding:editor.action.showContextMenu>', '${name}'));
@@ -135,7 +121,6 @@ export class SessionsChatAccessibilityHelp implements IAccessibleViewImplementat
 				content.push(localize('sessionsChat.responseSelectionMenu', "When you select assistant response text, an action menu appears. Press Tab to focus the menu, use the Up Arrow and Down Arrow keys to move between actions, and press Enter to activate one. Press Escape to dismiss the menu. Ask in a Side Chat opens a question input anchored to the selected text. Quote appends the selection as a blockquote in the chat input when the conversation is interactive. Copy copies the selected text."));
 			}
 		}
-		content.push(getModePickerAccessibilityHelp());
 		content.push(localize('sessionsChat.agentPicker.openFile', "In the Agent picker, use Up and Down Arrow to focus a custom agent, then Tab to reach its Edit or View action. Press Enter or Space to open the agent file without changing the selected agent. Shift+Tab returns to the agent list."));
 		if (!accessor.get(IChatEntitlementService).sentiment.hidden && configurationService.getValue<boolean>('chat.disableAIFeatures') !== true) {
 			content.push(localize('sessionsChat.chatWindow', "Use Open Chat in New Window, or New Window in a chat's Open in context submenu, to open a separate chat window. Its Layout menu arranges chat and editors{0}. Move to Main Window returns the chat to the main window.", '<keybinding:workbench.action.chatWindow.toggleArrangement>'));

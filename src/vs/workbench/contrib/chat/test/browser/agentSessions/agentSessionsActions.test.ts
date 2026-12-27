@@ -50,8 +50,6 @@ import { IChatViewModel } from '../../../common/model/chatViewModel.js';
 import { AGENT_SESSION_MARK_READ_ACTION_ID, AGENT_SESSION_MARK_UNREAD_ACTION_ID } from '../../../../../common/chatSessionCommands.js';
 import { ACTIVE_GROUP, AUX_WINDOW_GROUP, SIDE_GROUP } from '../../../../../services/editor/common/editorService.js';
 import { AGENT_HOST_ENABLED_CONTEXT_KEY } from '../../../../../../platform/agentHost/common/agentHostEnablementService.js';
-import '../../../browser/agentSessions/agentHost/agentHostSettings.contribution.js';
-import '../../../browser/agentSessions/agentHost/agentSessionSettings.contribution.js';
 import { AICustomizationManagementCommands } from '../../../common/aiCustomizationWorkspaceService.js';
 
 suite('AgentSessionsActions', () => {
@@ -120,7 +118,7 @@ suite('AgentSessionsActions', () => {
 			disposables.add(registerAction2(action));
 		}
 		// The menu is shared, so other windows' entries (for example the Agents window's Mark as Read) may be registered too.
-		const ownCommands = new Set([...actions.map(action => new action().desc.id), 'workbench.action.chat.openAgentHostSettings', 'workbench.action.chat.openAgentSessionSettings']);
+		const ownCommands = new Set<string>(actions.map(action => new action().desc.id));
 		// Menus render the navigation group first.
 		const groupRank = (group: string | undefined) => group === 'navigation' ? 0 : 1;
 		const evaluate = (isSessionsWindow: boolean, providerId = 'local-agent-host') => {
@@ -144,10 +142,7 @@ suite('AgentSessionsActions', () => {
 				'navigation@2.3: workbench.action.chat.openSessionInNewWindow',
 				'navigation@6: agentSession.openCustomizations.sessionsList',
 				'1_state@5: workbench.action.chat.markAllAgentSessionsRead',
-				'4_manage@2.5: workbench.action.chat.openAgentHostSettings',
-				'4_manage@2.6: workbench.action.chat.openAgentSessionSettings',
 			],
-			// Host and session settings only target the local host.
 			remote: [
 				'navigation@2.1: workbench.action.chat.openSessionInEditorGroup',
 				'navigation@2.2: workbench.action.chat.openSessionInNewEditorGroup',
@@ -162,14 +157,13 @@ suite('AgentSessionsActions', () => {
 
 	test('disables single-session actions while the shared sessions list has several rows selected', () => {
 		disposables.add(registerAction2(OpenSessionsListItemCustomizationsAction));
-		for (const id of ['agentSession.openCustomizations.sessionsList', 'workbench.action.chat.openAgentSessionSettings']) {
-			const precondition = MenuRegistry.getMenuItems(MenuId.SessionItemContextMenu).filter(isIMenuItem).find(item => item.command.id === id)?.command.precondition;
-			// The legacy Chat view key can be inherited as stale from a parent context.
-			const enabled = (multiSelection: boolean, staleLegacyMultiSelection: boolean) => !!precondition?.evaluate({
-				getValue: <T>(key: string) => ({ [ChatContextKeys.enabled.key]: true, [AGENT_HOST_ENABLED_CONTEXT_KEY.key]: true, 'sessionItem.isMultiSelection': multiSelection, [ChatContextKeys.hasMultipleAgentSessionsSelected.key]: staleLegacyMultiSelection } as Record<string, boolean>)[key] as T | undefined,
-			});
-			assert.deepStrictEqual({ id, single: enabled(false, false), singleWithStaleLegacy: enabled(false, true), multiple: enabled(true, false) }, { id, single: true, singleWithStaleLegacy: true, multiple: false });
-		}
+		const id = 'agentSession.openCustomizations.sessionsList';
+		const precondition = MenuRegistry.getMenuItems(MenuId.SessionItemContextMenu).filter(isIMenuItem).find(item => item.command.id === id)?.command.precondition;
+		// The legacy Chat view key can be inherited as stale from a parent context.
+		const enabled = (multiSelection: boolean, staleLegacyMultiSelection: boolean) => !!precondition?.evaluate({
+			getValue: <T>(key: string) => ({ [ChatContextKeys.enabled.key]: true, [AGENT_HOST_ENABLED_CONTEXT_KEY.key]: true, 'sessionItem.isMultiSelection': multiSelection, [ChatContextKeys.hasMultipleAgentSessionsSelected.key]: staleLegacyMultiSelection } as Record<string, boolean>)[key] as T | undefined,
+		});
+		assert.deepStrictEqual({ id, single: enabled(false, false), singleWithStaleLegacy: enabled(false, true), multiple: enabled(true, false) }, { id, single: true, singleWithStaleLegacy: true, multiple: false });
 	});
 
 	test('keeps disabling the Chat view Open Customizations action for several legacy rows', () => {

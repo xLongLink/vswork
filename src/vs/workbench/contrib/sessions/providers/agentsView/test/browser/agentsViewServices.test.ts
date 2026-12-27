@@ -48,7 +48,6 @@ import { SessionsListNotification } from '../../../../browser/views/sessionsList
 import { SessionStorageCleanupNotice } from '../../../../browser/views/sessionStorageCleanupNotice.js';
 import { ResponseSelectionSideChatController } from '../../../../../chat/browser/responseSelectionSideChatController.js';
 import { ISessionChatPillsDebugService } from '../../../../browser/chat/sessionChatInputToolbarDebug.js';
-import { INewSessionWorktreeSendChoiceService } from '../../../../browser/chat/newSessionWorktreeSendChoice.js';
 // What an editor window registers for its sessions: the shared editor-window services and the Agents view's
 import '../../../../browser/editorWindow/editorWindowSessions.contribution.js';
 import '../../browser/agentsViewProviders.contribution.js';
@@ -106,7 +105,7 @@ function editorWindowSessionsSingletons(): readonly (IEditorWindowSessionsSingle
 	return [
 		...getEditorWindowSessionsSingletons(),
 		// Registered by their modules, which the Agents window loads too
-		...[ISessionAttentionService, INewSessionWorktreeSendChoiceService, ISessionsViewLocator, IAutomationService, IAutomationRunner].map(id => {
+		...[ISessionAttentionService, ISessionsViewLocator, IAutomationService, IAutomationRunner].map(id => {
 			const { ctor, staticArguments } = registered.find(([candidate]) => candidate === id)![1];
 			return { id, ctor, staticArguments };
 		}),

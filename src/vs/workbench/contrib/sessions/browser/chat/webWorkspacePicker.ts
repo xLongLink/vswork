@@ -13,7 +13,6 @@ import { localize } from '../../../../../nls.js';
 import { IActionWidgetService } from '../../../../../platform/actionWidget/browser/actionWidget.js';
 import { ActionListItemKind, IActionListItem } from '../../../../../platform/actionWidget/browser/actionList.js';
 import { IMenuService } from '../../../../../platform/actions/common/actions.js';
-import { IRemoteAgentHostService } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
 import { ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
@@ -66,7 +65,6 @@ export class WebWorkspacePicker extends WorkspacePicker {
 		@IUriIdentityService uriIdentityService: IUriIdentityService,
 		@ISessionsProvidersService sessionsProvidersService: ISessionsProvidersService,
 		@ISessionsRecentWorkspacesService recentWorkspacesService: ISessionsRecentWorkspacesService,
-		@IRemoteAgentHostService remoteAgentHostService: IRemoteAgentHostService,
 		@IConfigurationService configurationService: IConfigurationService,
 		@ICommandService commandService: ICommandService,
 		@IMenuService menuService: IMenuService,
@@ -99,7 +97,6 @@ export class WebWorkspacePicker extends WorkspacePicker {
 			uriIdentityService,
 			sessionsProvidersService,
 			recentWorkspacesService,
-			remoteAgentHostService,
 			configurationService,
 			commandService,
 			menuService,
@@ -113,7 +110,6 @@ export class WebWorkspacePicker extends WorkspacePicker {
 			contextMenuService,
 			fileService,
 			dialogService,
-			_agentHostFilterService,
 			progressService,
 			sessionWorkspacesService,
 			labelService,

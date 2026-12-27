@@ -11,29 +11,20 @@ import { Emitter, Event } from '../../../../../../base/common/event.js';
 import { IDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
 import { autorun, constObservable, observableValue } from '../../../../../../base/common/observable.js';
 import { URI } from '../../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { LanguageFeaturesService } from '../../../../../../editor/common/services/languageFeaturesService.js';
-import { USUAL_WORD_SEPARATORS } from '../../../../../../editor/common/core/wordHelper.js';
-import { createTextModel } from '../../../../../../editor/test/common/testTextModel.js';
+import { upcastPartial } from '../../../../../../base/test/common/mock.js';
 import { ContextKeyService } from '../../../../../../platform/contextkey/browser/contextKeyService.js';
-import { ContextKeyExpr, IContextKey, RawContextKey } from '../../../../../../platform/contextkey/common/contextkey.js';
+import { IContextKey, RawContextKey } from '../../../../../../platform/contextkey/common/contextkey.js';
 import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IConfigurationValue } from '../../../../../../platform/configuration/common/configuration.js';
 import { Registry } from '../../../../../../platform/registry/common/platform.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
 import { runWithFakedTimers } from '../../../../../../base/test/common/timeTravelScheduler.js';
-import { applyCodexAgentHostPreference, ChatSessionsService } from '../../../browser/chatSessions/chatSessions.contribution.js';
+import { ChatSessionsService } from '../../../browser/chatSessions/chatSessions.contribution.js';
 import { commitChatSession } from '../../../browser/chatSessions/chatSessionCommit.js';
-import { ChatSessionOptionsMap, ChatSessionRefreshReason, ChatSessionStatus, ChatSessionsExtensions, IAsyncChatSessionActivationRegistry, IChatSession, IChatSessionHistoryItem, IChatSessionItem, IChatSessionItemController, IChatSessionItemsDelta, IChatSessionOptionsChangeEvent, IChatSessionsExtensionPoint, IChatSessionsService, ReadonlyChatSessionOptionsMap, SessionType } from '../../../common/chatSessionsService.js';
+import { ChatSessionOptionsMap, ChatSessionRefreshReason, ChatSessionStatus, ChatSessionsExtensions, IAsyncChatSessionActivationRegistry, IChatSession, IChatSessionHistoryItem, IChatSessionItem, IChatSessionItemController, IChatSessionItemsDelta, IChatSessionOptionsChangeEvent, IChatSessionsExtensionPoint, IChatSessionsService, ReadonlyChatSessionOptionsMap } from '../../../common/chatSessionsService.js';
 import { IChatSideChatOrigin } from '../../../common/chatSideChatService.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
-import { AGENT_HOST_ENABLED_CONTEXT_KEY } from '../../../../../../platform/agentHost/common/agentHostEnablementService.js';
-import { AgentHostCodexAgentEnabledSettingId, CodexPreferAgentHostEditorSettingId, GITHUB_COPILOT_PROTECTED_RESOURCE, GITHUB_REPO_PROTECTED_RESOURCE, protectedResourcesRequireGitHubCopilotSignIn } from '../../../../../../platform/agentHost/common/agentService.js';
+import { GITHUB_COPILOT_PROTECTED_RESOURCE, GITHUB_REPO_PROTECTED_RESOURCE, protectedResourcesRequireGitHubCopilotSignIn } from '../../../../../../platform/agentHost/common/agent.js';
 import { ProtectedResourceMetadata } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
-import { IAgentHostConnectionsService } from '../../../../../../platform/agentHost/common/agentHostConnectionsService.js';
-import { IsSessionsWindowContext } from '../../../../../common/contextkeys.js';
-import { ICloudSandboxApiService } from '../../../../../../platform/agentHost/common/cloudSandboxAgentHost.js';
 import { IChatService } from '../../../common/chatService/chatService.js';
 import { IChatWidget, IChatWidgetService } from '../../../browser/chat.js';
 import { IChatViewHostService } from '../../../browser/chatViewHost.js';
@@ -42,133 +33,6 @@ import { IChatEditingSession } from '../../../common/editing/chatEditingService.
 import { IChatModel, IInputModel, ISerializableChatModelInputState } from '../../../common/model/chatModel.js';
 import { IChatArtifacts, IChatArtifactsService } from '../../../common/tools/chatArtifactsService.js';
 import { IChatTodoListService } from '../../../common/tools/chatTodoListService.js';
-import { CloudSandboxSessionHandler } from '../../../browser/remoteAgentHost/cloudSandboxSessionHandler.js';
-import { ReadOnlyChatSession } from '../../../browser/remoteAgentHost/cloudSandboxReadOnlySessionHandler.js';
-import { AgentHostInputCompletions } from '../../../browser/widget/input/editor/agentHostInputCompletions.js';
-import { IAgentHostUntitledProvisionalSessionService } from '../../../browser/agentSessions/agentHost/agentHostUntitledProvisionalSessionService.js';
-import { MockChatWidgetService } from '../widget/mockChatWidget.js';
-import { LegacyCopilotSandboxMigration } from '../../../browser/chatSessions/legacyCopilotSandboxMigration.js';
-import { TestDialogService } from '../../../../../../platform/dialogs/test/common/testDialogService.js';
-import { COPILOT_SANDBOX_ENABLED_KEY, NullManagedSettingsService } from '../../../../../../platform/policy/common/copilotManagedSettings.js';
-import { AgentSandboxSettingId } from '../../../../../../platform/sandbox/common/settings.js';
-import { OperatingSystem } from '../../../../../../base/common/platform.js';
-import { AccountPolicyGateState } from '../../../../../services/policies/common/accountPolicyService.js';
-import { IRemoteAgentService } from '../../../../../services/remote/common/remoteAgentService.js';
-import { IRemoteAgentEnvironment } from '../../../../../../platform/remote/common/remoteAgentEnvironment.js';
-import { InMemoryStorageService } from '../../../../../../platform/storage/common/storage.js';
-
-suite('Legacy Copilot CLI sandbox migration', () => {
-	const store = ensureNoDisposablesAreLeakedInTestSuite();
-
-	const legacyKey = 'github.copilot.chat.cli.sandbox.enabled';
-	const currentKey = AgentSandboxSettingId.AgentSandboxEnabled;
-
-	function setupMigration(legacy: string, choice?: 'on' | 'off', os = OperatingSystem.Linux, configuration = new TestConfigurationService()) {
-		void configuration.setUserConfiguration(legacyKey, legacy);
-		const managed = new class extends NullManagedSettingsService {
-			enforced = false;
-			override getManagedSettingValue(key: string) { return key === COPILOT_SANDBOX_ENABLED_KEY && this.enforced ? true : undefined; }
-		}();
-		const migration = new LegacyCopilotSandboxMigration(configuration, managed, {
-			_serviceBrand: undefined, gateInfo: { state: AccountPolicyGateState.Inactive }, onDidChangeGateInfo: Event.None, whenInitialized: async () => { },
-		}, new TestDialogService(undefined, { result: choice }), upcastPartial<IRemoteAgentService>({
-			getConnection: () => upcastPartial({}),
-			getRawEnvironment: async () => upcastPartial<IRemoteAgentEnvironment>({ os }),
-		}), store.add(new InMemoryStorageService()));
-		return { migration, configuration, managed };
-	}
-
-	test('shares one decision across concurrent sends and remembers either explicit choice', async () => {
-		for (const choice of ['on', 'off'] as const) {
-			const { migration, configuration } = setupMigration('allowNetwork', choice, OperatingSystem.Macintosh, new class extends TestConfigurationService {
-				override updateValue(key: string, value: string) { return this.setUserConfiguration(key, value); }
-			}());
-			const first = migration.checkBeforeSend();
-			assert.strictEqual(first, migration.checkBeforeSend());
-			assert.deepStrictEqual([await first, configuration.getValue(currentKey), migration.checkBeforeSend()], [true, choice, undefined]);
-			await configuration.setUserConfiguration(currentKey, undefined);
-			assert.strictEqual(migration.checkBeforeSend(), undefined, 'resetting the newer setting does not re-open migration');
-		}
-	});
-
-	test('a policy-provided off is a decision, not an unset default', () => {
-		const configuration = new class extends TestConfigurationService {
-			override inspect<T>(key: string): IConfigurationValue<T> {
-				return key === currentKey ? { policyValue: super.getValue<T>('test.policy') } : super.inspect(key);
-			}
-		}({ 'test.policy': 'off' });
-		assert.strictEqual(setupMigration('on', 'on', OperatingSystem.Linux, configuration).migration.checkBeforeSend(), undefined);
-	});
-
-	test('cancel blocks this send without deciding for the next one', async () => {
-		const { migration, configuration } = setupMigration('on');
-		assert.deepStrictEqual([await migration.checkBeforeSend(), await migration.checkBeforeSend(), configuration.getValue(currentKey)], [false, false, undefined]);
-	});
-
-	test('an explicit newer setting or a managed sandbox floor wins, including during migration', async () => {
-		const { migration, configuration, managed } = setupMigration('on', 'on');
-		const pending = migration.checkBeforeSend();
-		managed.enforced = true;
-		assert.deepStrictEqual([await pending, migration.checkBeforeSend(), configuration.getValue(currentKey)], [true, undefined, undefined]);
-		managed.enforced = false;
-		await configuration.setUserConfiguration(currentKey, 'off');
-		assert.strictEqual(migration.checkBeforeSend(), undefined);
-	});
-
-	test('does not migrate a legacy opt-out or a Windows host', async () => {
-		const windows = setupMigration('on', 'on', OperatingSystem.Windows);
-		assert.deepStrictEqual([setupMigration('off').migration.checkBeforeSend(), await windows.migration.checkBeforeSend(), windows.configuration.getValue(currentKey)], [undefined, true, undefined]);
-	});
-});
-
-suite('Codex Agent Host preference', () => {
-
-	const store = ensureNoDisposablesAreLeakedInTestSuite();
-
-	function isCodexExtensionHostAvailable(options: {
-		agentHostEnabled: boolean;
-		codexAgentEnabled: boolean;
-		isSessionsWindow: boolean;
-		preferAgentHost: boolean;
-	}): boolean {
-		const configurationService = new TestConfigurationService({
-			[AgentHostCodexAgentEnabledSettingId]: options.codexAgentEnabled,
-			[CodexPreferAgentHostEditorSettingId]: options.preferAgentHost,
-		});
-		const contextKeyService = store.add(new ContextKeyService(configurationService));
-		AGENT_HOST_ENABLED_CONTEXT_KEY.bindTo(contextKeyService).set(options.agentHostEnabled);
-		IsSessionsWindowContext.bindTo(contextKeyService).set(options.isSessionsWindow);
-
-		const contribution = applyCodexAgentHostPreference({
-			type: SessionType.Codex,
-			name: 'codex',
-			displayName: 'Codex',
-			description: '',
-		});
-		const when = ContextKeyExpr.deserialize(contribution.when);
-		return !!when && contextKeyService.contextMatchesRules(when);
-	}
-
-	test('never surfaces extension-host Codex in the Agents window and replaces it when preferred in the editor', () => {
-		assert.deepStrictEqual({
-			agentsWindowPreferred: isCodexExtensionHostAvailable({ agentHostEnabled: true, codexAgentEnabled: true, isSessionsWindow: true, preferAgentHost: true }),
-			agentsWindowNotPreferred: isCodexExtensionHostAvailable({ agentHostEnabled: true, codexAgentEnabled: true, isSessionsWindow: true, preferAgentHost: false }),
-			agentsWindowAgentHostDisabled: isCodexExtensionHostAvailable({ agentHostEnabled: false, codexAgentEnabled: false, isSessionsWindow: true, preferAgentHost: false }),
-			editorWindowPreferred: isCodexExtensionHostAvailable({ agentHostEnabled: true, codexAgentEnabled: true, isSessionsWindow: false, preferAgentHost: true }),
-			editorWindowNotPreferred: isCodexExtensionHostAvailable({ agentHostEnabled: true, codexAgentEnabled: true, isSessionsWindow: false, preferAgentHost: false }),
-			agentHostDisabled: isCodexExtensionHostAvailable({ agentHostEnabled: false, codexAgentEnabled: true, isSessionsWindow: false, preferAgentHost: true }),
-			codexAgentDisabled: isCodexExtensionHostAvailable({ agentHostEnabled: true, codexAgentEnabled: false, isSessionsWindow: false, preferAgentHost: true }),
-		}, {
-			agentsWindowPreferred: false,
-			agentsWindowNotPreferred: false,
-			agentsWindowAgentHostDisabled: false,
-			editorWindowPreferred: false,
-			editorWindowNotPreferred: true,
-			agentHostDisabled: true,
-			codexAgentDisabled: true,
-		});
-	});
-});
 
 suite.skip('ChatSessionsService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -264,53 +128,6 @@ suite.skip('ChatSessionsService', () => {
 			const input = '   Check [](file:///test.js)   ';
 			const result = callExtractFileNameFromLink(input);
 			assert.strictEqual(result, '   Check test.js   ');
-		});
-	});
-});
-
-suite('ChatSessionsService - input completion triggers', () => {
-	const store = ensureNoDisposablesAreLeakedInTestSuite();
-
-	test('refreshes task-scheme completion registration without replacing content and ignores stale trigger loads', async () => {
-		const instantiationService = store.add(workbenchInstantiationService(undefined, store));
-		const service = store.add(instantiationService.createInstance(ChatSessionsService));
-		const changed = store.add(new Emitter<void>());
-		const languageFeatures = new LanguageFeaturesService();
-		const model = store.add(createTextModel('@', null, undefined, URI.from({ scheme: Schemas.vscodeChatInput, path: '/task' })));
-		let characters: readonly string[] = [];
-		let pending: Promise<readonly string[]> | undefined;
-		const registration = store.add(service.registerChatSessionContentProvider('cloud-sandbox-task', {
-			provideChatSessionContent: async () => { throw new Error('Completion registration must not open a conversation.'); },
-			provideChatInputCompletionTriggerCharacters: () => pending ?? Promise.resolve(characters),
-			onDidChangeChatInputCompletionTriggerCharacters: changed.event,
-		}));
-		store.add(new AgentHostInputCompletions(languageFeatures, new MockChatWidgetService(), service, new TestConfigurationService(),
-			upcastPartial<IAgentHostConnectionsService>({ resolveSessionResource: () => undefined }),
-			upcastPartial<IAgentHostUntitledProvisionalSessionService>({ get: () => undefined })));
-		const triggers = () => languageFeatures.completionProvider.ordered(model).map(provider => provider.triggerCharacters);
-		await timeout(0);
-		const initial = triggers();
-		characters = ['@'];
-		changed.fire();
-		await timeout(0);
-		const acquired = triggers();
-		const obsolete = new DeferredPromise<readonly string[]>();
-		pending = obsolete.p;
-		changed.fire();
-		pending = undefined;
-		characters = ['#', '/'];
-		changed.fire();
-		await timeout(0);
-		await obsolete.complete(['$']);
-		await timeout(0);
-		const replaced = triggers();
-		registration.dispose();
-		changed.fire();
-		await timeout(0);
-		// Besides the characters the host announces, the provider triggers on the characters that end a word.
-		const registered = (...announced: string[]) => [...new Set([...announced, ...USUAL_WORD_SEPARATORS])];
-		assert.deepStrictEqual({ initial, acquired, replaced, removed: triggers() }, {
-			initial: [], acquired: [registered('@')], replaced: [registered('#', '/')], removed: [],
 		});
 	});
 });
@@ -2120,59 +1937,6 @@ suite('ChatSessionsService - lightweight history reads', () => {
 			first: history,
 			second: history,
 			counters: { provided: 2, disposed: 2 },
-		});
-	});
-
-	test('a concurrent sandbox history preview cannot dispose the conversation being retained for an editor', async () => {
-		const type = 'history-sandbox';
-		const resource = URI.from({ scheme: type, path: '/session-1' });
-		const historyReady = new DeferredPromise<void>();
-		const bothReaders = new DeferredPromise<void>();
-		let historyReads = 0;
-		let provided = 0;
-		instantiationService.stub(IChatService, new class extends mock<IChatService>() {
-			override readonly onDidSubmitRequest = Event.None;
-			override setSessionTitle(): void { }
-		}());
-		instantiationService.stub(ICloudSandboxApiService, new class extends mock<ICloudSandboxApiService>() {
-			override async getSessionHistory() { historyReads++; await historyReady.p; return undefined; }
-			override invalidateSessionHistory(): void { }
-		}());
-		const handler = store.add(instantiationService.createInstance(CloudSandboxSessionHandler, {
-			taskId: 'task', agentId: 'test', connectionAuthority: 'test',
-		}));
-		store.add(service.registerChatSessionContribution({ type, name: type, displayName: type, description: '' }));
-		store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: (resource, token) => {
-				if (++provided === 2) {
-					void bothReaders.complete();
-				}
-				return handler.provideChatSessionContent(resource, token);
-			},
-		}));
-		const preview = service.getChatSessionHistory(resource, CancellationToken.None);
-		const opening = service.getOrCreateChatSession(resource, CancellationToken.None);
-		await bothReaders.p;
-		await historyReady.complete();
-		const [history, session] = await Promise.all([preview, opening]);
-		let disposed = false;
-		store.add(session.onWillDispose(() => disposed = true));
-		const live = store.add(new ReadOnlyChatSession(resource, [
-			{ type: 'request', id: 'live', prompt: 'Live history', participant: 'test' },
-		], 'Live title', constObservable(false)));
-		let liveDisposed = false;
-		store.add(live.onWillDispose(() => liveDisposed = true));
-		handler.setLiveProvider({ provideChatSessionContent: async () => live });
-		await timeout(0);
-		const promoted = {
-			history: session.history, readOnly: session.isReadOnly?.get(), disposed, liveDisposed,
-			retained: session === await service.getOrCreateChatSession(resource, CancellationToken.None),
-		};
-		session.dispose();
-		assert.deepStrictEqual({ history, historyReads, provided, promoted, disposed, liveDisposed }, {
-			history: [], historyReads: 1, provided: 2,
-			promoted: { history: live.history, readOnly: false, disposed: false, liveDisposed: false, retained: true },
-			disposed: true, liveDisposed: true,
 		});
 	});
 

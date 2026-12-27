@@ -3,10 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { encodeHex, VSBuffer } from '../../../base/common/buffer.js';
+import { decodeHex, encodeHex, VSBuffer } from '../../../base/common/buffer.js';
 import { isEqualAuthority } from '../../../base/common/resources.js';
 import { IRemoteAgentHostEntry, RemoteAgentHostEntryType } from './remoteAgentHostService.js';
-import { parseSSHRemoteAuthority } from './sshRemoteAgentHost.js';
 
 export interface IRemoteAgentHostTrustAuthorities {
 	/** Primary `vscode-remote` authority used for persisting and matching trust. */
@@ -185,4 +184,51 @@ export function sshAuthorityString(host: { readonly hostName: string; readonly u
 
 	const json = JSON.stringify(obj);
 	return encodeHex(VSBuffer.fromString(json));
+}
+
+interface ISSHRemoteAuthority {
+	readonly hostName: string;
+	readonly user?: string;
+	readonly port?: number;
+}
+
+/** Parses the plain or hex-encoded authority used by Remote - SSH. */
+function parseSSHRemoteAuthority(remoteAuthority: string): ISSHRemoteAuthority | undefined {
+	if (!remoteAuthority.startsWith('ssh-remote+')) {
+		return undefined;
+	}
+	const host = remoteAuthority.slice('ssh-remote+'.length);
+	return host ? readSSHAuthorityObject(host) ?? parseSSHHostString(host) : undefined;
+}
+
+function readSSHAuthorityObject(host: string): ISSHRemoteAuthority | undefined {
+	try {
+		const value: { hostName?: unknown; user?: unknown; port?: unknown } = JSON.parse(decodeHex(host).toString());
+		if (typeof value?.hostName !== 'string' || !value.hostName) {
+			return undefined;
+		}
+		return {
+			hostName: value.hostName,
+			user: typeof value.user === 'string' && value.user ? value.user : undefined,
+			port: typeof value.port === 'number' ? value.port : undefined,
+		};
+	} catch {
+		// Plain host names are not hex-encoded JSON.
+		return undefined;
+	}
+}
+
+/** Mirrors `HostInfo.fromString` of Remote - SSH. An address with more than one colon is an IPv6 address. */
+function parseSSHHostString(host: string): ISSHRemoteAuthority {
+	const { user, address = host } = /^(?:(?<user>.*)@)?(?<address>.+?)$/.exec(host)?.groups ?? {};
+	const toPort = (port: string | undefined) => port ? parseInt(port, 10) : undefined;
+	const bracketed = /^\[(?<hostName>.+?)\](?::(?<port>\d+))?$/.exec(address)?.groups;
+	if (bracketed) {
+		return { hostName: bracketed.hostName, user: user || undefined, port: toPort(bracketed.port) };
+	}
+	if (address.indexOf(':') !== address.lastIndexOf(':')) {
+		return { hostName: address, user: user || undefined };
+	}
+	const withPort = /^(?<hostName>.+?)(?::(?<port>\d+))?$/.exec(address)?.groups;
+	return { hostName: withPort?.hostName ?? address, user: user || undefined, port: toPort(withPort?.port) };
 }

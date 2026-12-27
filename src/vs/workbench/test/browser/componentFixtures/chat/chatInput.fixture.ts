@@ -187,12 +187,6 @@ function sandboxPlaceholderOptions(enabled: boolean): ChatInputFixtureOptions {
 
 const copilotHarnessModels = sampleModels.map(model => ({ ...model, metadata: { ...model.metadata, targetChatSessionType: SessionType.AgentHostCopilot } }));
 
-const combinedPickerOptions: ChatInputFixtureOptions = {
-	agentHostSessionConfig: { ...copilotHarnessSessionConfig, values: { mode: 'autopilot', autoApprove: 'autoApprove' } },
-	combinedModePermissionsPicker: true,
-	models: shortNameModels.map(model => ({ ...model, metadata: { ...model.metadata, targetChatSessionType: SessionType.AgentHostCopilot } })),
-};
-
 const copilotIntroductionOptions: ChatInputFixtureOptions = {
 	agentHostSessionConfig: copilotHarnessSessionConfig,
 	models: copilotHarnessModels,
@@ -249,24 +243,6 @@ export default defineThemedFixtureGroup({ path: 'chat/input/' }, {
 		labels: { kind: 'screenshot', blocksCi: true },
 		expectedVisualDescriptions: ['The editor chat input shows compact picker controls as 12-pixel codicons centered with equal padding inside matching 22-pixel square controls, aligned with the expanded toolbar height.'],
 		render: context => renderChatInput(context, { models: sampleModels, width: 180 })
-	}),
-	CopilotHarnessCompactPickers: defineComponentFixture({
-		labels: { kind: 'screenshot', blocksCi: true },
-		expectedVisualDescriptions: ['The editor chat input renders the real Copilot Agent Host mode and permissions pickers in compact state. Each compact icon is centered with equal padding inside a 22-pixel square control.'],
-		render: context => renderChatInput(context, { agentHostSessionConfig: copilotHarnessSessionConfig, width: 500, resizeWidths: [180] }),
-	}),
-	CopilotHarnessCombinedPickers: defineComponentFixture({
-		virtualTime: { enabled: false },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: context => renderChatInput(context, combinedPickerOptions),
-	}),
-	CopilotHarnessCombinedCompactPickers: defineComponentFixture({
-		virtualTime: { enabled: false },
-		render: context => renderChatInput(context, {
-			...combinedPickerOptions,
-			width: 500,
-			resizeWidths: [180],
-		}),
 	}),
 	WithArtifacts: defineComponentFixture({ render: context => renderChatInput(context, { artifacts: sampleArtifacts }) }),
 	// The notice/input seam, the subject of #330483. Driven through the real
