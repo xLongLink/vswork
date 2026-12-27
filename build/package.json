@@ -2,12 +2,6 @@
   "name": "code-oss-dev-build",
   "version": "1.0.0",
   "packageManager": "bun@1.5.0",
-  "nativeBuild": {
-    "runtime": "node",
-    "disturl": "https://nodejs.org/dist",
-    "buildFromSource": true,
-    "forceProcessConfig": true
-  },
   "license": "MIT",
   "devDependencies": {
     "@azure/identity": "^4.13.1",
