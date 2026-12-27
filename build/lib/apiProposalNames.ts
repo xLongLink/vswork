@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import fs from 'fs';
-import glob from 'glob';
 import os from 'os';
 import path from 'path';
 
@@ -53,7 +52,7 @@ const registry = 'src/vs/platform/extensions/common/extensionsApiProposals.ts';
 
 export function writeApiProposalNames(): void {
 	const existing = fs.existsSync(registry) ? fs.readFileSync(registry, 'utf8') : '';
-	const contents = generateApiProposalNames(glob.sync(apiProposalNamesSource), existing.match(/\r?\n/)?.[0] ?? os.EOL);
+	const contents = generateApiProposalNames(fs.globSync(apiProposalNamesSource), existing.match(/\r?\n/)?.[0] ?? os.EOL);
 	if (contents !== existing) {
 		fs.mkdirSync(path.dirname(registry), { recursive: true });
 		fs.writeFileSync(registry, contents);
@@ -64,7 +63,8 @@ export function checkApiProposalNames(repoRoot: string): void {
 	const declarationsPath = path.join(repoRoot, 'src', 'vscode-dts');
 	// Globs allow missing directories, but validation must not silently accept missing inputs.
 	fs.readdirSync(declarationsPath);
-	const proposalFiles = glob.sync(apiProposalNamesSource, { cwd: repoRoot, absolute: true })
+	const proposalFiles = fs.globSync(apiProposalNamesSource, { cwd: repoRoot })
+		.map(file => path.resolve(repoRoot, file))
 		.filter(filePath => getApiProposalName(filePath) !== undefined)
 		.sort();
 

@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import fs from 'fs';
-import glob from 'glob';
 import path from 'path';
 import * as jsoncParser from 'jsonc-parser';
 import minimatch from 'minimatch';
@@ -96,8 +95,13 @@ function addGitDependency(extensionPath: string, entries: Map<string, string>) {
 	// node_modules/<dependency> inside the extension. Only the package's own files are
 	// packaged: its dependencies (e.g. build-time node-addon-api) can be nested in it.
 	const dependencyFolder = findPackageFolder(extensionPath, dependency);
-	for (const localPath of glob.sync(path.join(dependencyFolder, '**'), { nodir: true, dot: true, ignore: path.join(dependencyFolder, 'node_modules', '**') })) {
-		const filePath = path.join('node_modules', dependency, path.relative(dependencyFolder, localPath));
+	for (const entry of fs.readdirSync(dependencyFolder, { recursive: true, withFileTypes: true })) {
+		const localPath = path.join(entry.parentPath, entry.name);
+		const relative = path.relative(dependencyFolder, localPath);
+		if (!entry.isFile() || relative.startsWith(`node_modules${path.sep}`)) {
+			continue;
+		}
+		const filePath = path.join('node_modules', dependency, relative);
 		// Exclude non-.node files from build directories to avoid timestamp-sensitive
 		// artifacts (e.g. Makefile) that break macOS universal builds due to SHA mismatches.
 		const parts = filePath.split(path.sep);
