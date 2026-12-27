@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import { existsSync } from 'node:fs';
-import { stat } from 'node:fs/promises';
 import path from 'node:path';
 import esbuild from 'esbuild';
 import { BuildLifecycle } from '../../build/lib/buildEvents.ts';
+import { watchBuild } from '../../build/lib/watchBuild.ts';
 
 export interface RunConfig {
 	readonly srcDir: string;
@@ -82,75 +82,24 @@ export async function runBuild(
 		...(config.additionalOptions || {}),
 	};
 
-	const isWatch = args.indexOf('--watch') >= 0;
-	if (isWatch) {
-		await watchWithParcel(
-			resolvedOptions,
-			config.srcDir,
-			config.additionalWatchPaths ?? [],
-			config.beforeBuild,
-			() => didBuild?.(outdir),
-		);
+	const build = async () => {
+		await buildOnce(resolvedOptions, config.beforeBuild, () => didBuild?.(outdir));
+	};
+	if (args.includes('--watch')) {
+		const source = path.resolve(config.srcDir);
+		const output = path.resolve(resolvedOptions.outdir ?? outdir);
+		await watchBuild(source, build, (file, root) => {
+			if (file === output || file.startsWith(output + path.sep)) {
+				return false;
+			}
+			return root !== source || !path.relative(root, file).split(path.sep).some(part => part === 'dist' || part === 'out');
+		}, config.additionalWatchPaths);
 	} else {
 		try {
-			await buildOnce(resolvedOptions, config.beforeBuild, () => didBuild?.(outdir));
+			await build();
 		} catch (error) {
 			console.error(error);
 			process.exitCode = 1;
 		}
 	}
-}
-
-// We use @parcel/watcher as it has much lower cpu usage when idle compared to esbuild's watch mode
-async function watchWithParcel(
-	options: esbuild.BuildOptions,
-	srcDir: string,
-	additionalWatchPaths: readonly string[],
-	beforeBuild?: () => Promise<unknown> | unknown,
-	didBuild?: () => Promise<unknown> | unknown,
-): Promise<void> {
-	let debounce: ReturnType<typeof setTimeout> | undefined;
-	const rebuild = () => {
-		if (debounce) {
-			clearTimeout(debounce);
-		}
-		debounce = setTimeout(async () => {
-			try {
-				// Also instead of retaining the esbuild context, we are re-running the entire build on each change.
-				// This reduces memory usage since most projects don't need to be re-built often.
-				await buildOnce(options, beforeBuild, didBuild);
-			} catch (error) {
-				console.error('[watch] build error:', error);
-			}
-		}, 100);
-	};
-
-	const watcher = await import('@parcel/watcher');
-	const ignoredOutputPaths: string[] = [];
-	if (options.outdir) {
-		const outdirGlob = options.outdir.replace(/\\/g, '/').replace(/\/$/, '');
-		ignoredOutputPaths.push(outdirGlob, `${outdirGlob}/**`);
-	}
-
-	const subscribe = async (watchPath: string, ignore: readonly string[]) => {
-		const watchPathStat = await stat(watchPath);
-		const watchedFile = watchPathStat.isDirectory() ? undefined : path.resolve(watchPath);
-		const watchRoot = watchedFile ? path.dirname(watchedFile) : watchPath;
-		return watcher.subscribe(watchRoot, (error, events) => {
-			if (error) {
-				console.error('[watch] watcher error:', error);
-				return;
-			}
-			if (!watchedFile || events.some(event => path.resolve(event.path) === watchedFile)) {
-				rebuild();
-			}
-		}, {
-			ignore: [...ignore, path.resolve(watchRoot, 'node_modules'), path.resolve(watchRoot, '.git')],
-		});
-	};
-	await Promise.all([
-		subscribe(srcDir, ['**/node_modules/**', '**/dist/**', '**/out/**', ...ignoredOutputPaths]),
-		...additionalWatchPaths.map(watchPath => subscribe(watchPath, ignoredOutputPaths)),
-	]);
-	rebuild();
 }

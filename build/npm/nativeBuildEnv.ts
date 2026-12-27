@@ -114,11 +114,18 @@ export function getNativeBuildEnv(config?: NativeBuildConfig): NodeJS.ProcessEnv
  */
 export const headerOverlayDir = path.join(import.meta.dirname, 'headers');
 
-export function nodeGypPath(root: string): string {
+export function nodeGypArgs(root: string): string[] {
 	const local = path.join(root, 'node_modules/node-gyp/bin/node-gyp.js');
 	if (fs.existsSync(local)) {
-		return local;
+		return [local];
+	}
+	if (process.env.npm_config_node_gyp) {
+		return [process.env.npm_config_node_gyp];
 	}
 	// The cloud sandbox prepares headers before the first workspace install.
-	return process.env.npm_config_node_gyp ?? path.resolve(process.execPath, '../../lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js');
+	const version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).devDependencies?.['node-gyp'];
+	if (!/^\d+\.\d+\.\d+$/.test(version)) {
+		throw new Error('package.json must pin node-gyp for native setup.');
+	}
+	return ['x', '--bun', `node-gyp@${version}`];
 }

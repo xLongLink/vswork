@@ -39,13 +39,13 @@ async function withFakeNodeGyp(plan: string, fn: (script: string, runs: () => st
 
 suite('installNodeGypHeaders', () => {
 	test('runs node-gyp install once when it succeeds', () => withFakeNodeGyp('ok', async (script, runs) => {
-		await installNodeGypHeaders(script, 'https://nodejs.org/dist', '24.22.1', { retryDelaysMs: [0, 0], log: () => { } });
+		await installNodeGypHeaders([script], 'https://nodejs.org/dist', '24.22.1', { retryDelaysMs: [0, 0], log: () => { } });
 		assert.deepStrictEqual(runs(), ['install --ensure --dist-url https://nodejs.org/dist 24.22.1']);
 	}));
 
 	test('retries a failed install', () => withFakeNodeGyp('fail,fail,ok', async (script, runs) => {
 		const messages: string[] = [];
-		await installNodeGypHeaders(script, 'https://electronjs.org/headers', '43.8.3', { retryDelaysMs: [0, 0], log: m => messages.push(m) });
+		await installNodeGypHeaders([script], 'https://electronjs.org/headers', '43.8.3', { retryDelaysMs: [0, 0], log: m => messages.push(m) });
 		assert.strictEqual(runs().length, 3);
 		assert.strictEqual(messages.length, 2);
 		assert.match(messages[0], /43\.8\.3 headers from https:\/\/electronjs\.org\/headers failed \(attempt 1 of 3\): exit code 1/);
@@ -53,14 +53,14 @@ suite('installNodeGypHeaders', () => {
 
 	test('kills and retries a stalled install', () => withFakeNodeGyp('hang,ok', async (script, runs) => {
 		const messages: string[] = [];
-		await installNodeGypHeaders(script, 'https://nodejs.org/dist', '24.22.1', { timeoutMs: 500, retryDelaysMs: [0], log: m => messages.push(m) });
+		await installNodeGypHeaders([script], 'https://nodejs.org/dist', '24.22.1', { timeoutMs: 500, retryDelaysMs: [0], log: m => messages.push(m) });
 		assert.strictEqual(runs().length, 2);
 		assert.match(messages[0], /attempt 1 of 2\): timed out after 0\.5 s/);
 	}));
 
 	test('throws once every attempt fails', () => withFakeNodeGyp('fail', async (script, runs) => {
 		await assert.rejects(
-			() => installNodeGypHeaders(script, 'https://nodejs.org/dist', '24.22.1', { retryDelaysMs: [0, 0], log: () => { } }),
+			() => installNodeGypHeaders([script], 'https://nodejs.org/dist', '24.22.1', { retryDelaysMs: [0, 0], log: () => { } }),
 			/failed \(attempt 3 of 3\): exit code 1/);
 		assert.strictEqual(runs().length, 3);
 	}));

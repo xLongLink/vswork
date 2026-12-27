@@ -65,9 +65,9 @@ async function acquireSetupLock(lockFile: string): Promise<() => void> {
 	}
 }
 
-function setupFingerprint(runtimeVersion: string): string {
+function setupFingerprint(): string {
 	const hash = createHash('sha256')
-		.update(JSON.stringify([process.env.GITHUB_ENVIRONMENT_ID, runtimeVersion, process.arch, getPinnedBunVersion(root)]));
+		.update(JSON.stringify([process.env.GITHUB_ENVIRONMENT_ID, process.arch, getPinnedBunVersion(root)]));
 	for (const file of [
 		'build/lib/toolchain.ts', 'build/npm/cloudSandbox.ts', 'build/npm/cloudSandboxSetup.ts', 'build/npm/preinstall.ts',
 	]) {
@@ -98,30 +98,26 @@ function hasElectronHeaders(): boolean {
 }
 
 if (isCloudSandbox()) {
-	// Serialize across checkouts too: Node downloads and OS packages are shared by the sandbox.
+	// Bun downloads and OS packages are shared across checkouts.
 	const directory = path.join(os.homedir(), '.local/share/vscode-cloud-sandbox');
 	fs.mkdirSync(directory, { recursive: true });
 	const release = await acquireSetupLock(path.join(directory, 'setup.lock'));
 	try {
 		const stateFile = path.join(root, '.build/cloud-sandbox-setup');
-		let fingerprint = setupFingerprint(process.versions.bun ?? process.versions.node);
+		const fingerprint = setupFingerprint();
 		const completed = fs.existsSync(stateFile)
 			&& fs.readFileSync(stateFile, 'utf8') === fingerprint
 			&& hasElectronHeaders();
-		const runtime = completed ? process.execPath : prepareCloudSandbox()!;
-		const env = { ...process.env, PATH: `${path.dirname(runtime)}${path.delimiter}${process.env.PATH ?? ''}` };
 		if (!completed) {
-			prepareCloudSandboxBun({ env });
-			if (runtime !== process.execPath) {
-				fingerprint = setupFingerprint(execFileSync(runtime, ['--version'], { encoding: 'utf8' }).trim().replace(/^v/, ''));
-			}
+			prepareCloudSandbox();
 		}
+		const runtime = prepareCloudSandboxBun()!;
 		// These limits belong to processes, not the cached checkout setup.
 		const agentPid = process.argv[2] === '--agent-pid' ? Number(process.argv[3]) : process.ppid;
 		raiseCloudSandboxFileLimit(agentPid);
 		raiseCloudSandboxFileLimit(process.pid);
 		if (!completed) {
-			execFileSync(runtime, ['build/npm/preinstall.ts'], { cwd: root, stdio: 'inherit', env });
+			execFileSync(runtime, ['build/npm/preinstall.ts'], { cwd: root, stdio: 'inherit' });
 			fs.mkdirSync(path.dirname(stateFile), { recursive: true });
 			fs.writeFileSync(stateFile, fingerprint);
 		}
