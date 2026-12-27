@@ -1,19 +1,19 @@
 /* SPDX-License-Identifier: MIT */
 
-import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { $ } from 'bun';
 import { readFileSync } from 'node:fs';
 import { workspaceMembers, separateRoots } from '../npm/dirs.ts';
 import { getElectronVersion } from '../lib/electronVersion.ts';
 
-const inputs = execFileSync('git', ['ls-files', '-s', '-z', '--',
+const paths = [
 	'*package.json', '*bun.lock', '*bunfig.toml', '*.npmrc',
 	'*.patch', 'build/npm', 'build/checksums', 'build/lib/electron*', 'build/lib/toolchain.ts',
 	'build/docker/bun.Dockerfile', 'build/docker/bunImage.ts', 'build/ci/installKey.ts'
-], { encoding: 'utf8' });
+];
+const inputs = await $`git ls-files -s -z -- ${paths}`.text();
 
 const { packageManager } = JSON.parse(readFileSync('package.json', 'utf8'));
-const hashes = new Map(['root', ...separateRoots].map(name => [name, createHash('sha256').update(`${process.versions.bun}:${packageManager}:${name}\0`)]));
+const hashes = new Map(['root', ...separateRoots].map(name => [name, new Bun.CryptoHasher('sha256').update(`${Bun.version}:${packageManager}:${name}\0`)]));
 const manifests = new Set(workspaceMembers.map(dir => dir ? `${dir}/package.json` : 'package.json'));
 for (const entry of inputs.split('\0').filter(Boolean)) {
 	const file = entry.slice(entry.indexOf('\t') + 1);
