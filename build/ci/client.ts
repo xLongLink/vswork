@@ -29,9 +29,9 @@ if (previous.size && (await file('out/date').exists()) && [...previous.keys()].e
 		}
 	}
 	console.log(`Updating ${changed.length} client files`);
-	await applyIncrementalClientChanges(process.cwd(), 'out', changed, 'esbuild');
+	await applyIncrementalClientChanges(process.cwd(), 'out', changed);
 	await write('out/date', getGitCommitDate());
 } else {
-	await $`bun run transpile-client-esbuild`;
+	await $`bun run transpile-client`;
 }
 await write(manifest, JSON.stringify([...current]));

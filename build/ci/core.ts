@@ -2,8 +2,7 @@
 
 import path from 'node:path';
 import { checkApiProposalNames } from '../lib/apiProposalNames.ts';
-import { writeISODate } from '../lib/date.ts';
-import { runEsbuildBundle, runEsbuildTranspile } from '../lib/esbuild.ts';
+import { runEsbuildBundle, runClientTranspile } from '../lib/esbuild.ts';
 import { buildExtensionMedia } from '../lib/extensionMedia.ts';
 import { getVersion } from '../lib/getVersion.ts';
 import { copyCodicons } from '../lib/prepareClient.ts';
@@ -17,18 +16,16 @@ const steps = {
 		const { packageNonNativeExtensions } = await import('../lib/extensions.ts');
 		await packageNonNativeExtensions();
 		await buildExtensionMedia(false, '.build/extensions');
-		await writeISODate('out-build')();
 	},
 	typecheck: () => spawnTsgo(path.join(root, 'src/tsconfig.json'), { taskName: 'tsgo-typecheck', noEmit: true }),
-	transpile: () => runEsbuildTranspile('out-build', false),
+	transpile: () => runClientTranspile('out-build'),
 	bundle: runEsbuildBundle
 };
 
 export async function runCoreCI(pr: boolean, build = steps) {
 	checkApiProposalNames(process.cwd());
 	await build.prepare();
-	await build.typecheck();
-	await build.transpile();
+	await Promise.all([build.typecheck(), build.transpile()]);
 	if (pr) {
 		return;
 	}

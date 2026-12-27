@@ -146,8 +146,7 @@ const _nls = (() => {
 	}
 
 	function patch(typescript: string, javascript: string, sourcemap: sm.RawSourceMap, options: { preserveEnglish: boolean }): INlsPatchResult {
-		const localizeCalls = analyzeLocalizeCalls(typescript, 'localize');
-		const localize2Calls = analyzeLocalizeCalls(typescript, 'localize2');
+		const { localize: localizeCalls, localize2: localize2Calls } = analyzeLocalizeCalls(typescript);
 
 		if (localizeCalls.length === 0 && localize2Calls.length === 0) {
 			return { javascript, sourcemap };

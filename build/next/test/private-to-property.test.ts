@@ -470,6 +470,17 @@ suite('convertPrivateFields', () => {
 
 suite('adjustSourceMap', () => {
 
+	test('preserves unmapped gaps and names when an edit inserts a line', () => {
+		// Generated columns 0, 1 (unmapped), and 3 (named).
+		const raw: RawSourceMap = { version: '3', sources: ['first.ts', 'second.ts'], names: ['value'], mappings: 'AAAA,C,ECCIA' };
+		const adjusted = adjustSourceMap(raw, 'a; value', [{ start: 1, end: 2, newText: ';\n' }]);
+		const consumer = new SourceMapConsumer(adjusted);
+		assert.strictEqual(consumer.originalPositionFor({ line: 1, column: 1 }).source, null);
+		assert.deepStrictEqual(consumer.originalPositionFor({ line: 2, column: 1 }), {
+			source: 'second.ts', line: 2, column: 4, name: 'value'
+		});
+	});
+
 	/**
 	 * Helper: creates a source map with dense 1:1 mappings (every character)
 	 * for a single-source file. Each column maps generated -> original identity.

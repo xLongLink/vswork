@@ -175,8 +175,7 @@ function transformToPlaceholders(
 	source: string,
 	moduleId: string
 ): { code: string; entries: NLSEntry[]; edits: NLSEdit[] } {
-	const localizeCalls = analyzeLocalizeCalls(source, 'localize');
-	const localize2Calls = analyzeLocalizeCalls(source, 'localize2');
+	const { localize: localizeCalls, localize2: localize2Calls } = analyzeLocalizeCalls(source);
 
 	// Tag calls with their type so we can handle them differently later
 	const taggedLocalize = localizeCalls.map(call => ({ call, isLocalize2: false }));

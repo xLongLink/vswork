@@ -13,6 +13,7 @@ import { type RawSourceMap, SourceMapConsumer } from 'source-map';
 import { nlsPlugin, createNLSCollector, finalizeNLS, postProcessNLS } from '../nls-plugin.ts';
 import { adjustSourceMap } from '../private-to-property.ts';
 import { getBundleOptions } from '../bundle.ts';
+import { analyzeLocalizeCalls } from '../../lib/nls-analysis.ts';
 
 // analyzeLocalizeCalls requires the import path to end with `/nls`
 const NLS_STUB = [
@@ -132,6 +133,23 @@ function findColumn(text: string, needle: string): number {
 }
 
 suite('NLS plugin source maps', () => {
+
+	test('distinguishes aliased and namespace calls from shadowed names', () => {
+		const calls = analyzeLocalizeCalls(`
+			import { localize as text } from './nls.js';
+			import * as messages from './nls';
+			import legacy = require('vs/nls');
+			text('a', 'First');
+			messages.localize2('b', 'Second');
+			legacy.localize('c', 'Third');
+			function shadow(text: Function, messages: any) {
+				text('ignored', 'Other');
+				messages.localize2('ignored', 'Other');
+			}
+		`);
+		assert.deepStrictEqual(calls.localize.map(call => call.key), [`'a'`, `'c'`]);
+		assert.deepStrictEqual(calls.localize2.map(call => call.key), [`'b'`]);
+	});
 
 	test('NLS plugin transforms localize calls into placeholders', async () => {
 		const source = [

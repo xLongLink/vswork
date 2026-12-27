@@ -4,7 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as ts from 'typescript';
-import { type RawSourceMap, type Mapping, SourceMapConsumer, SourceMapGenerator } from 'source-map';
+import type { RawSourceMap } from 'source-map';
+import * as vlq from 'source-map/lib/base64-vlq.js';
 
 /**
  * Converts native ES private fields (`#foo`) into regular JavaScript properties with short,
@@ -265,110 +266,54 @@ export function adjustSourceMap(
 		return sourceMapJson;
 	}
 
-	// Build line-offset tables for the original code and the code after edits.
-	// When edits span newlines (e.g. NLS replacing a multi-line template literal
-	// with `null`), subsequent lines shift up and columns change. We handle this
-	// by converting each mapping's old generated (line, col) to a byte offset,
-	// adjusting the offset for the edits, then converting back to (line, col) in
-	// the post-edit coordinate system.
-
 	const oldLineStarts = buildLineStarts(originalCode);
 	const newLineStarts = buildLineStartsAfterEdits(originalCode, edits);
-
-	// Precompute cumulative byte-shift after each edit for binary search
-	const n = edits.length;
-	const editStarts: number[] = new Array(n);
-	const editEnds: number[] = new Array(n);
-	const cumShifts: number[] = new Array(n); // cumulative shift *after* edit[i]
-	let cumShift = 0;
-	for (let i = 0; i < n; i++) {
-		editStarts[i] = edits[i].start;
-		editEnds[i] = edits[i].end;
-		cumShift += edits[i].newText.length - (edits[i].end - edits[i].start);
-		cumShifts[i] = cumShift;
-	}
-
-	function adjustOffset(oldOff: number): number {
-		// Binary search: find last edit with start <= oldOff
-		let lo = 0, hi = n - 1;
-		while (lo <= hi) {
-			const mid = (lo + hi) >> 1;
-			if (editStarts[mid] <= oldOff) {
-				lo = mid + 1;
-			} else {
-				hi = mid - 1;
+	// Edits and generated positions are ordered. Only the first VLQ in each
+	// segment (the generated column delta) and line separators can change.
+	const { mappings } = sourceMapJson;
+	const parts: string[] = [];
+	const delta = { value: 0, rest: 0 };
+	let oldLine = 0, oldColumn = 0, newLine = 0, newColumn = 0;
+	let shift = 0, editIndex = 0, copied = 0;
+	for (let i = 0; i < mappings.length;) {
+		const separator = i;
+		const previousOldLine = oldLine;
+		while (mappings[i] === ',' || mappings[i] === ';') {
+			if (mappings[i++] === ';') {
+				oldLine++;
+				oldColumn = 0;
 			}
 		}
-		// hi = index of last edit where start <= oldOff, or -1 if none
-		if (hi < 0) {
-			return oldOff;
+		if (i === mappings.length) {
+			break;
 		}
-		if (oldOff < editEnds[hi]) {
-			// Inside edit range — clamp to edit start in new coordinates
-			const prevShift = hi > 0 ? cumShifts[hi - 1] : 0;
-			return editStarts[hi] + prevShift;
+		vlq.decode(mappings, i, delta);
+		oldColumn += delta.value;
+		const offset = oldLineStarts[oldLine] + oldColumn;
+		while (editIndex < edits.length && edits[editIndex].end <= offset) {
+			const edit = edits[editIndex++];
+			shift += edit.newText.length - (edit.end - edit.start);
 		}
-		return oldOff + cumShifts[hi];
-	}
-
-	function offsetToLineCol(lineStarts: readonly number[], offset: number): { line: number; col: number } {
-		let lo = 0, hi = lineStarts.length - 1;
-		while (lo < hi) {
-			const mid = (lo + hi + 1) >> 1;
-			if (lineStarts[mid] <= offset) {
-				lo = mid;
-			} else {
-				hi = mid - 1;
-			}
+		const adjusted = Math.min(offset, edits[editIndex]?.start ?? Infinity) + shift;
+		const previousLine = newLine;
+		while (newLineStarts[newLine + 1] <= adjusted) {
+			newLine++;
 		}
-		return { line: lo, col: offset - lineStarts[lo] };
-	}
-
-	// Use source-map library to read, adjust, and write
-	const consumer = new SourceMapConsumer(sourceMapJson);
-	const generator = new SourceMapGenerator({ file: sourceMapJson.file, sourceRoot: sourceMapJson.sourceRoot });
-
-	// Copy sourcesContent
-	for (let i = 0; i < sourceMapJson.sources.length; i++) {
-		const content = sourceMapJson.sourcesContent?.[i];
-		if (content !== null && content !== undefined) {
-			generator.setSourceContent(sourceMapJson.sources[i], content);
+		const lines = newLine - previousLine;
+		const column = adjusted - newLineStarts[newLine];
+		const change = column - (lines ? 0 : newColumn);
+		if (change !== delta.value || lines !== oldLine - previousOldLine) {
+			parts.push(mappings.slice(copied, separator), lines ? ';'.repeat(lines) : separator ? ',' : '', vlq.encode(change));
+			copied = delta.rest;
+		}
+		newColumn = column;
+		i = delta.rest;
+		while (i < mappings.length && mappings[i] !== ',' && mappings[i] !== ';') {
+			i++;
 		}
 	}
-
-	// Walk every mapping, convert old generated position → byte offset → adjust → new position
-	consumer.eachMapping(mapping => {
-		const oldLine0 = mapping.generatedLine - 1; // 0-based
-		const oldOff = (oldLine0 < oldLineStarts.length
-			? oldLineStarts[oldLine0]
-			: oldLineStarts[oldLineStarts.length - 1]) + mapping.generatedColumn;
-
-		const newOff = adjustOffset(oldOff);
-		const newPos = offsetToLineCol(newLineStarts, newOff);
-
-		if (mapping.source !== null && mapping.originalLine !== null && mapping.originalColumn !== null) {
-			const newMapping: Mapping = {
-				generated: { line: newPos.line + 1, column: newPos.col },
-				original: { line: mapping.originalLine, column: mapping.originalColumn },
-				source: mapping.source,
-			};
-			if (mapping.name !== null) {
-				newMapping.name = mapping.name;
-			}
-			generator.addMapping(newMapping);
-		} else {
-			// Preserve unmapped segments (generated-only mappings with no original
-			// position). These create essential "gaps" that prevent
-			// originalPositionFor() from wrongly interpolating between distant
-			// valid mappings on the same line in minified output.
-			// eslint-disable-next-line local/code-no-dangerous-type-assertions
-			generator.addMapping({
-				generated: { line: newPos.line + 1, column: newPos.col },
-			} as Mapping);
-		}
-	});
-
-	return JSON.parse(generator.toString());
+	parts.push(mappings.slice(copied));
+	return { ...sourceMapJson, mappings: parts.join('') };
 }
 
 function buildLineStarts(text: string): number[] {

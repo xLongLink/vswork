@@ -21,218 +21,74 @@ export interface ILocalizeCall {
 	value: string;
 }
 
-// ============================================================================
-// AST Collection
-// ============================================================================
+type LocalizeName = 'localize' | 'localize2';
 
-export const CollectStepResult = Object.freeze({
-	Yes: 'Yes',
-	YesAndRecurse: 'YesAndRecurse',
-	No: 'No',
-	NoAndRecurse: 'NoAndRecurse'
-});
-
-export type CollectStepResult = typeof CollectStepResult[keyof typeof CollectStepResult];
-
-export function collect(node: ts.Node, fn: (node: ts.Node) => CollectStepResult): ts.Node[] {
-	const result: ts.Node[] = [];
-
-	function loop(node: ts.Node) {
-		const stepResult = fn(node);
-
-		if (stepResult === CollectStepResult.Yes || stepResult === CollectStepResult.YesAndRecurse) {
-			result.push(node);
-		}
-
-		if (stepResult === CollectStepResult.YesAndRecurse || stepResult === CollectStepResult.NoAndRecurse) {
-			ts.forEachChild(node, loop);
-		}
-	}
-
-	loop(node);
-	return result;
-}
-
-export function isImportNode(node: ts.Node): boolean {
-	return node.kind === ts.SyntaxKind.ImportDeclaration || node.kind === ts.SyntaxKind.ImportEqualsDeclaration;
-}
-
-export function isCallExpressionWithinTextSpanCollectStep(textSpan: ts.TextSpan, node: ts.Node): CollectStepResult {
-	if (!ts.textSpanContainsTextSpan({ start: node.pos, length: node.end - node.pos }, textSpan)) {
-		return CollectStepResult.No;
-	}
-
-	return node.kind === ts.SyntaxKind.CallExpression ? CollectStepResult.YesAndRecurse : CollectStepResult.NoAndRecurse;
-}
-
-// ============================================================================
-// Language Service Host
-// ============================================================================
-
-export class SingleFileServiceHost implements ts.LanguageServiceHost {
-	private file: ts.IScriptSnapshot;
-	private lib: ts.IScriptSnapshot;
-	private options: ts.CompilerOptions;
-	private filename: string;
-
-	constructor(options: ts.CompilerOptions, filename: string, contents: string) {
-		this.options = options;
-		this.filename = filename;
-		this.file = ts.ScriptSnapshot.fromString(contents);
-		this.lib = ts.ScriptSnapshot.fromString('');
-	}
-
-	getCompilationSettings = () => this.options;
-	getScriptFileNames = () => [this.filename];
-	getScriptVersion = () => '1';
-	getScriptSnapshot = (name: string) => name === this.filename ? this.file : this.lib;
-	getCurrentDirectory = () => '';
-	getDefaultLibFileName = () => 'lib.d.ts';
-
-	readFile(path: string): string | undefined {
-		if (path === this.filename) {
-			return this.file.getText(0, this.file.getLength());
-		}
-		return undefined;
-	}
-
-	fileExists(path: string): boolean {
-		return path === this.filename;
-	}
-}
-
-// ============================================================================
-// Analysis
-// ============================================================================
-
-/**
- * Analyzes TypeScript source code to find localize() or localize2() calls.
- */
-export function analyzeLocalizeCalls(
-	contents: string,
-	functionName: 'localize' | 'localize2'
-): ILocalizeCall[] {
-	if (!contents.includes('/nls') || !contents.includes(functionName)) {
-		return [];
+export function analyzeLocalizeCalls(contents: string) {
+	const calls: Record<LocalizeName, ILocalizeCall[]> = { localize: [], localize2: [] };
+	if (!contents.includes('/nls') || !contents.includes('localize')) {
+		return calls;
 	}
 
 	const filename = 'file.ts';
-	const options: ts.CompilerOptions = { noResolve: true };
-	const serviceHost = new SingleFileServiceHost(options, filename, contents);
-	const service = ts.createLanguageService(serviceHost);
-	const sourceFile = ts.createSourceFile(filename, contents, ts.ScriptTarget.ES5, true);
+	const file = ts.createSourceFile(filename, contents, ts.ScriptTarget.Latest, true);
+	const options: ts.CompilerOptions = { noResolve: true, noLib: true, types: [] };
+	const host = ts.createCompilerHost(options);
+	host.getSourceFile = name => name === filename ? file : undefined;
+	const checker = ts.createProgram([filename], options, host).getTypeChecker();
+	const imports = new Map<ts.Symbol, LocalizeName | '*'>();
 
-	// Find all imports
-	const imports = collect(sourceFile, n => isImportNode(n) ? CollectStepResult.YesAndRecurse : CollectStepResult.NoAndRecurse);
+	function register(identifier: ts.Identifier, name: string) {
+		const symbol = checker.getSymbolAtLocation(identifier);
+		if (symbol && (name === '*' || name === 'localize' || name === 'localize2')) {
+			imports.set(symbol, name);
+		}
+	}
 
-	// import nls = require('vs/nls');
-	const importEqualsDeclarations = imports
-		.filter(n => n.kind === ts.SyntaxKind.ImportEqualsDeclaration)
-		.map(n => n as ts.ImportEqualsDeclaration)
-		.filter(d => d.moduleReference.kind === ts.SyntaxKind.ExternalModuleReference)
-		.filter(d => {
-			const text = (d.moduleReference as ts.ExternalModuleReference).expression.getText();
-			return text.endsWith(`/nls'`) || text.endsWith(`/nls"`) || text.endsWith(`/nls.js'`) || text.endsWith(`/nls.js"`);
-		});
+	function isNls(node: ts.Expression) {
+		return ts.isStringLiteral(node) && /\/nls(?:\.js)?$/.test(node.text);
+	}
 
-	// import ... from 'vs/nls';
-	const importDeclarations = imports
-		.filter(n => n.kind === ts.SyntaxKind.ImportDeclaration)
-		.map(n => n as ts.ImportDeclaration)
-		.filter(d => d.moduleSpecifier.kind === ts.SyntaxKind.StringLiteral)
-		.filter(d => {
-			const text = d.moduleSpecifier.getText();
-			return text.endsWith(`/nls'`) || text.endsWith(`/nls"`) || text.endsWith(`/nls.js'`) || text.endsWith(`/nls.js"`);
-		})
-		.filter(d => !!d.importClause && !!d.importClause.namedBindings);
-
-	// `nls.localize(...)` calls via namespace import
-	const nlsLocalizeCallExpressions: ts.CallExpression[] = [];
-
-	const namespaceImports = importDeclarations
-		.filter(d => d.importClause?.namedBindings?.kind === ts.SyntaxKind.NamespaceImport)
-		.map(d => (d.importClause!.namedBindings as ts.NamespaceImport).name);
-
-	const importEqualsNames = importEqualsDeclarations.map(d => d.name);
-
-	for (const name of [...namespaceImports, ...importEqualsNames]) {
-		const refs = service.getReferencesAtPosition(filename, name.pos + 1) ?? [];
-		for (const ref of refs) {
-			if (ref.isWriteAccess) {
-				continue;
-			}
-			const calls = collect(sourceFile, n => isCallExpressionWithinTextSpanCollectStep(ref.textSpan, n));
-			const lastCall = calls[calls.length - 1] as ts.CallExpression | undefined;
-			if (lastCall &&
-				lastCall.expression.kind === ts.SyntaxKind.PropertyAccessExpression &&
-				(lastCall.expression as ts.PropertyAccessExpression).name.getText() === functionName) {
-				nlsLocalizeCallExpressions.push(lastCall);
+	for (const statement of file.statements) {
+		if (ts.isImportEqualsDeclaration(statement) && ts.isExternalModuleReference(statement.moduleReference) && isNls(statement.moduleReference.expression)) {
+			register(statement.name, '*');
+		} else if (ts.isImportDeclaration(statement) && isNls(statement.moduleSpecifier)) {
+			const bindings = statement.importClause?.namedBindings;
+			if (bindings && ts.isNamespaceImport(bindings)) {
+				register(bindings.name, '*');
+			} else if (bindings) {
+				for (const binding of bindings.elements) {
+					register(binding.name, (binding.propertyName ?? binding.name).text);
+				}
 			}
 		}
 	}
 
-	// `localize` named imports
-	const namedImports = importDeclarations
-		.filter(d => d.importClause?.namedBindings?.kind === ts.SyntaxKind.NamedImports)
-		.flatMap(d => Array.from((d.importClause!.namedBindings! as ts.NamedImports).elements));
-
-	const localizeCallExpressions: ts.CallExpression[] = [];
-
-	// Direct named import: import { localize } from 'vs/nls'
-	for (const namedImport of namedImports) {
-		const isTarget = namedImport.name.getText() === functionName ||
-			(namedImport.propertyName && namedImport.propertyName.getText() === functionName);
-
-		if (!isTarget) {
-			continue;
-		}
-
-		const searchName = namedImport.propertyName ? namedImport.name : namedImport.name;
-		const refs = service.getReferencesAtPosition(filename, searchName.pos + 1) ?? [];
-
-		for (const ref of refs) {
-			if (ref.isWriteAccess) {
-				continue;
-			}
-			const calls = collect(sourceFile, n => isCallExpressionWithinTextSpanCollectStep(ref.textSpan, n));
-			const lastCall = calls[calls.length - 1] as ts.CallExpression | undefined;
-			if (lastCall) {
-				localizeCallExpressions.push(lastCall);
-			}
-		}
+	function span(node: ts.Expression): ISpan {
+		return {
+			start: file.getLineAndCharacterOfPosition(node.getStart()),
+			end: file.getLineAndCharacterOfPosition(node.getEnd())
+		};
 	}
 
-	// Combine and deduplicate
-	const allCalls = [...nlsLocalizeCallExpressions, ...localizeCallExpressions];
-	const seen = new Set<number>();
-	const uniqueCalls = allCalls.filter(call => {
-		const start = call.getStart();
-		if (seen.has(start)) {
-			return false;
+	function visit(node: ts.Node): void {
+		if (ts.isCallExpression(node) && node.arguments.length >= 2) {
+			const callee = node.expression;
+			const receiver = ts.isPropertyAccessExpression(callee) ? callee.expression : callee;
+			const symbol = ts.isIdentifier(receiver) && checker.getSymbolAtLocation(receiver);
+			const binding = symbol && imports.get(symbol);
+			const name = ts.isPropertyAccessExpression(callee) ? binding === '*' && callee.name.text : binding;
+			if (name === 'localize' || name === 'localize2') {
+				const [key, value] = node.arguments;
+				calls[name].push({ key: key.getText(), keySpan: span(key), value: value.getText(), valueSpan: span(value) });
+			}
 		}
-		seen.add(start);
-		return true;
-	});
+		ts.forEachChild(node, visit);
+	}
 
-	// Convert to ILocalizeCall
-	return uniqueCalls
-		.filter(e => e.arguments.length > 1)
-		.sort((a, b) => a.arguments[0].getStart() - b.arguments[0].getStart())
-		.map(e => {
-			const args = e.arguments;
-			return {
-				keySpan: {
-					start: ts.getLineAndCharacterOfPosition(sourceFile, args[0].getStart()),
-					end: ts.getLineAndCharacterOfPosition(sourceFile, args[0].getEnd())
-				},
-				key: args[0].getText(),
-				valueSpan: {
-					start: ts.getLineAndCharacterOfPosition(sourceFile, args[1].getStart()),
-					end: ts.getLineAndCharacterOfPosition(sourceFile, args[1].getEnd())
-				},
-				value: args[1].getText()
-			};
-		});
+	if (imports.size) {
+		visit(file);
+	}
+	return calls;
 }
 
 // ============================================================================

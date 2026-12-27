@@ -194,7 +194,7 @@ jobs:
           echo "types=types-${{ hashFiles('package.json', 'src/tsconfig*.json', 'bun.lock') }}-$(git rev-parse HEAD:src)" >> "$GITHUB_OUTPUT"
           client=$({
             git ls-files -s -- build/next/{index,transpile}.ts build/ci/client.ts build/lib/{date,prepareClient}.ts build/npm/browserLibraries.ts build/bun.lock bun.lock product.json
-            node -p "require('./package.json').scripts['transpile-client-esbuild']"
+            node -p "require('./package.json').scripts['transpile-client']"
           } | sha256sum | cut -d' ' -f1)
           echo "client=client-$client" >> "$GITHUB_OUTPUT"
       - id: client
