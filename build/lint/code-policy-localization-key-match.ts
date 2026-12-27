@@ -38,8 +38,8 @@ export default new class PolicyLocalizationKeyMatch implements CreateRule {
 		function checkLocalizationObject(node: ESTree.ObjectExpression) {
 			// Look for objects with structure: { key: '...', value: nls.localize('...', '...') }
 
-			let keyProperty: ESTree.ObjectProperty | undefined;
-			let valueProperty: ESTree.ObjectProperty | undefined;
+			let keyProperty: ESTree.ObjectProperty | ESTree.ObjectMethodProperty | undefined;
+			let valueProperty: ESTree.ObjectProperty | ESTree.ObjectMethodProperty | undefined;
 
 			for (const property of node.properties) {
 				if (property.type !== 'Property') {
