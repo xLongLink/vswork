@@ -3,8 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { spawn } from 'node:child_process';
-import { once } from 'node:events';
 import path from 'node:path';
 import type { BundleTarget } from './targets.ts';
 
@@ -16,9 +14,12 @@ export async function runBundle(target: BundleTarget, minify: boolean, sourceMap
 	if (sourceMapBaseUrl) {
 		args.push('--source-map-base-url', sourceMapBaseUrl);
 	}
-	const child = spawn(process.execPath, args, { cwd: path.resolve(import.meta.dirname, '../..'), stdio: 'inherit' });
-	const [code, signal] = await once(child, 'close');
-	if (code !== 0) {
-		throw new Error(`${target} bundle failed: ${signal ?? code}`);
+	const child = Bun.spawn([process.execPath, ...args], {
+		cwd: path.resolve(import.meta.dirname, '../..'),
+		stdio: ['inherit', 'inherit', 'inherit']
+	});
+	const code = await child.exited;
+	if (code !== 0 || child.signalCode) {
+		throw new Error(`${target} bundle failed: ${child.signalCode ?? code}`);
 	}
 }
