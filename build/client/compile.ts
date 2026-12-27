@@ -11,19 +11,17 @@ import { writeApiProposalNames } from '../lib/apiProposalNames.ts';
 import { writeExtensionPointNames } from '../lib/extractExtensionPoints.ts';
 import { MonacoGenerator } from '../lib/monacoGenerator.ts';
 import { copyCodicons } from '../lib/prepareClient.ts';
-import { createTransform } from '../lib/tsb/esbuild.ts';
-import { readTsConfig } from '../lib/tsconfigUtils.ts';
 import { spawnTsgo } from '../lib/tsgo.ts';
 import { buildExtensions } from '../extensions/compile.ts';
-import { clientFiles, getOutputRelativePath, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, needsBomAdded, UTF8_BOM } from './transpile.ts';
+import { clientFiles, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, needsBomAdded, transpileFiles, UTF8_BOM } from './transpile.ts';
 
 const project = path.resolve('src/tsconfig.json');
 
 async function emitClient() {
-	const transform = createTransform(readTsConfig(project).options, false);
 	const { sources, resources } = clientFiles(['**/*.d.ts', '**/*.tsbuildinfo']);
-	await mapWithConcurrency([...sources, ...resources], MAX_CONCURRENT_FILE_OPERATIONS, async source => {
-		const destination = path.join('out', getOutputRelativePath(path.relative('src', source)));
+	await transpileFiles('src', 'out', sources, true);
+	await mapWithConcurrency(resources, MAX_CONCURRENT_FILE_OPERATIONS, async source => {
+		const destination = path.join('out', path.relative('src', source));
 		await fs.mkdir(path.dirname(destination), { recursive: true });
 		let contents = await fs.readFile(source);
 		// Preserve UTF-8 markers only on encoding test fixtures.
@@ -32,10 +30,6 @@ async function emitClient() {
 		}
 		if (needsBomAdded(source)) {
 			contents = Buffer.concat([UTF8_BOM, contents]);
-		}
-		if (source.endsWith('.ts')) {
-			const result = await transform(source, contents);
-			return fs.writeFile(destination, result.code);
 		}
 		if (source.endsWith('.js') && !source.includes('fixtures')) {
 			contents = Buffer.concat([contents, Buffer.from(`\n//# sourceURL=${pathToFileURL(source)}`)]);

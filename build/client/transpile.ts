@@ -12,7 +12,7 @@ export const UTF8_BOM = Buffer.from([0xef, 0xbb, 0xbf]);
 /** Keeps build I/O comfortably below the Windows CRT's 8192 file-handle limit. */
 export const MAX_CONCURRENT_FILE_OPERATIONS = 256;
 
-export async function transpileFiles(root: string, outDir: string, entrypoints: string[]): Promise<void> {
+export async function transpileFiles(root: string, outDir: string, entrypoints: string[], embedSources = false): Promise<void> {
 	if (!entrypoints.length) {
 		return;
 	}
@@ -30,8 +30,12 @@ export async function transpileFiles(root: string, outDir: string, entrypoints: 
 			return;
 		}
 		const map = await output.sourcemap!.json();
-		delete map.sourcesContent;
-		map.sources = [path.resolve(root, output.path.replace(/\.js$/, '.ts'))];
+		if (!embedSources || map.sources.length) {
+			map.sources = [path.resolve(root, output.path.replace(/\.js$/, '.ts'))];
+		}
+		if (!embedSources) {
+			delete map.sourcesContent;
+		}
 		const encoded = Buffer.from(JSON.stringify(map)).toString('base64');
 		const code = adjustEsmUrl(await output.text());
 		await write(path.join(outDir, output.path), `${code}//# sourceMappingURL=data:application/json;base64,${encoded}\n`);

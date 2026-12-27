@@ -26,7 +26,7 @@ const lifecycle = new BuildLifecycle(
 const typescript = /\.[cm]?ts$/;
 
 async function transpile(config: ts.ParsedCommandLine, project: string, source: string, out: string) {
-	const transform = createTransform(config.options, true);
+	const transform = createTransform(config.options);
 	config.options.configFilePath = project;
 	const files = config.fileNames.filter(file => typescript.test(file) && !/\.d\.[cm]?ts$/.test(file) && !file.includes('/node_modules/'));
 	await mapWithConcurrency(files, 8, async file => {
