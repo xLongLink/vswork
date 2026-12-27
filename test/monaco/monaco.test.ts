@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as playwright from '@playwright/test';
-import { assert } from 'chai';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, it } from 'bun:test';
+import { strict as assert } from 'node:assert';
 import { injectAxe } from 'axe-playwright';
+import { serve } from './server.mts';
 
-const PORT = 8563;
-const TIMEOUT = 20 * 1000;
-
-const APP = `http://127.0.0.1:${PORT}/dist/core.html`;
+const server = serve(`${import.meta.dirname}/dist`);
+const APP = new URL('core.html', server.url).href;
 
 let browser: playwright.Browser;
 let page: playwright.Page;
@@ -19,22 +19,18 @@ type BrowserType = 'chromium' | 'firefox' | 'webkit';
 
 const browserType: BrowserType = (process.env.BROWSER as BrowserType) || 'chromium';
 
-before(async function () {
-	this.timeout(TIMEOUT);
+beforeAll(async () => {
 	console.log(`Starting browser: ${browserType}`);
-	browser = await playwright[browserType].launch({
-		headless: process.argv.includes('--headless')
-	});
+	browser = await playwright[browserType].launch();
 });
 
-after(async function () {
-	this.timeout(TIMEOUT);
-	await browser.close();
+afterAll(async () => {
+	await server.stop(true);
+	await browser?.close();
 });
 
-const pageErrors: any[] = [];
-beforeEach(async function () {
-	this.timeout(TIMEOUT);
+const pageErrors: Error[] = [];
+beforeEach(async () => {
 	page = await browser.newPage({
 		viewport: {
 			width: 800,
@@ -43,10 +39,6 @@ beforeEach(async function () {
 	});
 
 	pageErrors.length = 0;
-	page.on('pageerror', e => {
-		console.log(e);
-		pageErrors.push(e);
-	});
 	page.on('pageerror', e => {
 		console.log(e);
 		pageErrors.push(e);
@@ -61,8 +53,6 @@ afterEach(async () => {
 });
 
 describe('API Integration Tests', function (): void {
-	this.timeout(TIMEOUT);
-
 	beforeEach(async () => {
 		await page.goto(APP);
 	});
@@ -235,7 +225,7 @@ describe('API Integration Tests', function (): void {
 				const container = document.querySelector('.monaco-editor');
 				return container?.getAttribute('role');
 			});
-			assert.isDefined(role, 'Monaco editor container should have a role attribute');
+			assert.notEqual(role, undefined, 'Monaco editor container should have a role attribute');
 		});
 
 		it('Monaco editor should have an ARIA label', async () => {
@@ -243,7 +233,7 @@ describe('API Integration Tests', function (): void {
 				const container = document.querySelector('.monaco-editor');
 				return container?.getAttribute('aria-label');
 			});
-			assert.isDefined(ariaLabel, 'Monaco editor container should have an aria-label attribute');
+			assert.notEqual(ariaLabel, undefined, 'Monaco editor container should have an aria-label attribute');
 		});
 
 		it('All toolbar buttons should have accessible names', async () => {

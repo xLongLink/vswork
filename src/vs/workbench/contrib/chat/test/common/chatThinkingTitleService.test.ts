@@ -53,6 +53,14 @@ suite('ChatThinkingTitleService', () => {
 
 	teardown(() => sinon.restore());
 
+	function useClock() {
+		// The renderer can clear timers created before the test installed its clock.
+		const options: Partial<sinon.SinonFakeTimersConfig> & { shouldClearNativeTimers: boolean } = { shouldClearNativeTimers: true };
+		const clock = sinon.useFakeTimers(options);
+		store.add(toDisposable(() => clock.restore()));
+		return clock;
+	}
+
 	function createService(storageService = storage): ChatThinkingTitleService {
 		return store.add(new ChatThinkingTitleService(configuration, models, utility, storageService, new NullLogService()));
 	}
@@ -119,8 +127,7 @@ suite('ChatThinkingTitleService', () => {
 	});
 
 	test('loads once, debounces writes, and reuses titles when host part IDs change', async () => {
-		const clock = sinon.useFakeTimers();
-		store.add(toDisposable(() => clock.restore()));
+		const clock = useClock();
 		const reads = sinon.spy(storage, 'getObject');
 		const writes = sinon.spy(storage, 'store');
 		const service = createService();
@@ -168,8 +175,7 @@ suite('ChatThinkingTitleService', () => {
 
 	for (const lookupBeforeFlush of [false, true]) {
 		test(`merges two windows' pending titles and reuses external entries (lookupBeforeFlush=${lookupBeforeFlush})`, async () => {
-			const clock = sinon.useFakeTimers();
-			store.add(toDisposable(() => clock.restore()));
+			const clock = useClock();
 			const peerStorage = createPeerStorage();
 			const first = createService();
 			const second = createService(peerStorage);
@@ -196,8 +202,7 @@ suite('ChatThinkingTitleService', () => {
 	}
 
 	test('lazily reloads external changes without reviving removed entries or dropping pending titles', async () => {
-		const clock = sinon.useFakeTimers();
-		store.add(toDisposable(() => clock.restore()));
+		const clock = useClock();
 		const legacyKey = `${chatSessionResourceToId(sessionResource)}:thinking`;
 		storage.store(
 			cacheStorageKey,
@@ -253,8 +258,7 @@ suite('ChatThinkingTitleService', () => {
 	});
 
 	test('does not overwrite a newer external title with an older pending title', async () => {
-		const clock = sinon.useFakeTimers();
-		store.add(toDisposable(() => clock.restore()));
+		const clock = useClock();
 		const peerStorage = createPeerStorage();
 		const first = createService();
 		const second = createService(peerStorage);
@@ -275,8 +279,7 @@ suite('ChatThinkingTitleService', () => {
 	});
 
 	test('preserves the seven-day and thousand-entry bounds after merging external titles', async () => {
-		const clock = sinon.useFakeTimers();
-		store.add(toDisposable(() => clock.restore()));
+		const clock = useClock();
 		const service = createService();
 		await service.generateTitle(request('Pending local'), () => true, CancellationToken.None);
 		const incoming: Record<string, { title: string; storedAt: number }> = {

@@ -16,7 +16,6 @@ import { serve } from '../server.mts';
 const DEBUG_TESTS = false;
 const MONACO_ESM_DIR = path.join(import.meta.dirname, '../../../out-monaco-editor-core/esm');
 const OUT_DIR = path.join(import.meta.dirname, './out');
-const PORT = 8562;
 
 /** The diff of `a b c` against `a B c d` in index.js, as [originalStart, originalEnd, modifiedStart, modifiedEnd]. */
 const EXPECTED_LINE_CHANGES = [[2, 2, 2, 2], [3, 0, 4, 4]];
@@ -28,7 +27,7 @@ run().catch(e => {
 
 async function run() {
 	await bundle();
-	const server = await serve(OUT_DIR, PORT);
+	const server = serve(OUT_DIR);
 
 	const browser = await playwright.chromium.launch({
 		headless: !DEBUG_TESTS,
@@ -46,7 +45,7 @@ async function run() {
 	const workers: string[] = [];
 	page.on('worker', worker => workers.push(worker.url()));
 
-	const url = `http://127.0.0.1:${PORT}/index.html`;
+	const url = new URL('index.html', server.url).href;
 	console.log(`[esm-check] Navigating to ${url}`);
 	const response = await page.goto(url);
 	if (response?.status() !== 200) {
@@ -58,7 +57,7 @@ async function run() {
 
 	await page.close();
 	await browser.close();
-	server.close();
+	await server.stop(true);
 
 	if (errors.length > 0) {
 		throw new Error(`The page reported errors:\n${errors.join('\n')}`);
