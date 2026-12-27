@@ -9,7 +9,9 @@ import { IBrowserMainWorkbench } from '../../workbench/browser/web.main.js';
 import { SessionsBrowserMain } from '../browser/web.main.js';
 import { Emitter, Event } from '../../base/common/event.js';
 import { CancellationToken } from '../../base/common/cancellation.js';
-import { IObservable, observableValue } from '../../base/common/observable.js';
+import { constObservable, IObservable, observableValue } from '../../base/common/observable.js';
+import { Codicon } from '../../base/common/codicons.js';
+import { generateUuid } from '../../base/common/uuid.js';
 import { ChatEntitlement, IChatEntitlementService, IChatSentiment } from '../../workbench/services/chat/common/chatEntitlementService.js';
 import { IDefaultAccountService, MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED } from '../../platform/defaultAccount/common/defaultAccount.js';
 import { IDefaultAccount, IDefaultAccountAuthenticationProvider, ICopilotTokenInfo, IPolicyData } from '../../base/common/defaultAccount.js';
@@ -20,7 +22,18 @@ import { IStorageService, StorageScope, StorageTarget } from '../../platform/sto
 import { URI } from '../../base/common/uri.js';
 import { Disposable } from '../../base/common/lifecycle.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../workbench/common/contributions.js';
-import { IChatProgress } from '../../workbench/contrib/chat/common/chatService/chatService.js';
+import { IChatProgress, IChatService } from '../../workbench/contrib/chat/common/chatService/chatService.js';
+import { ISessionsProvidersService } from '../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import { ISessionChangeEvent, ISessionsProvider } from '../../workbench/contrib/sessions/common/sessionsProvider.js';
+import {
+	ChatInteractivity,
+	IChat,
+	ISession,
+	ISessionWorkspace,
+	SESSION_CHANGES_CHANGESET_ID,
+	SessionStatus,
+	SessionTypeAuthRequirement
+} from '../../workbench/services/sessions/common/session.js';
 import {
 	IChatSessionsService,
 	IChatSessionItem,
@@ -31,6 +44,7 @@ import {
 } from '../../workbench/contrib/chat/common/chatSessionsService.js';
 import { IGitService, IGitExtensionDelegate, IGitRepository } from '../../workbench/contrib/git/common/gitService.js';
 import { IFileService } from '../../platform/files/common/files.js';
+import { HTMLFileSystemProvider } from '../../platform/files/browser/htmlFileSystemProvider.js';
 import { InMemoryFileSystemProvider } from '../../platform/files/common/inMemoryFilesystemProvider.js';
 import { VSBuffer } from '../../base/common/buffer.js';
 import { SyncDescriptor } from '../../platform/instantiation/common/descriptors.js';
@@ -361,7 +375,7 @@ class MockChatAgentContribution extends Disposable implements IWorkbenchContribu
 				metadata: {},
 				slashCommands: [],
 				locations: [ChatAgentLocation.Chat],
-				modes: [ChatModeKind.Agent],
+				modes: [ChatModeKind.Ask, ChatModeKind.Agent],
 				disambiguation: []
 			};
 
@@ -487,24 +501,187 @@ class MockChatAgentContribution extends Disposable implements IWorkbenchContribu
 // Register the contribution so it runs during workbench startup
 registerWorkbenchContribution2(MockChatAgentContribution.ID, MockChatAgentContribution, WorkbenchPhase.BlockStartup);
 
-// ---------------------------------------------------------------------------
-// MockAgentHostGroupContribution — the web composer hides behind a "connect a
-// host" empty state until at least one agent host is known. Declare a mock
-// host that creates sessions through the mock Copilot provider so the E2E
-// harness reaches the composer without a tunnel.
-// ---------------------------------------------------------------------------
+const mockProviderId = 'sessions-e2e';
+const mockFolderUri = URI.from({ scheme: 'mock-fs', authority: 'mock-repo', path: '/mock-repo' });
 
 class MockAgentHostGroupContribution extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'sessions.test.mockAgentHostGroup';
 
-	constructor(@IAgentHostFilterService agentHostFilterService: IAgentHostFilterService) {
+	constructor(
+		@IAgentHostFilterService agentHostFilterService: IAgentHostFilterService,
+		@ISessionsProvidersService providers: ISessionsProvidersService,
+		@IChatSessionsService chatSessions: IChatSessionsService,
+		@IFileService fileService: IFileService,
+		@IChatService chatService: IChatService
+	) {
 		super();
+		const workspace: ISessionWorkspace = {
+			uri: mockFolderUri,
+			label: 'mock-repo',
+			icon: Codicon.repo,
+			folders: [{ root: mockFolderUri, workingDirectory: mockFolderUri, name: 'mock-repo', description: undefined }],
+			requiresWorkspaceTrust: false,
+			isVirtualWorkspace: true
+		};
+		const type = { id: 'copilotcli', label: 'Mock Agent', icon: Codicon.vm, authRequirement: SessionTypeAuthRequirement.None };
+		const changed = this._register(new Emitter<ISessionChangeEvent>());
+		const local = fileService.getProvider('file');
+		async function createWorktree(path: string) {
+			if (local instanceof HTMLFileSystemProvider) {
+				const root = await navigator.storage.getDirectory();
+				await local.registerDirectoryHandle(await root.getDirectoryHandle('mock-worktrees', { create: true }));
+			}
+			const uri = URI.file(path);
+			await fileService.createFolder(uri);
+			return uri;
+		}
+		if (!local) {
+			this._register(fileService.registerProvider('file', this._register(new InMemoryFileSystemProvider())));
+		}
+		const sessions = new Map<string, ReturnType<typeof createSession>>();
+		const findSession = (uri: URI) => [...sessions.values()].find(session => isEqual(session.resource, uri));
+		this._register(
+			chatSessions.onDidChangeSessionItems(delta => {
+				for (const item of delta.addedOrUpdated ?? []) {
+					const session = findSession(item.resource);
+					if (session && Array.isArray(item.changes)) {
+						session.changes.set(item.changes, undefined);
+					}
+					const worktree = item.metadata?.worktreePath;
+					if (
+						session &&
+						typeof worktree === 'string' &&
+						/^\/mock-worktrees\/session-\d+$/.test(worktree) &&
+						session.workspace.get().isVirtualWorkspace
+					) {
+						void createWorktree(worktree).then(workingDirectory => {
+							session.workspace.set(
+								{ ...workspace, isVirtualWorkspace: false, folders: [{ ...workspace.folders[0], workingDirectory }] },
+								undefined
+							);
+						});
+					}
+				}
+			})
+		);
+		function createSession() {
+			const id = generateUuid();
+			const changes = observableValue<readonly IChatSessionFileChange[]>('changes', []);
+			const chat = {
+				resource: URI.from({ scheme: type.id, path: `/${id}` }),
+				createdAt: new Date(),
+				updatedAt: constObservable(new Date()),
+				workspace: observableValue<ISessionWorkspace>('workspace', workspace),
+				title: observableValue<string>('title', 'New Chat'),
+				status: observableValue<SessionStatus>('status', SessionStatus.Untitled),
+				changes,
+				checkpoints: constObservable(undefined),
+				changesets: constObservable([
+					{
+						id: SESSION_CHANGES_CHANGESET_ID,
+						label: 'Session Changes',
+						changes,
+						isEnabled: constObservable(true),
+						isDefault: constObservable(true),
+						isLoadingChanges: constObservable(false),
+						operations: constObservable([]),
+						originalCheckpointRef: constObservable(undefined),
+						modifiedCheckpointRef: constObservable(undefined),
+						async invokeOperation(operation) {
+							throw new Error(`Unknown operation ${operation}`);
+						}
+					}
+				]),
+				modelId: constObservable(undefined),
+				modelSource: constObservable(undefined),
+				mode: constObservable(undefined),
+				isArchived: constObservable(false),
+				isRead: constObservable(true),
+				interactivity: constObservable(ChatInteractivity.Full),
+				description: constObservable(undefined),
+				lastTurnEnd: constObservable(undefined)
+			} satisfies IChat;
+			return {
+				...chat,
+				sessionId: `${mockProviderId}:${id}`,
+				providerId: mockProviderId,
+				sessionType: type.id,
+				harness: type.id,
+				environment: 'mock-host',
+				icon: type.icon,
+				loading: constObservable(false),
+				application: constObservable({ id: 'vscode', label: 'VS Code' }),
+				chats: constObservable([chat]),
+				mainChat: constObservable(chat),
+				capabilities: constObservable({ supportsMultipleChats: false })
+			} satisfies ISession;
+		}
+		const provider: Partial<ISessionsProvider> = {
+			id: mockProviderId,
+			label: 'Mock Host',
+			icon: Codicon.vm,
+			order: 0,
+			environment: { id: 'mock-host', label: 'Mock Host' },
+			sessionTypes: [type],
+			browseActions: [],
+			onDidChangeSessionTypes: Event.None,
+			onDidChangeSessions: changed.event,
+			onDidMoveChat: Event.None,
+			onDidChangeModels: Event.None,
+			getSessionTypes: () => [type],
+			resolveWorkspace: uri => (isEqual(uri, mockFolderUri) ? workspace : undefined),
+			getSessions: () => [...sessions.values()].filter(session => session.status.get() !== SessionStatus.Untitled),
+			getSession: findSession,
+			getNestedChatWorkspaceSupport: () => undefined,
+			canMoveSessionUnder: () => false,
+			canMoveChat: () => false,
+			getModelsSnapshot: () => ({ models: [], desiredModelResolution: { kind: 'notRequested' }, modelTarget: undefined }),
+			getModelPickerOptions: () => ({ showUnavailableFeatured: false, showManageModelsAction: false }),
+			setModel() {},
+			setSessionReadState: async () => {},
+			createNewSession() {
+				const session = createSession();
+				sessions.set(session.sessionId, session);
+				return session;
+			},
+			deleteNewSession(id) {
+				sessions.delete(id);
+			},
+			createNewChat: async id => sessions.get(id)!.mainChat.get(),
+			async sendRequest(id, resource, options) {
+				const session = sessions.get(id)!;
+				const ref = await chatService.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None);
+				if (!ref) {
+					throw new Error('Failed to load mock chat');
+				}
+				try {
+					const result = await chatService.sendRequest(resource, options.query, {
+						attachedContext: options.attachedContext,
+						onDidCreateResponse: options.onDidCreateResponse
+					});
+					if (result.kind === 'rejected') {
+						throw new Error(result.reason);
+					}
+					session.title.set(options.query, undefined);
+					session.status.set(SessionStatus.InProgress, undefined);
+					changed.fire({ added: [session], changed: [], removed: [] });
+					if (result.kind === 'sent') {
+						await result.data.responseCompletePromise;
+					}
+					session.status.set(SessionStatus.Completed, undefined);
+					return session;
+				} finally {
+					ref.dispose();
+				}
+			}
+		};
+		this._register(providers.registerProvider(provider as ISessionsProvider));
 		this._register(
 			agentHostFilterService.registerHostGroup({
 				id: 'mock-host',
 				label: 'Mock Host',
 				connectable: false,
-				sessionCreationProviderId: 'default-copilot'
+				sessionCreationProviderId: mockProviderId
 			})
 		);
 		console.log('[Sessions Web Test] Registered mock agent host group');
@@ -654,18 +831,8 @@ export class TestSessionsBrowserMain extends SessionsBrowserMain {
 	}
 
 	private preseedFolder(storageService: IStorageService): void {
-		const mockFolderUri = URI.from({ scheme: 'mock-fs', authority: 'mock-repo', path: '/mock-repo' });
-		// The Copilot provider only resolves `file:` and GitHub workspaces, so also
-		// seed a GitHub-shaped repository the web picker can list and create a
-		// cloud session for.
-		const mockGitHubRepoUri = URI.from({ scheme: 'github-remote-file', authority: 'github', path: '/mock-owner/mock-repo/HEAD' });
-		const providerId = 'default-copilot';
-
 		// Seed recent workspaces so resolveWorkspace() can hydrate the selection
-		const recentWorkspaces = JSON.stringify([
-			{ uri: mockFolderUri.toJSON(), providerId, checked: true },
-			{ uri: mockGitHubRepoUri.toJSON(), providerId, checked: false }
-		]);
+		const recentWorkspaces = JSON.stringify([{ uri: mockFolderUri.toJSON(), providerId: mockProviderId, checked: true }]);
 		storageService.store('sessions.recentlyPickedWorkspaces', recentWorkspaces, StorageScope.PROFILE, StorageTarget.MACHINE);
 
 		console.log(`[Sessions Web Test] Pre-seeded folder: ${mockFolderUri.toString()}`);

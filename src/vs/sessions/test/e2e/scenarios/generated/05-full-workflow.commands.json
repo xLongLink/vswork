@@ -66,25 +66,25 @@
 		{
 			"description": "Verify \"Merge\" button is visible in changes view header",
 			"commands": [
-				"# ASSERT_VISIBLE: Merge"
+				"# ASSERT_VISIBLE: button \"Merge\""
 			]
 		},
 		{
-			"description": "Verify the \"Open Terminal\" button is visible",
+			"description": "Verify the Terminal button is visible",
 			"commands": [
-				"# ASSERT_VISIBLE: Open Terminal"
+				"# ASSERT_VISIBLE: button \"Terminal ("
 			]
 		},
 		{
-			"description": "Click the \"Open Terminal\" button",
+			"description": "Click the Terminal button",
 			"commands": [
-				"click button \"Open Terminal\""
+				"click button \"Terminal\""
 			]
 		},
 		{
 			"description": "Verify the terminal panel becomes visible",
 			"commands": [
-				"# ASSERT_VISIBLE: Terminal"
+				"# ASSERT_VISIBLE: toolbar \"Terminal actions\""
 			]
 		},
 		{
@@ -121,7 +121,7 @@
 		{
 			"description": "Click back on the first session in the sessions list",
 			"commands": [
-				"click listitem \"build the project\""
+				"click treeitem \"build the project\""
 			]
 		},
 		{

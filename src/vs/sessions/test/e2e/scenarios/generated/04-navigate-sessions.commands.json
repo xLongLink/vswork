@@ -51,7 +51,7 @@
 		{
 			"description": "Click on a different session in the sessions list",
 			"commands": [
-				"click listitem \"explain the code\""
+				"click treeitem \"explain the code\""
 			]
 		},
 		{

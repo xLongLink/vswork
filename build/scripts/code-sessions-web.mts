@@ -3,18 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import minimist from 'minimist';
-import fs from 'node:fs';
-import http from 'node:http';
+import { parseArgs } from 'node:util';
 import path from 'node:path';
 import open from 'open';
 
 const APP_ROOT = path.join(import.meta.dirname, '..', '..');
 
 async function main() {
-	const args = minimist(process.argv.slice(2), {
-		boolean: ['help', 'no-open', 'skip-welcome', 'mock', 'mobile'],
-		string: ['host', 'port'],
+	const { values: args } = parseArgs({
+		options: {
+			help: { type: 'boolean' }, 'no-open': { type: 'boolean' }, 'skip-welcome': { type: 'boolean' },
+			mock: { type: 'boolean' }, mobile: { type: 'boolean' },
+			host: { type: 'string' }, port: { type: 'string' }
+		}
 	});
 
 	if (args.help) {
@@ -36,57 +37,28 @@ async function main() {
 	}
 	const PORT = parseInt(args.port ?? '8081', 10);
 
-	const server = http.createServer((req, res) => {
-		const url = new URL(req.url ?? '/', `http://${HOST}:${PORT}`);
-
-		// Serve the sessions workbench HTML at the root
-		if (url.pathname === '/' || url.pathname === '/index.html') {
-			// Refresh the import map on each page load to include newly compiled stylesheets.
-			const cssModules = collectCssFiles(path.join(APP_ROOT, 'out'), '');
-			res.writeHead(200, { 'Content-Type': 'text/html' });
-			res.end(getSessionsHTML(HOST, PORT, cssModules, args.mock, args.mobile));
-			return;
-		}
-
-		// Serve static files from the repo root (out/, src/, node_modules/, etc.)
-		const filePath = path.join(APP_ROOT, url.pathname);
-		if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
-			const ext = path.extname(filePath);
-			const contentType = {
-				'.js': 'application/javascript',
-				'.mjs': 'application/javascript',
-				'.css': 'text/css',
-				'.html': 'text/html',
-				'.json': 'application/json',
-				'.svg': 'image/svg+xml',
-				'.png': 'image/png',
-				'.ttf': 'font/ttf',
-				'.woff': 'font/woff',
-				'.woff2': 'font/woff2',
-			}[ext] || 'application/octet-stream';
-
-			res.writeHead(200, {
-				'Content-Type': contentType,
-				'Access-Control-Allow-Origin': '*',
-			});
-			fs.createReadStream(filePath).pipe(res);
-			return;
-		}
-
-		res.writeHead(404);
-		res.end('Not found');
-	});
-
-	server.listen(PORT, HOST, () => {
-		console.log(`\n  Sessions Web${args.mobile ? ' (mobile)' : ''} running at: http://${HOST}:${PORT}/\n`);
-		if (!args['no-open'] && args.open !== false) {
-			const query = args['skip-welcome'] ? '?skip-sessions-welcome' : '';
-			open(`http://${HOST}:${PORT}/${query}`);
+	const css = new Bun.Glob('**/*.css');
+	const server = Bun.serve({
+		hostname: HOST, port: PORT, development: false,
+		async fetch(request, server) {
+			const { pathname } = new URL(request.url);
+			if (pathname === '/' || pathname === '/index.html') {
+				const styles = [...css.scanSync(path.join(APP_ROOT, 'out'))].map(file => file.replaceAll('\\', '/'));
+				return new Response(getSessionsHTML(HOST, server.port!, styles, !!args.mock, !!args.mobile), {
+					headers: { 'Content-Type': 'text/html; charset=utf-8' }
+				});
+			}
+			const file = Bun.file(path.join(APP_ROOT, pathname));
+			if (!await file.exists()) {
+				return new Response('Not found', { status: 404 });
+			}
+			return new Response(file, { headers: { 'Access-Control-Allow-Origin': '*' } });
 		}
 	});
-
-	process.on('SIGINT', () => { server.close(); process.exit(0); });
-	process.on('SIGTERM', () => { server.close(); process.exit(0); });
+	console.log(`\n  Sessions Web${args.mobile ? ' (mobile)' : ''} running at: ${server.url}\n`);
+	if (!args['no-open']) {
+		await open(`${server.url}${args['skip-welcome'] ? '?skip-sessions-welcome' : ''}`);
+	}
 }
 
 function getSessionsHTML(host: string, port: number, cssModules: string[], useMock: boolean, useMobile: boolean) {
@@ -165,20 +137,6 @@ ${importMapJson}
 	</script>
 </body>
 </html>`;
-}
-
-/** Recursively collect *.css paths relative to `dir`. */
-function collectCssFiles(dir: string, prefix: string): string[] {
-	let results: string[] = [];
-	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-		const rel = prefix ? prefix + '/' + entry.name : entry.name;
-		if (entry.isDirectory()) {
-			results = results.concat(collectCssFiles(path.join(dir, entry.name), rel));
-		} else if (entry.name.endsWith('.css')) {
-			results.push(rel);
-		}
-	}
-	return results;
 }
 
 await main();

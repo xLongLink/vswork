@@ -689,9 +689,6 @@
     "src/vs/sessions/test/e2e": {
       "name": "sessions-e2e-tests",
       "version": "0.0.1",
-      "devDependencies": {
-        "@playwright/cli": "^0.1.22",
-      },
     },
     "test/automation": {
       "name": "vscode-automation",

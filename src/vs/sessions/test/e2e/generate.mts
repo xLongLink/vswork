@@ -14,25 +14,21 @@
  * 5. Writes the compiled commands to a .commands.json file
  *
  * Usage:
- *   node generate.mts                    # compile all scenarios
- *   node generate.mts 01-repo-picker     # compile matching scenario(s)
+ *   bun generate.mts                    # compile all scenarios
+ *   bun generate.mts 01-chat-response   # compile matching scenario(s)
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
-import cp from 'node:child_process';
 import {
 	APP_ROOT,
+	withBrowser,
 	discoverScenarios,
 	runPlaywrightCli,
+	resolveSemanticCommand,
 	getSnapshot,
-	startServer,
-	waitForServer,
 	commandsPathForScenario,
 } from './common.mts';
-
-const PORT = 9100 + Math.floor(Math.random() * 900);
-const BASE_URL = `http://localhost:${PORT}/?skip-sessions-welcome`;
 
 const SYSTEM_PROMPT = [
 	'You are a test automation assistant. Given a snapshot of a web page\'s',
@@ -72,52 +68,22 @@ const SYSTEM_PROMPT = [
 function askCopilot(step: string, snapshot: string) {
 	const prompt = `Snapshot:\n\`\`\`\n${snapshot}\n\`\`\`\n\nStep: ${step}\n\nOutput the semantic commands:`;
 
-	const result = cp.spawnSync('copilot', ['-p', `${SYSTEM_PROMPT}\n\n${prompt}`, '--model', 'claude-sonnet-4.6'], {
+	const result = Bun.spawnSync(['copilot', '-p', `${SYSTEM_PROMPT}\n\n${prompt}`, '--model', 'claude-sonnet-4.6'], {
 		cwd: APP_ROOT,
 		stdio: ['ignore', 'pipe', 'pipe'],
 		timeout: 60_000,
-		env: { ...process.env },
 	});
 
-	const stdout = (result.stdout || '').toString().trim();
-	const stderr = (result.stderr || '').toString().trim();
+	const stdout = result.stdout.toString().trim();
+	const stderr = result.stderr.toString().trim();
 
-	if (result.status !== 0) {
+	if (!result.success) {
 		throw new Error(`Copilot CLI failed: ${stderr || stdout}`);
 	}
 
 	return stdout.split('\n')
 		.map(l => l.trim())
 		.filter(l => l.length > 0);
-}
-
-// ---------------------------------------------------------------------------
-// Resolve a semantic command to a ref-based command using a snapshot
-// ---------------------------------------------------------------------------
-
-function resolveSemanticCommand(cmd: string, snapshotText: string) {
-	// Match: <action> <role> "<label>"
-	const match = cmd.match(/^(click|focus)\s+(\w+)\s+"([^"]+)"$/);
-	if (!match) { return cmd; }
-
-	const [, action, role, label] = match;
-	const needle = label.replace(/[\uE000-\uF8FF]/g, '').trim().toLowerCase();
-
-	for (const line of snapshotText.split('\n')) {
-		const refMatch = line.match(/\[ref=(e\d+)\]/);
-		if (!refMatch) { continue; }
-		if (!line.includes(role)) { continue; }
-		const labelMatch = line.match(/"([^"]+)"/);
-		if (!labelMatch) { continue; }
-		const lineLabel = labelMatch[1].replace(/[\uE000-\uF8FF]/g, '').trim().toLowerCase();
-		if (lineLabel.includes(needle) || needle.includes(lineLabel)) {
-			return `${action} ${refMatch[1]}`;
-		}
-	}
-
-	// Fallback: return as-is (will likely fail, but gives a clear error)
-	console.error(`    ⚠ Could not resolve: ${cmd}`);
-	return cmd;
 }
 
 // ---------------------------------------------------------------------------
@@ -149,6 +115,10 @@ function compileScenario(scenario: ReturnType<typeof discoverScenarios>[number])
 			for (const cmd of commands) {
 				if (cmd.startsWith('#')) { continue; }
 				const resolved = resolveSemanticCommand(cmd, snapshot.stdout);
+				if (!resolved) {
+					console.error(`    ⚠ Could not resolve: ${cmd}`);
+					continue;
+				}
 				if (resolved !== cmd) {
 					console.log(`      [resolve] ${cmd} → ${resolved}`);
 				}
@@ -158,7 +128,7 @@ function compileScenario(scenario: ReturnType<typeof discoverScenarios>[number])
 				}
 			}
 
-			cp.spawnSync('sleep', ['1']);
+			Bun.sleepSync(1000);
 		} catch (err) {
 			const message = err instanceof Error ? err.message : String(err);
 			console.error(`    ✗ ${message}`);
@@ -194,35 +164,7 @@ async function main() {
 
 	console.log(`Found ${scenarios.length} scenario(s) to compile`);
 
-	// Start web server
-	console.log(`Starting sessions web server on port ${PORT}…`);
-	const server = startServer(PORT, { mock: true });
-	await waitForServer(`http://localhost:${PORT}/`, 30_000);
-	console.log('Server ready.');
-
-	// Open browser
-	const openResult = runPlaywrightCli(['open', '--headed']);
-	if (!openResult.ok) {
-		console.error('Failed to open browser:', openResult.stdout, openResult.stderr);
-		cleanup(server);
-		process.exit(1);
-	}
-	const gotoResult = runPlaywrightCli(['goto', BASE_URL]);
-	if (!gotoResult.ok) {
-		console.error('Failed to navigate:', gotoResult.stdout, gotoResult.stderr);
-		cleanup(server);
-		process.exit(1);
-	}
-
-	// Wait for workbench to render
-	cp.spawnSync('sleep', ['5']);
-
-	for (const scenario of scenarios) {
-		// Reset state between scenarios
-		runPlaywrightCli(['press', 'Escape']);
-		runPlaywrightCli(['goto', BASE_URL]);
-		cp.spawnSync('sleep', ['3']);
-
+	for await (const scenario of withBrowser(scenarios)) {
 		const compiled = compileScenario(scenario);
 		const outPath = commandsPathForScenario(scenario.filePath);
 		fs.mkdirSync(path.dirname(outPath), { recursive: true });
@@ -230,13 +172,7 @@ async function main() {
 		console.log(`  ✓ Saved: ${outPath}`);
 	}
 
-	cleanup(server);
 	console.log('\nDone.');
 }
 
-function cleanup(server: cp.ChildProcess) {
-	runPlaywrightCli('close');
-	server.kill('SIGTERM');
-}
-
-main();
+await main();
