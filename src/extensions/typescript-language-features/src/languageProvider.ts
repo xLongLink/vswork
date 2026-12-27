@@ -67,14 +67,14 @@ export default class LanguageProvider extends Disposable {
 		const cachedNavTreeResponse = new CachedResponse();
 
 		await Promise.all([
-			import('./languageFeatures/callHierarchy').then(provider => this._register(provider.register(selector, this.client))),
-			import('./languageFeatures/codeLens/implementationsCodeLens').then(provider =>
+			import('./languageFeatures/callHierarchy.js').then(provider => this._register(provider.register(selector, this.client))),
+			import('./languageFeatures/codeLens/implementationsCodeLens.js').then(provider =>
 				this._register(provider.register(selector, this.description, this.client, cachedNavTreeResponse))
 			),
-			import('./languageFeatures/codeLens/referencesCodeLens').then(provider =>
+			import('./languageFeatures/codeLens/referencesCodeLens.js').then(provider =>
 				this._register(provider.register(selector, this.description, this.client, cachedNavTreeResponse))
 			),
-			import('./languageFeatures/completions').then(provider =>
+			import('./languageFeatures/completions.js').then(provider =>
 				this._register(
 					provider.register(
 						selector,
@@ -88,34 +88,34 @@ export default class LanguageProvider extends Disposable {
 					)
 				)
 			),
-			import('./languageFeatures/copyPaste').then(provider =>
+			import('./languageFeatures/copyPaste.js').then(provider =>
 				this._register(provider.register(selector, this.description, this.client, this.fileConfigurationManager))
 			),
-			import('./languageFeatures/definitions').then(provider => this._register(provider.register(selector, this.client))),
-			import('./languageFeatures/directiveCommentCompletions').then(provider => this._register(provider.register(selector, this.client))),
-			import('./languageFeatures/documentHighlight').then(provider => this._register(provider.register(selector, this.client))),
-			import('./languageFeatures/documentSymbol').then(provider => this._register(provider.register(selector, this.client, cachedNavTreeResponse))),
-			import('./languageFeatures/fileReferences').then(provider => this._register(provider.register(this.client, this.commandManager))),
-			import('./languageFeatures/fixAll').then(provider =>
+			import('./languageFeatures/definitions.js').then(provider => this._register(provider.register(selector, this.client))),
+			import('./languageFeatures/directiveCommentCompletions.js').then(provider => this._register(provider.register(selector, this.client))),
+			import('./languageFeatures/documentHighlight.js').then(provider => this._register(provider.register(selector, this.client))),
+			import('./languageFeatures/documentSymbol.js').then(provider => this._register(provider.register(selector, this.client, cachedNavTreeResponse))),
+			import('./languageFeatures/fileReferences.js').then(provider => this._register(provider.register(this.client, this.commandManager))),
+			import('./languageFeatures/fixAll.js').then(provider =>
 				this._register(provider.register(selector, this.client, this.fileConfigurationManager, this.client.diagnosticsManager))
 			),
-			import('./languageFeatures/folding').then(provider => this._register(provider.register(selector, this.client))),
-			import('./languageFeatures/formatting').then(provider =>
+			import('./languageFeatures/folding.js').then(provider => this._register(provider.register(selector, this.client))),
+			import('./languageFeatures/formatting.js').then(provider =>
 				this._register(provider.register(selector, this.description, this.client, this.fileConfigurationManager))
 			),
-			import('./languageFeatures/hover').then(provider => this._register(provider.register(selector, this.client, this.fileConfigurationManager))),
-			import('./languageFeatures/implementations').then(provider => this._register(provider.register(selector, this.client))),
-			import('./languageFeatures/inlayHints').then(provider =>
+			import('./languageFeatures/hover.js').then(provider => this._register(provider.register(selector, this.client, this.fileConfigurationManager))),
+			import('./languageFeatures/implementations.js').then(provider => this._register(provider.register(selector, this.client))),
+			import('./languageFeatures/inlayHints.js').then(provider =>
 				this._register(provider.register(selector, this.description, this.client, this.fileConfigurationManager, this.telemetryReporter))
 			),
-			import('./languageFeatures/jsDocCompletions').then(provider =>
+			import('./languageFeatures/jsDocCompletions.js').then(provider =>
 				this._register(provider.register(selector, this.description, this.client, this.fileConfigurationManager))
 			),
-			import('./languageFeatures/linkedEditing').then(provider => this._register(provider.register(selector, this.client))),
-			import('./languageFeatures/organizeImports').then(provider =>
+			import('./languageFeatures/linkedEditing.js').then(provider => this._register(provider.register(selector, this.client))),
+			import('./languageFeatures/organizeImports.js').then(provider =>
 				this._register(provider.register(selector, this.client, this.commandManager, this.fileConfigurationManager, this.telemetryReporter))
 			),
-			import('./languageFeatures/quickFix').then(provider =>
+			import('./languageFeatures/quickFix.js').then(provider =>
 				this._register(
 					provider.register(
 						selector,
@@ -127,21 +127,21 @@ export default class LanguageProvider extends Disposable {
 					)
 				)
 			),
-			import('./languageFeatures/refactor').then(provider =>
+			import('./languageFeatures/refactor.js').then(provider =>
 				this._register(
 					provider.register(selector, this.client, cachedNavTreeResponse, this.fileConfigurationManager, this.commandManager, this.telemetryReporter)
 				)
 			),
-			import('./languageFeatures/references').then(provider => this._register(provider.register(selector, this.client))),
-			import('./languageFeatures/rename').then(provider =>
+			import('./languageFeatures/references.js').then(provider => this._register(provider.register(selector, this.client))),
+			import('./languageFeatures/rename.js').then(provider =>
 				this._register(provider.register(selector, this.description, this.client, this.fileConfigurationManager))
 			),
-			import('./languageFeatures/semanticTokens').then(provider => this._register(provider.register(selector, this.client))),
-			import('./languageFeatures/signatureHelp').then(provider => this._register(provider.register(selector, this.client))),
-			import('./languageFeatures/smartSelect').then(provider => this._register(provider.register(selector, this.client))),
-			import('./languageFeatures/sourceDefinition').then(provider => this._register(provider.register(this.client, this.commandManager))),
-			import('./languageFeatures/tagClosing').then(provider => this._register(provider.register(selector, this.description, this.client))),
-			import('./languageFeatures/typeDefinitions').then(provider => this._register(provider.register(selector, this.client)))
+			import('./languageFeatures/semanticTokens.js').then(provider => this._register(provider.register(selector, this.client))),
+			import('./languageFeatures/signatureHelp.js').then(provider => this._register(provider.register(selector, this.client))),
+			import('./languageFeatures/smartSelect.js').then(provider => this._register(provider.register(selector, this.client))),
+			import('./languageFeatures/sourceDefinition.js').then(provider => this._register(provider.register(this.client, this.commandManager))),
+			import('./languageFeatures/tagClosing.js').then(provider => this._register(provider.register(selector, this.description, this.client))),
+			import('./languageFeatures/typeDefinitions.js').then(provider => this._register(provider.register(selector, this.client)))
 		]);
 	}
 
