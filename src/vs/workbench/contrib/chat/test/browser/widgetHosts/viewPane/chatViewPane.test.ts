@@ -579,7 +579,8 @@ suite('ChatViewPane session transitions', () => {
 	const previousResource = URI.from({ scheme: SessionType.AgentHostCopilot, path: '/previous' });
 	const nextResource = URI.from({ scheme: SessionType.AgentHostCopilot, path: '/untitled-next' });
 
-	function createPane(resolving: Promise<void> = Promise.resolve(), preparing: Promise<void> = Promise.resolve()) {
+	function createPane(initialActivation: Promise<void> = Promise.resolve()) {
+		let firstActivation = true;
 		const previousModel = upcastPartial<IChatModel>({ sessionResource: previousResource });
 		const nextModel = upcastPartial<IChatModel>({ sessionResource: nextResource });
 		const shownSession = observableValue<IChatViewHostShownSession | undefined>('shownSession', undefined);
@@ -652,9 +653,14 @@ suite('ChatViewPane session transitions', () => {
 			notificationService: { error: () => { } },
 			progressService: { withProgress: (_: unknown, task: () => Promise<unknown>) => task() },
 			chatService: { acquireOrLoadSession: async () => nextRef },
-			provisionalSessionService: { prepareSessionConfig: () => preparing },
 			chatSessionsService: {
-				canResolveChatSession: async () => { await resolving; return true; },
+				canResolveChatSession: async () => {
+					if (firstActivation) {
+						firstActivation = false;
+						await initialActivation;
+					}
+					return true;
+				},
 				getChatSessionContribution: () => ({ name: 'copilot', displayName: 'Copilot', agentHostProviderId: 'copilotcli' }),
 			},
 			agentSessionsService: { model: { getSession: () => undefined } },
@@ -699,10 +705,10 @@ suite('ChatViewPane session transitions', () => {
 		});
 	});
 
-	for (const stalledPhase of ['acquisition', 'configuration'] as const) {
+	for (const stalledPhase of ['acquisition', 'provider activation'] as const) {
 		test(`explicit navigation supersedes initial ${stalledPhase} and releases the abandoned model`, async () => {
 			const blocked = new DeferredPromise<void>();
-			const rig = createPane(Promise.resolve(), blocked.p);
+			const rig = createPane(stalledPhase === 'provider activation' ? blocked.p : undefined);
 			const savedResource = nextResource.with({ path: '/saved' });
 			const savedModel = upcastPartial<IChatModel>({ sessionResource: savedResource });
 			const savedReference = Object.assign(toDisposable(() => { }), { object: savedModel });
@@ -800,9 +806,9 @@ suite('ChatViewPane session transitions', () => {
 		restored.pane.reportRestored(recalledResource);
 		const reopenedToRestore = shown(restored);
 
-		// The user loads a chat while the restore still prepares its chat's configuration
-		const preparing = new DeferredPromise<void>();
-		const superseded = createPane(Promise.resolve(), preparing.p);
+		// The user loads a chat while the restored chat's provider is activating.
+		const activating = new DeferredPromise<void>();
+		const superseded = createPane(activating.p);
 		Object.assign(superseded.pane, {
 			acquireTransferredOrPersistedSession: async () => ({ modelRef: superseded.nextRef }),
 			chatService: { acquireOrLoadSession: async () => savedReference() },
@@ -811,7 +817,7 @@ suite('ChatViewPane session transitions', () => {
 		const restoration = superseded.pane.restoringSession;
 		await timeout(0);
 		const loading = superseded.pane.loadSession(savedResource);
-		await preparing.complete();
+		await activating.complete();
 		await loading;
 		await restoration;
 
@@ -1060,28 +1066,14 @@ suite('ChatViewPane session transitions', () => {
 		});
 	});
 
-	test('cancelling initial configuration preparation preserves the displayed session', async () => {
-		const preparing = new DeferredPromise<void>();
-		const rig = createPane(Promise.resolve(), preparing.p);
-		const cts = store.add(new CancellationTokenSource());
-		const showing = rig.pane.showModel(cts.token, rig.nextRef);
-		await timeout(0);
-		const whilePreparing = rig.widget.viewModel?.sessionResource;
-		cts.cancel();
-		const result = await showing;
-		await preparing.complete();
-		assert.deepStrictEqual({ whilePreparing, result, bindings: rig.bindings, disposed: rig.disposed, locks: rig.locks }, {
-			whilePreparing: previousResource, result: undefined, bindings: [], disposed: [nextResource], locks: [],
-		});
-	});
-
-	test('preserves input typed while the new chat configuration is being prepared', async () => {
-		const preparing = new DeferredPromise<void>();
-		const rig = createPane(Promise.resolve(), preparing.p);
+	test('preserves input typed while the new chat provider is activating', async () => {
+		const activating = new DeferredPromise<void>();
+		const rig = createPane(activating.p);
 		const showing = rig.pane.showModel(CancellationToken.None, rig.nextRef);
 		await timeout(0);
+		assert.strictEqual(rig.widget.viewModel?.sessionResource, previousResource);
 		rig.widget.setInput('New draft typed while loading');
-		await preparing.complete();
+		await activating.complete();
 		await showing;
 		assert.deepStrictEqual({ input: rig.widget.getInput(), bindings: rig.bindings }, {
 			input: 'New draft typed while loading', bindings: [nextResource],

@@ -9,8 +9,6 @@ import { Disposable, DisposableStore } from '../../../../../base/common/lifecycl
 import { isElectron } from '../../../../../base/common/platform.js';
 import { ThemeIcon } from '../../../../../base/common/themables.js';
 import { localize } from '../../../../../nls.js';
-import { agentHostAuthority } from '../../../../../platform/agentHost/common/agentHostUri.js';
-import { IRemoteAgentHostService } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
 import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
 import { ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
@@ -24,7 +22,6 @@ import { DiffEditorInput } from '../../../../common/editor/diffEditorInput.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
-import { ICopilotHomeService } from '../../../../services/environment/common/copilotHomeService.js';
 import { UntitledTextEditorInput } from '../../../../services/untitled/common/untitledTextEditorInput.js';
 import { FileEditorInput } from '../../../files/browser/editors/fileEditorInput.js';
 import { NotebookEditorInput } from '../../../notebook/common/notebookEditorInput.js';
@@ -44,7 +41,6 @@ import { ITerminalService } from '../../../terminal/browser/terminal.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { ITerminalCommand, TerminalCapability } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
 import { getChatSessionType } from '../../common/model/chatUri.js';
-import { buildHostLocalEventsPath } from '../copilotCliEventsUri.js';
 import { IGitService } from '../../../git/common/gitService.js';
 import { getGitHubRemoteInfo } from '../../../git/common/utils.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
@@ -381,10 +377,7 @@ class ToolsContextPickerPick implements IChatContextPickerItem {
 		};
 	}
 
-
 }
-
-
 
 class OpenEditorContextValuePick implements IChatContextValueItem {
 
@@ -424,7 +417,6 @@ class OpenEditorContextValuePick implements IChatContextValueItem {
 	}
 
 }
-
 
 export class ClipboardImageContextValuePick implements IChatContextValueItem {
 	readonly type = 'valuePick';
@@ -575,8 +567,6 @@ class SessionReferenceContextPickerPick implements IChatContextPickerItem {
 
 	constructor(
 		@IChatSessionsService private readonly _chatSessionsService: IChatSessionsService,
-		@ICopilotHomeService private readonly _copilotHomeService: ICopilotHomeService,
-		@IRemoteAgentHostService private readonly _remoteAgentHostService: IRemoteAgentHostService,
 	) { }
 
 	isEnabled(widget: IChatWidget): boolean {
@@ -585,12 +575,11 @@ class SessionReferenceContextPickerPick implements IChatContextPickerItem {
 
 	asPicker(widget: IChatWidget): IChatContextPicker {
 		const currentSessionResource = widget.viewModel?.sessionResource;
-		const onlyShowAttachableCopilotCliSessions = !!currentSessionResource && isAgentHostTarget(getChatSessionType(currentSessionResource));
 		return {
 			placeholder: localize('chatContext.sessions.placeholder', 'Select a session'),
 			picks: (async () => {
 				const picks: { pick: IChatContextPickerPickItem; lastActivity: number }[] = [];
-				const sessionProviderFilter = [AgentSessionProviders.Local, AgentSessionProviders.Background, AgentSessionProviders.AgentHostCopilot];
+				const sessionProviderFilter = [AgentSessionProviders.Local, AgentSessionProviders.Background];
 				for await (const group of this._chatSessionsService.getChatSessionItems(sessionProviderFilter, CancellationToken.None)) {
 					const providerIcon = getAgentSessionProviderIcon(group.chatSessionType);
 					for (const item of group.items) {
@@ -598,9 +587,6 @@ class SessionReferenceContextPickerPick implements IChatContextPickerItem {
 							continue;
 						}
 						const sessionResource = item.resource;
-						if (onlyShowAttachableCopilotCliSessions && !this._canAttachCopilotCliSession(sessionResource)) {
-							continue;
-						}
 						const icon = item.iconPath ?? providerIcon;
 						const lastActivity = item.timing.lastRequestEnded ?? item.timing.created;
 						picks.push({
@@ -625,12 +611,4 @@ class SessionReferenceContextPickerPick implements IChatContextPickerItem {
 		};
 	}
 
-	private _canAttachCopilotCliSession(sessionResource: URI): boolean {
-		// For now, attachments while in an Agent Host Copilot harness are attachable when backed by Copilot CLI events.jsonl.
-		return !!buildHostLocalEventsPath(
-			sessionResource,
-			this._copilotHomeService.home,
-			authority => this._remoteAgentHostService.connections.find(connection => agentHostAuthority(connection.address) === authority),
-		);
-	}
 }

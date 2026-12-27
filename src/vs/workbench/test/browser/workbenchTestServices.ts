@@ -206,7 +206,6 @@ import { IActivityService } from '../../services/activity/common/activity.js';
 import { TestActivityService, TestChatEntitlementService, TestContextService, TestExtensionService, TestFileService, TestHistoryService, TestLifecycleService, TestLoggerService, TestMarkerService, TestProductService, TestStorageService, TestTextResourcePropertiesService, TestWorkspaceTrustManagementService, TestWorkspaceTrustRequestService } from '../common/workbenchTestServices.js';
 import { DefaultAccountService } from '../../services/accounts/browser/defaultAccount.js';
 import { IAgentsModeService } from '../../services/agentsMode/common/agentsMode.js';
-import { IAgentHostConnectionsService } from '../../../platform/agentHost/common/agentHostConnectionsService.js';
 
 // Backcompat export
 export { TestFileService, TestLifecycleService };
@@ -411,7 +410,6 @@ export function workbenchInstantiationService(
 	instantiationService.stub(IChatSuggestedRequestService, disposables.add(new ChatSuggestedRequestService()));
 	instantiationService.stub(IChatInputSuggestionService, { claimAnswerSurface: () => ({ answer: undefined, onDidChangeAnswer: Event.None, reportInteraction: () => { }, submit: () => { }, bindAnswerBox: () => Disposable.None, focusAnswer: () => { }, dispose: () => { } }), getFocusedAnswer: () => undefined, onDidChangeFocusedAnswer: Event.None });
 	instantiationService.stub(IChatRequestOriginService, disposables.add(new ChatRequestOriginService()));
-	instantiationService.stub(IAgentHostConnectionsService, { resolveSessionResourceIdentity: () => undefined, connections: [], onDidChangeConnections: Event.None, getConnectionByAddress: () => undefined });
 	instantiationService.stub(IManagedSettingsService, new NullManagedSettingsService());
 	instantiationService.stub(IAccountPolicyGateService, { _serviceBrand: undefined, gateInfo: { state: AccountPolicyGateState.Inactive }, onDidChangeGateInfo: Event.None, whenInitialized: async () => { } });
 	instantiationService.stub(IMarkdownRendererService, instantiationService.createInstance(MarkdownRendererService));
@@ -903,7 +901,6 @@ export class TestPanelPart implements IPaneCompositePart {
 
 export class TestViewsService implements IViewsService {
 	declare readonly _serviceBrand: undefined;
-
 
 	onDidChangeViewContainerVisibility = new Emitter<{ id: string; visible: boolean; location: ViewContainerLocation }>().event;
 	isViewContainerVisible(id: string): boolean { return true; }
@@ -2194,8 +2191,6 @@ export class TestWorkbenchExtensionManagementService implements IWorkbenchExtens
 	untrustPublishers(): void { }
 	async requestPublisherTrust(extensions: InstallExtensionInfo[]): Promise<void> { }
 }
-
-
 
 export class TestWebExtensionsScannerService implements IWebExtensionsScannerService {
 	_serviceBrand: undefined;

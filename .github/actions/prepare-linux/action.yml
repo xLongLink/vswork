@@ -44,6 +44,7 @@ runs:
         if [[ '${{ inputs.artifact }}' == true ]]; then archive+=.zst; fi
         tar -xf "$archive"
         rm "$archive"
+        node build/npm/browserLibraries.ts
     - if: inputs.artifact != 'true' && steps.installed.outputs.cache-hit != 'true'
       id: validate
       shell: bash

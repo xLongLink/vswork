@@ -129,6 +129,7 @@ allowBuilds:
   bufferutil@4.1.0: true
   cpu-features: false
   es5-ext: false
+  bun@1.5.0: true
   esbuild@0.27.2: true
   esbuild@0.28.1: true
   foundry-local-sdk@2.2.1: true

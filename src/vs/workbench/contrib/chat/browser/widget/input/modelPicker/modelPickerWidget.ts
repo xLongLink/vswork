@@ -18,7 +18,6 @@ import { KeyCode } from '../../../../../../../base/common/keyCodes.js';
 import { Disposable, DisposableStore, MutableDisposable } from '../../../../../../../base/common/lifecycle.js';
 import { disposableTimeout } from '../../../../../../../base/common/async.js';
 import { autorun, IObservable } from '../../../../../../../base/common/observable.js';
-import { IAgentHostConnectionsService } from '../../../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { getChatSessionTelemetryIds } from '../../../../common/chatService/chatServiceTelemetry.js';
 import { URI } from '../../../../../../../base/common/uri.js';
 import { localize } from '../../../../../../../nls.js';
@@ -680,8 +679,7 @@ export class ModelPickerWidget extends Disposable {
 	private _getLocalModels(): ModelPickerLocalModels | undefined {
 		const connection = this._delegate.getLocalModelConnection?.();
 		const applies = this._configurationService.getValue<boolean>(LocalModelEnabledSettingId) === true
-			&& this._delegate.getSessionType?.() === SessionType.AgentHostCopilot
-			&& (!this._delegate.getLocalModelConnection || !!connection);
+			&& this._delegate.getSessionType?.() === SessionType.AgentHostCopilot && !!connection;
 		if (!applies) {
 			this._localModels.clear();
 			this._localModelsController = undefined;
@@ -829,7 +827,7 @@ export class ModelPickerWidget extends Disposable {
 
 		const resource = this._delegate.getSessionResource?.();
 		const sessionIds = resource
-			? this._instantiationService.invokeFunction(accessor => getChatSessionTelemetryIds(resource, accessor.get(IAgentHostConnectionsService)))
+			? getChatSessionTelemetryIds(resource)
 			: {};
 		const telemetrySession = new ModelPickerTelemetrySession(this._telemetryService, this._languageModelsService, trigger, this._selectedModel, sessionIds, this._delegate.getProvider ? this._delegate.getProvider() : 'unknown');
 

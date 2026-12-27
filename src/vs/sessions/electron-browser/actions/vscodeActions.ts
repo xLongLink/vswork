@@ -12,7 +12,6 @@ import { ServicesAccessor } from '../../../editor/browser/editorExtensions.js';
 import { EditorContextKeys } from '../../../editor/common/editorContextKeys.js';
 import { localize2 } from '../../../nls.js';
 import { Action2 } from '../../../platform/actions/common/actions.js';
-import { IRemoteAgentHostService } from '../../../platform/agentHost/common/remoteAgentHostService.js';
 import { KeyCode, KeyMod } from '../../../base/common/keyCodes.js';
 import { ContextKeyExpr } from '../../../platform/contextkey/common/contextkey.js';
 import { IsLinuxContext } from '../../../platform/contextkey/common/contextkeys.js';
@@ -23,13 +22,12 @@ import { IsPhoneLayoutContext, SessionsWelcomeVisibleContext } from '../../../wo
 import { logSessionsInteraction } from '../../../workbench/contrib/sessions/common/sessionsTelemetry.js';
 import { AgentsWindowMenus } from '../../browser/agentsWindowMenus.js';
 import { resolveSessionCommandTarget } from '../../../workbench/contrib/sessions/browser/sessionCommandTarget.js';
-import { ISessionsProvidersService } from '../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import { IWorkbenchContribution } from '../../../workbench/common/contributions.js';
 import { OpenInVSCodeTitleBarWidget } from '../../browser/widget/openInVSCodeWidget.js';
 import { IActionViewItemService } from '../../../platform/actions/browser/actionViewItemService.js';
 import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
 import { Disposable } from '../../../base/common/lifecycle.js';
-import { resolveRemoteAuthority, resolveRemoteFolderUri } from '../../../workbench/contrib/sessions/browser/openInVSCodeUtils.js';
+import { resolveRemoteFolderUri } from '../../../workbench/contrib/sessions/browser/openInVSCodeUtils.js';
 import { INativeHostService } from '../../../platform/native/common/native.js';
 import { IFolderToOpen, IOpenedMainWindow } from '../../../platform/window/common/window.js';
 import { ILabelService, Verbosity } from '../../../platform/label/common/label.js';
@@ -71,20 +69,17 @@ export class OpenSessionInVSCodeAction extends Action2 {
 
 export async function openSessionInVSCode(accessor: ServicesAccessor, session: ISession | undefined, chat?: IChat): Promise<void> {
 	const nativeHostService = accessor.get(INativeHostService);
-	const sessionsProvidersService = accessor.get(ISessionsProvidersService);
-	const remoteAgentHostService = accessor.get(IRemoteAgentHostService);
 	const labelService = accessor.get(ILabelService);
 	const sessionWorkspacesService = accessor.get(ISessionWorkspacesService);
 	const workspace = (chat ?? session?.mainChat.get())?.workspace.get();
 	const folders = workspace?.folders;
 	if (!session || !folders?.length) {
-		const remoteAuthority = session && resolveRemoteAuthority(session.providerId, sessionsProvidersService, remoteAgentHostService);
-		return nativeHostService.openWindow(remoteAuthority ? { remoteAuthority } : undefined);
+		return nativeHostService.openWindow();
 	}
 
 	const foldersToOpen: IFolderToOpen[] = [];
 	for (const folder of folders) {
-		const folderUri = resolveRemoteFolderUri(folder.workingDirectory, session.providerId, sessionsProvidersService, remoteAgentHostService);
+		const folderUri = resolveRemoteFolderUri(folder.workingDirectory);
 		if (!folderUri) {
 			return nativeHostService.openWindow({ remoteAuthority: null });
 		}

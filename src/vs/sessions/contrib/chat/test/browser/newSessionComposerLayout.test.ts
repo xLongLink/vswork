@@ -24,7 +24,7 @@ import { Registry } from '../../../../../platform/registry/common/platform.js';
 import '../../../../../workbench/contrib/chat/browser/agentSessionsConfiguration.js';
 import { SharedChatInputComposer } from '../../../../../workbench/contrib/sessions/browser/chat/sharedChatInputComposer.js';
 import { areNewSessionWelcomePhrasesEnabled, isSessionEnvironmentPickerEnabled, isSessionWorkspaceOptOutEnabled } from '../../../../../workbench/contrib/sessions/browser/chat/newChatWidget.js';
-import { AGENTS_PICKER_IN_ATTACH_CONTEXT_MENU_SETTING, ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING, ENVIRONMENT_PICKER_SETTING, NEW_SESSION_COMPOSER_OPTIONS_EXPANDED_SETTING, NEW_SESSION_WELCOME_PHRASES_SETTING, WORKSPACE_OPT_OUT_SETTING } from '../../../../../workbench/contrib/sessions/common/chatConstants.js';
+import { AGENTS_PICKER_IN_ATTACH_CONTEXT_MENU_SETTING, ENVIRONMENT_PICKER_SETTING, NEW_SESSION_COMPOSER_OPTIONS_EXPANDED_SETTING, NEW_SESSION_WELCOME_PHRASES_SETTING, WORKSPACE_OPT_OUT_SETTING } from '../../../../../workbench/contrib/sessions/common/chatConstants.js';
 import '../../browser/chat.contribution.js';
 
 // Capture the registered schema before configuration tests reset the shared registry.
@@ -34,7 +34,6 @@ const retiredComposerSettings = [
 	'chat.agentSessions.consolidatedRemoteWorkspaces',
 ].map(key => Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[key]);
 const environmentPickerProperty = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[ENVIRONMENT_PICKER_SETTING];
-const environmentPickerManageRemotesProperty = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING];
 const workspaceOptOutProperty = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[WORKSPACE_OPT_OUT_SETTING];
 const newSessionComposerOptionsExpandedProperty = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[NEW_SESSION_COMPOSER_OPTIONS_EXPANDED_SETTING];
 const agentsPickerInAttachContextMenuProperty = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[AGENTS_PICKER_IN_ATTACH_CONTEXT_MENU_SETTING];
@@ -61,16 +60,6 @@ suite('New session composer layout', () => {
 			tags: workspaceOptOutProperty.tags,
 			experiment: workspaceOptOutProperty.experiment,
 		}, { type: 'boolean', default: false, scope: ConfigurationScope.WINDOW, tags: ['experimental', 'onExP'], experiment: { mode: 'auto' } });
-	});
-
-	test('Manage Remotes is a default-on experiment-controlled window setting', () => {
-		assert.deepStrictEqual({
-			type: environmentPickerManageRemotesProperty.type,
-			default: environmentPickerManageRemotesProperty.default,
-			scope: environmentPickerManageRemotesProperty.scope,
-			tags: environmentPickerManageRemotesProperty.tags,
-			experiment: environmentPickerManageRemotesProperty.experiment,
-		}, { type: 'boolean', default: true, scope: ConfigurationScope.WINDOW, tags: ['experimental', 'onExP'], experiment: { mode: 'auto' } });
 	});
 
 	test('workspace opt-out requires its own setting', () => {

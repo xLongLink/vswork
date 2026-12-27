@@ -718,7 +718,6 @@ export interface TerminalLaunchConfig {
 	titleTemplate?: string;
 }
 
-
 export interface MainThreadTerminalServiceShape extends IDisposable {
 	$createTerminal(extHostTerminalId: string, config: TerminalLaunchConfig): Promise<void>;
 	$dispose(id: ExtHostTerminalIdentifier): void;
@@ -1312,15 +1311,6 @@ export interface ExtHostManagedSocketsShape {
 }
 
 export interface MainThreadBrowserTunnelProxyShape extends IDisposable {
-	/** Opens a TCP connection on the network of the agent host with the given connection authority. */
-	$openNetworkConnection(authority: string, host: string, port: number): Promise<number>;
-	/** Resolves the next chunk, or `undefined` at EOF. At most one read is pending per connection. */
-	$readNetworkConnection(id: number): Promise<VSBuffer | undefined>;
-	/** Resolves once the agent host connection has accepted the data. */
-	$writeNetworkConnection(id: number, data: VSBuffer): Promise<void>;
-	/** Half-closes the connection once previously written data has been delivered. */
-	$endNetworkConnection(id: number): Promise<void>;
-	$closeNetworkConnection(id: number): void;
 }
 
 export interface ExtHostBrowserTunnelProxyShape {
@@ -3532,7 +3522,6 @@ export interface IStackFrameFocusDto {
 	frameId: number;
 }
 
-
 export interface ExtHostDebugServiceShape {
 	$substituteVariables(folder: UriComponents | undefined, config: IConfig): Promise<IConfig>;
 	$runInTerminal(args: DebugProtocol.RunInTerminalRequestArguments, sessionId: string): Promise<number | undefined>;
@@ -3559,7 +3548,6 @@ export interface ExtHostDebugServiceShape {
 	$editVisualizerTreeItem(element: number, value: string): Promise<IDebugVisualizationTreeItem.Serialized | undefined>;
 	$disposeVisualizedTree(element: number): void;
 }
-
 
 export interface DecorationRequest {
 	readonly id: number;
@@ -3890,7 +3878,6 @@ export interface TunnelDto {
 	protocol: string | undefined;
 }
 
-
 export interface ExtHostTunnelServiceShape {
 	$forwardPort(tunnelOptions: TunnelOptions, tunnelCreationOptions: TunnelCreationOptions): Promise<TunnelDto | string | undefined>;
 	$closeTunnel(remote: { host: string; port: number }, silent?: boolean): Promise<void>;
@@ -4084,7 +4071,6 @@ export interface MainThreadTestingShape {
 	/** Removes a previously-published test run config */
 	$removeTestProfile(controllerId: string, configId: number): void;
 
-
 	// --- test run handling:
 
 	/** Applies ordered test run updates sent in a single message. */
@@ -4183,8 +4169,6 @@ export type IChatSessionHistoryItemDto = {
 };
 
 export type IChatSessionRequestHistoryItemDto = Extract<IChatSessionHistoryItemDto, { type: 'request' }>;
-
-
 
 export interface ChatSessionContentContextDto {
 	readonly initialSessionOptions?: ReadonlyArray<{ optionId: string; value: string }>;

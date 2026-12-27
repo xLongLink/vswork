@@ -453,6 +453,7 @@ function readEnvironment(): string {
 		`platform=${process.platform}`,
 		`arch=${process.arch}`,
 		`node=${process.version}`,
+		`bun=${process.versions.bun ?? ''}`,
 		`esbuild=${esbuild.version}`,
 	].join(';');
 }

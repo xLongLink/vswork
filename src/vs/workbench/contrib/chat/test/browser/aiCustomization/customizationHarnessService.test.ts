@@ -15,7 +15,6 @@ import { CustomizationHarnessServiceBase, ICustomizationHarnessService } from '.
 import { Target } from '../../../common/promptSyntax/promptTypes.js';
 import { SessionType } from '../../../common/chatSessionsService.js';
 import { MockPromptsService } from '../../common/promptSyntax/service/mockPromptsService.js';
-import { IAgentHostUntitledProvisionalSessionService } from '../../../browser/agentSessions/agentHost/agentHostUntitledProvisionalSessionService.js';
 import { IWorkspaceContextService } from '../../../../../../platform/workspace/common/workspace.js';
 import { testWorkspace } from '../../../../../../platform/workspace/test/common/testWorkspace.js';
 import { autorun } from '../../../../../../base/common/observable.js';
@@ -40,7 +39,6 @@ suite('CustomizationHarnessService', () => {
 				onDidChangeFocusedSession: changed.event, onDidRemoveWidget: removed.event,
 				get lastFocusedWidget() { return focused; },
 			}),
-			upcastPartial<IAgentHostUntitledProvisionalSessionService>({ onDidChange: Event.None }),
 			upcastPartial<IWorkspaceContextService>({ onDidChangeWorkspaceFolders: Event.None, getWorkspace: () => testWorkspace(URI.file('/project')) }),
 			upcastPartial<IAgentHostCustomizationService>({ onDidChangeCustomizations: Event.None, getClientWorkingDirectoryUris: () => [] }),
 		));
@@ -65,7 +63,6 @@ suite('CustomizationHarnessService', () => {
 
 	test('tracks the focused chat session harness', () => {
 		const focusedSessionChanged = disposables.add(new Emitter<void>());
-		const provisionalSessionChanged = disposables.add(new Emitter<URI>());
 		let sessionResource = URI.parse('vscode-chat-session://local/session');
 		const widget = new class extends mock<IChatWidget>() {
 			override readonly input = upcastPartial<IChatWidget['input']>({});
@@ -85,12 +82,8 @@ suite('CustomizationHarnessService', () => {
 				return undefined;
 			}
 		}();
-		const provisionalSessionService = new class extends mock<IAgentHostUntitledProvisionalSessionService>() {
-			override readonly onDidChange = provisionalSessionChanged.event;
-			override get(resource: URI) { return URI.parse(resource.path === '/unrelated' ? 'agent-host-copilotcli:/other-backend' : 'agent-host-copilotcli:/backend'); }
-		}();
 		const activeChatSessionService = disposables.add(new ActiveChatSessionService(
-			widgetService, provisionalSessionService,
+			widgetService,
 			upcastPartial<IWorkspaceContextService>({ onDidChangeWorkspaceFolders: Event.None, getWorkspace: () => testWorkspace() }),
 			upcastPartial<IAgentHostCustomizationService>({ onDidChangeCustomizations: Event.None, getClientWorkingDirectoryUris: () => [] }),
 		));
@@ -103,10 +96,9 @@ suite('CustomizationHarnessService', () => {
 		}));
 		sessionResource = URI.parse('agent-host-copilotcli:/untitled-2');
 		focusedSessionChanged.fire();
-		provisionalSessionChanged.fire(sessionResource);
-		provisionalSessionChanged.fire(URI.parse('agent-host-copilotcli:/unrelated'));
 		const beforeRebind = activeChatSessionService.activeContext.get()?.sessionResource?.toString();
-		provisionalSessionChanged.fire(URI.parse('agent-host-copilotcli:/session'));
+		sessionResource = URI.parse('agent-host-copilotcli:/session');
+		focusedSessionChanged.fire();
 
 		assert.deepStrictEqual({
 			beforeRebind,

@@ -3,4 +3,4 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-export { AgentHostSessionImportCapabilityMetaKey, supportsAgentHostSessionImport } from './vscode/agentHostSessionImportMeta.js';
+export { parseDocument, isMap, isSeq, isScalar, type ParsedNode } from 'yaml';

@@ -11,7 +11,6 @@ import { ServicesAccessor } from '../../../editor/browser/editorExtensions.js';
 import { localize2 } from '../../../nls.js';
 import { Action2 } from '../../../platform/actions/common/actions.js';
 import { AGENT_HOST_SCHEME, fromAgentHostUri } from '../../../platform/agentHost/common/agentHostUri.js';
-import { IRemoteAgentHostService } from '../../../platform/agentHost/common/remoteAgentHostService.js';
 import { ContextKeyExpr } from '../../../platform/contextkey/common/contextkey.js';
 import { IOpenerService } from '../../../platform/opener/common/opener.js';
 import { IProductService } from '../../../platform/product/common/productService.js';
@@ -20,12 +19,11 @@ import { IsPhoneLayoutContext, SessionsWelcomeVisibleContext } from '../../../wo
 import { logSessionsInteraction } from '../../../workbench/contrib/sessions/common/sessionsTelemetry.js';
 import { AgentsWindowMenus } from '../agentsWindowMenus.js';
 import { resolveSessionCommandTarget } from '../../../workbench/contrib/sessions/browser/sessionCommandTarget.js';
-import { ISessionsProvidersService } from '../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import { Disposable } from '../../../base/common/lifecycle.js';
 import { IActionViewItemService } from '../../../platform/actions/browser/actionViewItemService.js';
 import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
 import { IWorkbenchContribution } from '../../../workbench/common/contributions.js';
-import { resolveRemoteAuthority, resolveRemoteFolderUri } from '../../../workbench/contrib/sessions/browser/openInVSCodeUtils.js';
+import { resolveRemoteFolderUri } from '../../../workbench/contrib/sessions/browser/openInVSCodeUtils.js';
 import { OpenInVSCodeTitleBarWidget } from '../widget/openInVSCodeWidget.js';
 import { IChat, ISession } from '../../../workbench/services/sessions/common/session.js';
 
@@ -53,8 +51,6 @@ export class OpenInVSCodeAction extends Action2 {
 
 		const openerService = accessor.get(IOpenerService);
 		const productService = accessor.get(IProductService);
-		const sessionsProvidersService = accessor.get(ISessionsProvidersService);
-		const remoteAgentHostService = accessor.get(IRemoteAgentHostService);
 		const scheme = productService.quality === 'stable'
 			? 'vscode'
 			: productService.quality === 'exploration'
@@ -78,8 +74,7 @@ export class OpenInVSCodeAction extends Action2 {
 		const folder = workspace?.folders[0];
 		const rawFolderUri = workspace?.isVirtualWorkspace ? undefined : folder?.workingDirectory;
 
-		const remoteAuthority = resolveRemoteAuthority(activeSession.providerId, sessionsProvidersService, remoteAgentHostService);
-		const canOpenFolder = !!rawFolderUri && !!resolveRemoteFolderUri(rawFolderUri, activeSession.providerId, sessionsProvidersService, remoteAgentHostService);
+		const canOpenFolder = !!rawFolderUri && !!resolveRemoteFolderUri(rawFolderUri);
 
 		if (!rawFolderUri || !canOpenFolder) {
 			await openerService.open(URI.from({ scheme, query: params.toString() }), { openExternal: true });
@@ -90,25 +85,14 @@ export class OpenInVSCodeAction extends Action2 {
 		const folderUri = rawFolderUri.scheme === AGENT_HOST_SCHEME ? fromAgentHostUri(rawFolderUri) : rawFolderUri;
 		params.set('session', (context?.chat.resource ?? activeSession.resource).toString());
 
-
-		if (remoteAuthority) {
-			await openerService.open(URI.from({
-				scheme,
-				authority: Schemas.vscodeRemote,
-				path: `/${remoteAuthority}${folderUri.path}`,
-				query: params.toString(),
-			}), { openExternal: true });
-		} else {
-			await openerService.open(URI.from({
-				scheme,
-				authority: Schemas.file,
-				path: folderUri.path,
-				query: params.toString(),
-			}), { openExternal: true });
-		}
+		await openerService.open(URI.from({
+			scheme,
+			authority: Schemas.file,
+			path: folderUri.path,
+			query: params.toString(),
+		}), { openExternal: true });
 	}
 }
-
 
 export class OpenInVSCodeWidgetContribution extends Disposable implements IWorkbenchContribution {
 

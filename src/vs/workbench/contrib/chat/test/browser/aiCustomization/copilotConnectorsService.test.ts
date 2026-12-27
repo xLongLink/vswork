@@ -15,7 +15,6 @@ import { URI } from '../../../../../../base/common/uri.js';
 import { mock } from '../../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
 import { runWithFakedTimers } from '../../../../../../base/test/common/virtualScheduling/index.js';
-import { IAgentHostService } from '../../../../../../platform/agentHost/common/agentService.js';
 import { IConfigurationChangeEvent } from '../../../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { CustomizationMarketplaceMediaType } from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
@@ -134,23 +133,6 @@ suite('CopilotConnectorsService', () => {
 		});
 		store.add(configurationService.onDidChangeConfigurationEmitter);
 		const opened: string[] = [];
-		let reconciliationError: Error | undefined;
-		const reconciliations: number[] = [];
-		const reconciliationNames: Array<string | undefined> = [];
-		const reconciliationWaits: Promise<void>[] = [];
-		const agentHostService: IAgentHostService = new class extends mock<IAgentHostService>() {
-			override async refreshCopilotConnectorSessions(name?: string): Promise<void> {
-				reconciliations.push(reconciliations.length + 1);
-				reconciliationNames.push(name);
-				const wait = reconciliationWaits.shift();
-				if (wait) {
-					await wait;
-				}
-				if (reconciliationError) {
-					throw reconciliationError;
-				}
-			}
-		}();
 		const openerService = new class extends mock<IOpenerService>() {
 			override async open(resource: URI) {
 				opened.push(resource.toString(true));
@@ -215,7 +197,6 @@ suite('CopilotConnectorsService', () => {
 			productService,
 			configurationService,
 			openerService,
-			agentHostService,
 			telemetryService,
 			new NullLogService(),
 		));
@@ -224,9 +205,7 @@ suite('CopilotConnectorsService', () => {
 			get apiRequests() { return [...requestSpies.values()].flatMap(requestSpy => requestSpy.getCalls().map(call => call.args[0])); },
 			gitHubService, grants, leases, validators,
 			invalidateClient: () => invalidatedGrants.fire({ providerId: 'github', sessionIds: ['session'] }),
-			initialAccount, initialSession, accountChanged, sessionsChanged, reconciliations, reconciliationNames, agentHostService, telemetryService,
-			queueReconciliationWait: (wait: Promise<void>) => reconciliationWaits.push(wait),
-			setReconciliationError: (error: Error | undefined) => { reconciliationError = error; },
+			initialAccount, initialSession, accountChanged, sessionsChanged, telemetryService,
 			setAccount: (value: IDefaultAccount | null, notify = true) => {
 				account = value;
 				if (notify) {
@@ -543,7 +522,6 @@ suite('CopilotConnectorsService', () => {
 			resource: connectors[0]?.protectedResourceMetadataUrl,
 			scopes: connectors[0]?.scopes,
 			mcpServers: fixture.service.connectedMcpServers.map(server => server.serverName),
-			reconciliations: fixture.reconciliations.length,
 			consent: fixture.consentCalls,
 		}, {
 			authorizationRequired: false,
@@ -556,21 +534,7 @@ suite('CopilotConnectorsService', () => {
 			resource: 'https://example.com/mail/oauth',
 			scopes: ['write:plugin_gateway_connections'],
 			mcpServers: ['mail-server'],
-			reconciliations: 0,
 			consent: [],
-		});
-	});
-
-	test('only an authorized catalog change reconciles runtime tool availability', async () => {
-		const catalog = catalogResponse('connected');
-		const fixture = createFixture([{ body: catalog }, { body: catalog }]);
-		fixture.setSessions([{ ...fixture.initialSession, scopes: ['read:user'] }]);
-		await fixture.service.refresh(CancellationToken.None);
-		const unscopedRefreshes = fixture.reconciliations.length;
-		fixture.setSessions([fixture.initialSession]);
-		await fixture.service.refresh(CancellationToken.None);
-		assert.deepStrictEqual({ unscopedRefreshes, authorizedRefreshes: fixture.reconciliations.length, status: fixture.service.connectors[0].connectionStatus }, {
-			unscopedRefreshes: 0, authorizedRefreshes: 1, status: 'connected',
 		});
 	});
 
@@ -854,10 +818,8 @@ suite('CopilotConnectorsService', () => {
 			{ ...fixture.initialSession, id: 'partial-session', accessToken: 'partial-token', scopes: ['user:email', 'write:plugin_gateway_connections'] },
 		]);
 		await fixture.service.authorize(CancellationToken.None);
-		await fixture.service.refreshAgentHostSessions('workiqmcp');
-		assert.deepStrictEqual({ consent: fixture.consentCalls, reconciliations: fixture.reconciliationNames }, {
+		assert.deepStrictEqual({ consent: fixture.consentCalls }, {
 			consent: [['github', ['read:user', 'user:email', 'write:plugin_gateway_connections'], { account: { id: 'account', label: 'octocat' } }]],
-			reconciliations: ['workiqmcp'],
 		});
 	});
 
@@ -920,62 +882,6 @@ suite('CopilotConnectorsService', () => {
 		fixture.sessionsChanged.fire({ providerId: 'github', label: 'GitHub', event: { added: undefined, changed: [scoped], removed: undefined } });
 		assert.deepStrictEqual({ consent: fixture.consentCalls, authorization: fixture.authorizationHeaders, invalidated: first.cacheToken.isCancellationRequested }, {
 			consent: [], authorization: ['Bearer scoped-token'], invalidated: true,
-		});
-	});
-
-	test('refreshes live sessions only when the active account connector authorization changes', async () => {
-		const fixture = createFixture([{ body: catalogResponse('connected') }]);
-		const unscoped = { ...fixture.initialSession, scopes: ['read:user'] };
-		fixture.setSessions([unscoped]);
-		await fixture.service.refresh(CancellationToken.None);
-
-		const renewedUnscoped = { ...unscoped, accessToken: 'renewed-unscoped-token' };
-		fixture.setSessions([renewedUnscoped]);
-		fixture.sessionsChanged.fire({ providerId: 'github', label: 'GitHub', event: { added: undefined, changed: [renewedUnscoped], removed: undefined } });
-		await timeout(0);
-
-		const afterUnscopedRenewal = fixture.reconciliations.length;
-		const upscoped = { ...unscoped, id: 'connector-authorized-session', scopes: [...unscoped.scopes, 'write:plugin_gateway_connections'] };
-		fixture.setSessions([renewedUnscoped, upscoped]);
-		fixture.sessionsChanged.fire({ providerId: 'github', label: 'GitHub', event: { added: [upscoped], changed: undefined, removed: undefined } });
-		await timeout(0);
-
-		const afterGain = fixture.reconciliations.length;
-		const renewed = { ...upscoped, accessToken: 'renewed-token' };
-		fixture.setSessions([renewedUnscoped, renewed]);
-		fixture.sessionsChanged.fire({ providerId: 'github', label: 'GitHub', event: { added: undefined, changed: [renewed], removed: undefined } });
-		await timeout(0);
-
-		const afterRenewal = fixture.reconciliations.length;
-		fixture.setSessions([renewedUnscoped]);
-		fixture.sessionsChanged.fire({ providerId: 'github', label: 'GitHub', event: { added: undefined, changed: undefined, removed: [renewed] } });
-		await timeout(0);
-
-		assert.deepStrictEqual({ afterUnscopedRenewal, afterGain, afterRenewal, afterLoss: fixture.reconciliations.length }, {
-			afterUnscopedRenewal: 0,
-			afterGain: 1,
-			afterRenewal: 1,
-			afterLoss: 2,
-		});
-	});
-
-	test('refreshes live sessions when connector authorization arrives before catalog initialization', async () => {
-		const fixture = createFixture([]);
-		const unscoped = { ...fixture.initialSession, scopes: ['read:user'] };
-		const upscoped = { ...unscoped, id: 'connector-authorized-session', scopes: [...unscoped.scopes, 'write:plugin_gateway_connections'] };
-		const otherAccountScoped = { ...upscoped, id: 'other-account-session', account: { id: 'other-account', label: 'someone-else' } };
-		fixture.setSessions([unscoped, otherAccountScoped]);
-		fixture.sessionsChanged.fire({ providerId: 'github', label: 'GitHub', event: { added: [otherAccountScoped], changed: undefined, removed: undefined } });
-		await timeout(0);
-
-		const afterOtherAccount = fixture.reconciliations.length;
-		fixture.setSessions([unscoped, upscoped]);
-		fixture.sessionsChanged.fire({ providerId: 'github', label: 'GitHub', event: { added: [upscoped], changed: undefined, removed: undefined } });
-		await timeout(0);
-
-		assert.deepStrictEqual({ afterOtherAccount, afterActiveAccount: fixture.reconciliations.length }, {
-			afterOtherAccount: 0,
-			afterActiveAccount: 1,
 		});
 	});
 
@@ -1319,7 +1225,6 @@ suite('CopilotConnectorsService', () => {
 			requests: fixture.requests,
 			opened: fixture.opened,
 			connectionStateKnown: fixture.service.connectionStateKnown,
-			reconciliations: fixture.reconciliations.length,
 			connected: fixture.service.connectedMcpServers.map(server => ({
 				connector: server.connector.name,
 				serverName: server.serverName,
@@ -1344,7 +1249,6 @@ suite('CopilotConnectorsService', () => {
 			}],
 			opened: ['https://github.com/settings/copilot/connectors/mail'],
 			connectionStateKnown: true,
-			reconciliations: 2,
 			connected: [{ connector: 'mail', serverName: 'mail-server' }],
 			telemetry: [{
 				name: 'copilotConnectors.catalogSnapshot',
@@ -1621,10 +1525,8 @@ suite('CopilotConnectorsService', () => {
 
 		assert.deepStrictEqual({
 			connectionStateKnown: fixture.service.connectionStateKnown,
-			reconciliations: fixture.reconciliations.length,
 		}, {
 			connectionStateKnown: true,
-			reconciliations: 1,
 		});
 	});
 
@@ -1638,51 +1540,10 @@ suite('CopilotConnectorsService', () => {
 		await fixture.service.refresh(CancellationToken.None);
 
 		assert.deepStrictEqual({
-			reconciliations: fixture.reconciliations.length,
 			catalogSnapshots: fixture.telemetryService.events.filter(event => event.name === 'copilotConnectors.catalogSnapshot').length,
 		}, {
-			reconciliations: 1,
 			catalogSnapshots: 1,
 		});
-	});
-
-	test('passes a named reconnect without forcing ordinary catalog refreshes', async () => {
-		const fixture = createFixture([
-			{ body: catalogResponse('connected', ['mail', 'calendar']) },
-			{ body: catalogResponse('connected', ['mail', 'calendar']) },
-		]);
-		await fixture.service.refresh(CancellationToken.None);
-		await fixture.service.connect('mail', CancellationToken.None);
-		assert.deepStrictEqual(fixture.reconciliationNames, [undefined, 'mail']);
-	});
-
-	test('does not send an old account named reconnect after an account switch during refresh', async () => {
-		const fixture = createFixture([{ body: catalogResponse('connected') }]);
-		const gate = new DeferredPromise<void>();
-		fixture.queueReconciliationWait(gate.p);
-		const connecting = assert.rejects(fixture.service.connect('mail', CancellationToken.None), isCancellationError);
-		await timeout(0);
-		fixture.setAccount({ ...fixture.initialAccount, accountName: 'another-account', sessionId: 'another-session' });
-		gate.complete();
-		await connecting;
-		assert.deepStrictEqual(fixture.reconciliationNames.filter(name => name !== undefined), []);
-	});
-
-	test('refreshes changed connected catalog metadata without forcing a reconnect', async () => {
-		const fixture = createFixture([
-			{ body: catalogResponse('connected', ['mail']) },
-			{ body: catalogResponse('connected', ['mail'], { displayName: 'Renamed Mail' }) },
-		]);
-		await fixture.service.refresh(CancellationToken.None);
-		await fixture.service.refresh(CancellationToken.None);
-		assert.deepStrictEqual(fixture.reconciliationNames, [undefined, undefined]);
-	});
-
-	test('supports hosts without the local Connector refresh extension', async () => {
-		const fixture = createFixture([{ body: catalogResponse('connected') }]);
-		fixture.agentHostService.refreshCopilotConnectorSessions = undefined;
-		await fixture.service.connect('mail', CancellationToken.None);
-		assert.deepStrictEqual(fixture.reconciliations, []);
 	});
 
 	test('disconnects a connector and refreshes its state', async () => {
@@ -1702,7 +1563,6 @@ suite('CopilotConnectorsService', () => {
 			metadata: fixture.apiRequests.map(request => ({ caller: request.options?.caller, priority: request.options?.priority })),
 			status: fixture.service.connectors[0]?.connectionStatus,
 			disconnected,
-			reconciliations: fixture.reconciliations.length,
 			telemetry: fixture.telemetryService.events.map(event => ({
 				...event,
 				data: typeof event.data.durationMs === 'number' ? { ...event.data, durationMs: true } : event.data,
@@ -1725,7 +1585,6 @@ suite('CopilotConnectorsService', () => {
 				{ caller: 'copilotConnectors.disconnect', priority: undefined },
 				{ caller: 'copilotConnectors.query', priority: 'mutationReconciliation' },
 			],
-			reconciliations: 2,
 			telemetry: [{
 				name: 'copilotConnectors.catalogSnapshot',
 				data: {
@@ -1767,75 +1626,6 @@ suite('CopilotConnectorsService', () => {
 		});
 	});
 
-	test('keeps authoritative connector state when live Agent Host refresh fails', async () => {
-		const fixture = createFixture([{ body: catalogResponse('connected') }]);
-		fixture.setReconciliationError(new Error('Agent Host unavailable'));
-
-		const connectors = await fixture.service.refresh(CancellationToken.None);
-
-		assert.deepStrictEqual({
-			status: connectors[0]?.connectionStatus,
-			reconciliations: fixture.reconciliations.length,
-		}, {
-			status: 'connected',
-			reconciliations: 1,
-		});
-	});
-
-	test('does not serialize live Connector refreshes across chats in the workbench', async () => {
-		const fixture = createFixture([
-			{ body: catalogResponse('connected') },
-			{ body: catalogResponse('not_connected') },
-		]);
-		const firstReconciliation = new DeferredPromise<void>();
-		fixture.queueReconciliationWait(firstReconciliation.p);
-
-		const firstRefresh = fixture.service.refresh(CancellationToken.None);
-		await timeout(0);
-		assert.strictEqual(fixture.reconciliations.length, 1);
-
-		const secondRefresh = fixture.service.refresh(CancellationToken.None);
-		await timeout(0);
-		assert.deepStrictEqual({
-			status: fixture.service.connectors[0]?.connectionStatus,
-			reconciliations: fixture.reconciliations.length,
-		}, {
-			status: 'not_connected',
-			reconciliations: 2,
-		});
-
-		firstReconciliation.complete();
-		await Promise.all([firstRefresh, secondRefresh]);
-
-		assert.strictEqual(fixture.reconciliations.length, 2);
-	});
-
-	test('does not request another live refresh after the experiment is disabled', async () => {
-		const fixture = createFixture([
-			{ body: catalogResponse('connected') },
-			{ body: catalogResponse('not_connected') },
-		]);
-		const firstReconciliation = new DeferredPromise<void>();
-		fixture.queueReconciliationWait(firstReconciliation.p);
-
-		const firstRefresh = fixture.service.refresh(CancellationToken.None);
-		await timeout(0);
-		const secondRefresh = fixture.service.refresh(CancellationToken.None);
-		await timeout(0);
-		await setEnabled(fixture.configurationService, false);
-		await fixture.service.refresh(CancellationToken.None);
-		firstReconciliation.complete();
-		await Promise.all([firstRefresh, secondRefresh]);
-
-		assert.deepStrictEqual({
-			connectors: fixture.service.connectors,
-			reconciliations: fixture.reconciliations.length,
-		}, {
-			connectors: [],
-			reconciliations: 2,
-		});
-	});
-
 	test('does not initialize or request connectors while the experiment is disabled', async () => {
 		const fixture = createFixture([{ body: catalogResponse('connected') }], false);
 
@@ -1844,13 +1634,11 @@ suite('CopilotConnectorsService', () => {
 		assert.deepStrictEqual({
 			connectors,
 			requests: fixture.requests,
-			reconciliations: fixture.reconciliations,
 			accountListeners: fixture.accountChanged.hasListeners(),
 			sessionListeners: fixture.sessionsChanged.hasListeners(),
 		}, {
 			connectors: [],
 			requests: [],
-			reconciliations: [],
 			accountListeners: false,
 			sessionListeners: false,
 		});

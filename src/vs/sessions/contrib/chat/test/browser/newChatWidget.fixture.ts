@@ -23,10 +23,8 @@ import { mock } from '../../../../../base/test/common/mock.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { Range } from '../../../../../editor/common/core/range.js';
 import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { IAgentHostConnectionsService } from '../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { IExtensionRemoteAgentHostsService } from '../../../../../platform/agentHost/common/extensionRemoteAgentHosts.js';
 import { IMissionControlEnvironmentService } from '../../../../../platform/agentHost/common/missionControlEnvironment.js';
-import { IRemoteAgentHostService, NullRemoteAgentHostService } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
 import { SessionConfigKey } from '../../../../../platform/agentHost/common/sessionConfigKeys.js';
 import { ResolveSessionConfigResult } from '../../../../../platform/agentHost/common/state/protocol/commands.js';
 import { IActionViewItemFactory, IActionViewItemService } from '../../../../../platform/actions/browser/actionViewItemService.js';
@@ -687,16 +685,10 @@ export async function renderNewChatWidget(context: ComponentFixtureContext, opti
 				override getContainer() { return container; }
 			}());
 			reg.defineInstance(ISearchService, new class extends mock<ISearchService>() { }());
-			reg.defineInstance(IAgentHostConnectionsService, new class extends mock<IAgentHostConnectionsService>() {
-				override readonly onDidChangeSessionResolution = Event.None;
-				override resolveSessionResource() { return undefined; }
-				override resolveSessionResourceIdentity() { return undefined; }
-			}());
 			reg.defineInstance(ICopilotHomeService, new class extends mock<ICopilotHomeService>() {
 				override readonly home = URI.file('/fixture/.copilot');
 				override readonly source = 'userHome';
 			}());
-			reg.defineInstance(IRemoteAgentHostService, new NullRemoteAgentHostService());
 			reg.defineInstance(ISessionsManagementService, new class extends mock<ISessionsManagementService>() {
 				override readonly onDidChangeSessionTypes = Event.None;
 				override readonly onDidSendRequest = Event.None;

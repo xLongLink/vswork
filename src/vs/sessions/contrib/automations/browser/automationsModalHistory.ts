@@ -36,14 +36,10 @@ export interface IAutomationsModalRerun {
 	rerun(run: IAutomationRun): Promise<void>;
 }
 
-/** Session history hides the top bar, so its list offers the modal's Refresh and Manage Remotes when it can't show every session. */
 export interface IAutomationsModalHistoryRecovery {
 	/** A refresh the person asked for is in progress. */
 	readonly refreshing: IObservable<boolean>;
-	/** Remote management is on and a remote is disconnected or unavailable, so Manage Remotes can reconnect it. */
-	readonly canManageRemotes: IObservable<boolean>;
 	refresh(): Promise<void>;
-	manageRemotes(): Promise<void>;
 }
 
 export class AutomationsModalHistory extends Disposable {
@@ -78,23 +74,16 @@ export class AutomationsModalHistory extends Disposable {
 		const message = dom.append(notice, dom.$('span.automations-modal-history-message', { role: 'status' }));
 		const recoverable = observableValue(this, false);
 		if (recovery) {
-			// Refresh, busy while a refresh runs, and Manage Remotes when a remote can be reconnected.
 			const actions = dom.append(notice, dom.$('span.automations-modal-history-recovery'));
 			const refresh = this._register(new Button(actions, managementModalIconButtonStyles));
-			const manageRemotes = this._register(new Button(actions, managementModalIconButtonStyles));
-			manageRemotes.label = localize('automations.modal.historyManageRemotes', "Manage Remotes");
-			for (const button of [refresh, manageRemotes]) {
-				button.element.classList.add('automations-modal-link');
-			}
+			refresh.element.classList.add('automations-modal-link');
 			this._register(refresh.onDidClick(() => void recovery.refresh()));
-			this._register(manageRemotes.onDidClick(() => void recovery.manageRemotes()));
 			this._register(autorun(reader => {
 				const busy = recovery.refreshing.read(reader);
 				actions.hidden = !recoverable.read(reader);
 				refresh.enabled = !busy;
 				refresh.label = busy ? localize('automations.modal.historyRefreshing', "Refreshing...") : localize('automations.modal.historyRefresh', "Refresh");
 				refresh.element.setAttribute('aria-busy', String(busy));
-				manageRemotes.element.hidden = !recovery.canManageRemotes.read(reader);
 			}));
 		}
 		this.history = this._register(instantiationService.createInstance(AutomationHistorySection, root, focusFallback, observableValue(this, false), {

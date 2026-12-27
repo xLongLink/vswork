@@ -39,7 +39,6 @@ import { ChatUserAction, IChatService } from '../../common/chatService/chatServi
 import { getAgentHostProviderForTelemetry, IChatSessionsService, isAgentHostSessionResource } from '../../common/chatSessionsService.js';
 import { getChatSessionType } from '../../common/model/chatUri.js';
 import { getChatSessionTelemetryIds } from '../../common/chatService/chatServiceTelemetry.js';
-import { IAgentHostConnectionsService } from '../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { IChatRequestViewModel, isRequestVM, isResponseVM } from '../../common/model/chatViewModel.js';
 import { ICodeBlockActionContext } from '../widget/chatContentParts/codeBlockPart.js';
 
@@ -54,7 +53,6 @@ export class InsertCodeBlockOperation {
 		@IDialogService private readonly dialogService: IDialogService,
 		@IAiEditTelemetryService private readonly aiEditTelemetryService: IAiEditTelemetryService,
 		@IChatSessionsService private readonly chatSessionsService: IChatSessionsService,
-		@IAgentHostConnectionsService private readonly agentHostConnectionsService: IAgentHostConnectionsService,
 	) {
 	}
 
@@ -98,7 +96,7 @@ export class InsertCodeBlockOperation {
 				applyCodeBlockSuggestionId: undefined,
 				source: undefined,
 				sourceRequestId: requestId,
-				...getChatSessionTelemetryIds(context.element.sessionResource, this.agentHostConnectionsService),
+				...getChatSessionTelemetryIds(context.element.sessionResource),
 				isAgentHostSession: isAgentHostSessionResource(context.element.sessionResource),
 				provider: getAgentHostProviderForTelemetry(getChatSessionType(context.element.sessionResource), this.chatSessionsService),
 			});

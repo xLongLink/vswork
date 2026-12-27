@@ -9,7 +9,7 @@ import { autorun, observableSignalFromEvent } from '../../../../base/common/obse
 import { isWeb } from '../../../../base/common/platform.js';
 import { Codicon } from '../../../../base/common/codicons.js';
 import { ThemeIcon } from '../../../../base/common/themables.js';
-import { getEntryAddress, IRemoteAgentHostService, RemoteAgentHostConnectionStatus, RemoteAgentHostsEnabledSettingId } from '../../../../platform/agentHost/common/remoteAgentHostService.js';
+import { RemoteAgentHostConnectionStatus, RemoteAgentHostsEnabledSettingId } from '../../../../platform/agentHost/common/remoteAgentHostService.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { isAgentHostProvider, IAgentHostGroup, IAgentHostSessionsProvider } from '../common/agentHostSessionsProvider.js';
@@ -109,7 +109,6 @@ export class AgentHostFilterService extends Disposable implements IAgentHostFilt
 
 	constructor(
 		@ISessionsProvidersService private readonly _sessionsProvidersService: ISessionsProvidersService,
-		@IRemoteAgentHostService private readonly _remoteAgentHostService: IRemoteAgentHostService,
 		@IStorageService private readonly _storageService: IStorageService,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 	) {
@@ -120,7 +119,6 @@ export class AgentHostFilterService extends Disposable implements IAgentHostFilt
 
 		this._rewatchProviders();
 		this._register(this._sessionsProvidersService.onDidChangeProviders(() => this._rewatchProviders()));
-		this._register(this._remoteAgentHostService.onDidChangeConfiguredEntries(() => this._rewatchProviders()));
 		this._register(this._configurationService.onDidChangeConfiguration(e => {
 			if (e.affectsConfiguration(RemoteAgentHostsEnabledSettingId)) {
 				this._rewatchProviders();
@@ -207,12 +205,6 @@ export class AgentHostFilterService extends Disposable implements IAgentHostFilt
 			const provider = this._sessionsProvidersService.getProvider(providerId);
 			if (provider && isAgentHostProvider(provider) && provider.connect) {
 				await provider.connect();
-				return;
-			}
-			// Members always carry an address; only the collapsed entry lacks one.
-			const address = provider && isAgentHostProvider(provider) ? provider.remoteAddress : host.address;
-			if (address) {
-				this._remoteAgentHostService.reconnect(address);
 			}
 		}));
 	}
@@ -345,21 +337,6 @@ export class AgentHostFilterService extends Disposable implements IAgentHostFilt
 				const entry = groupEntry(group);
 				entry.providerIds.push(provider.id);
 				entry.status = rollupStatus([entry.status, status]);
-			}
-
-			const selectedHost = this.selectedHost;
-			if (isWeb && selectedHost?.address
-				&& this._configurationService.getValue<boolean>(RemoteAgentHostsEnabledSettingId)
-				&& selectedHost.id === this._preferredHostId
-				&& !entries.some(entry => entry.id === selectedHost.id)
-				&& this._remoteAgentHostService.configuredEntries.some(entry => getEntryAddress(entry) === selectedHost.address)) {
-				// A missing provider does not mean that its configured host was removed.
-				entries.push({
-					...selectedHost,
-					providerIds: [...selectedHost.providerIds],
-					status: AgentHostFilterConnectionStatus.Disconnected,
-					order: 0,
-				});
 			}
 
 			entries.sort((a, b) => a.order - b.order || a.label.localeCompare(b.label));

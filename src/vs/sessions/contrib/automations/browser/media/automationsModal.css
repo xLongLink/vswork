@@ -393,7 +393,6 @@
 	margin: var(--vscode-spacing-size80) 0;
 }
 
-/* Refresh and Manage Remotes follow the notice on its line. */
 :where(.automations-modal-widget) .automations-modal-history-recovery {
 	display: inline-flex;
 	gap: var(--vscode-spacing-size20);
@@ -534,24 +533,7 @@
 	color: var(--vscode-foreground);
 }
 
-:where(.automations-modal-environments) .monaco-button.automations-modal-environment-connect {
-	flex: 0 0 auto;
-	width: auto;
-	height: 22px;
-	margin-right: var(--vscode-spacing-size40);
-	padding: 0 var(--vscode-spacing-size80);
-	font-size: var(--vscode-fontSize-label1);
-}
-
-:where(.automations-modal-environments) .automations-modal-environments-footer {
-	display: flex;
-	margin-top: var(--vscode-spacing-size60);
-	padding: var(--vscode-spacing-size60) var(--vscode-spacing-size80) 0;
-	border-top: var(--vscode-strokeThickness) solid var(--vscode-widget-border, var(--vscode-editorWidget-border, transparent));
-}
-
-/* Manage Remotes and the Session history's Refresh read as links. */
-:where(.automations-modal-widget, .automations-modal-environments) .monaco-button.automations-modal-link {
+:where(.automations-modal-widget) .monaco-button.automations-modal-link {
 	width: auto;
 	height: 24px;
 	padding: 0 var(--vscode-spacing-size40);
@@ -561,7 +543,7 @@
 	font-size: var(--vscode-fontSize-label1);
 }
 
-:where(.automations-modal-widget, .automations-modal-environments) .monaco-button.automations-modal-link:hover {
+:where(.automations-modal-widget) .monaco-button.automations-modal-link:hover {
 	background: transparent;
 	color: var(--vscode-textLink-activeForeground);
 	text-decoration: underline;

@@ -65,7 +65,6 @@ import { customizationSearchMatchesAny, matchesCustomizationSearchQuery } from '
 import { createCustomizationMarketplaceInstallationSnapshot, CustomizationMarketplaceInstallationTarget, CustomizationMarketplaceInstallState, emptyCustomizationMarketplaceInstallationSnapshot, ICustomizationMarketplaceInstallService, RecordedCustomizationMarketplaceInstallState } from '../../../../contrib/chat/common/customizationMarketplaceInstallService.js';
 import { CustomizationMarketplaceInstallService } from '../../../../contrib/chat/browser/aiCustomization/customizationMarketplaceInstallService.js';
 import { ICopilotConnector, ICopilotConnectorsService } from '../../../../contrib/chat/browser/aiCustomization/copilotConnectorsService.js';
-import { ICopilotExtensionsService } from '../../../../contrib/chat/browser/aiCustomization/copilotExtensionsService.js';
 import { EmbeddedConnectorDetail } from '../../../../contrib/chat/browser/aiCustomization/embeddedConnectorDetail.js';
 import { ICustomizationHarnessService, ICustomizationItem, ICustomizationItemProvider, ICustomizationMarketplaceManagementProvider, ICustomizationMcpServerCompatibility, ICustomizationMcpServerMigrationProvider, ICustomizationOrganizationControl, ICustomizationSectionNotice, ICustomizationSourceFolder, IHarnessDescriptor, createVSCodeHarnessDescriptor } from '../../../../contrib/chat/common/customizationHarnessService.js';
 import { IChatSessionsService, SessionType } from '../../../../contrib/chat/common/chatSessionsService.js';
@@ -142,7 +141,6 @@ import '../../../../../platform/theme/common/colors/listColors.js';
 import '../../../../contrib/chat/browser/aiCustomization/media/aiCustomizationManagement.css';
 import '../../../../contrib/chat/browser/aiCustomization/customizationMarketplace.contribution.js';
 import { ISecretStorageService } from '../../../../../platform/secrets/common/secrets.js';
-import '../../../../contrib/chat/browser/aiCustomization/copilotCanvases.contribution.js';
 import { TestSecretStorageService } from '../../../../../platform/secrets/test/common/testSecretStorageService.js';
 import { getExtensionSuggestionsSectionBadge, IAgentsWindowExtensionSuggestionsService } from '../../../../contrib/sessions/browser/agentsWindowExtensionSuggestions.js';
 import { testIWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
@@ -919,7 +917,6 @@ const organizationManagedHookFiles: IFixtureFile[] = [
 	{ uri: URI.file('/home/dev/.copilot/managed/hooks/block-secrets.json'), storage: PromptsStorage.user, type: PromptsType.hook, name: 'Block Secrets', description: 'Stop prompts that contain credentials', organizationControl: { requiredEnabled: true } },
 ];
 
-
 const organizationPluginOnlyPolicy: Record<string, unknown> = { [COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG]: true };
 
 const allStateMcpServers: FixtureAgentHostMcpServer[] = [
@@ -1590,21 +1587,6 @@ async function renderEditor(ctx: ComponentFixtureContext, options: IRenderEditor
 			}
 		},
 	});
-	let copilotExtensionInventory = options.copilotExtensionInventory ?? { mode: 'disabled', extensions: [] };
-	const copilotExtensionsService = new class extends mock<ICopilotExtensionsService>() {
-		override async listExtensions(): Promise<IAgentExtensionInventory> {
-			return copilotExtensionInventory;
-		}
-		override async setExtensionEnabled(_sessionResource: URI, extensionId: string, enabled: boolean): Promise<void> {
-			copilotExtensionInventory = {
-				...copilotExtensionInventory,
-				extensions: copilotExtensionInventory.extensions.map(extension => extension.id === extensionId ? {
-					...extension,
-					status: enabled ? 'running' : 'disabled',
-				} : extension),
-			};
-		}
-	}();
 	const copilotCanvasDefinitions = options.copilotCanvases ?? [];
 	const copilotCanvasContext: ICanvasContext = {
 		owner: {
@@ -1759,7 +1741,6 @@ async function renderEditor(ctx: ComponentFixtureContext, options: IRenderEditor
 				override readonly sentiment = { hidden: false };
 				override readonly onDidChangeSentiment = Event.None;
 			}());
-			reg.defineInstance(ICopilotExtensionsService, copilotExtensionsService);
 			reg.defineInstance(ICanvasContextService, canvasContextService);
 			reg.defineInstance(ICanvasService, canvasService);
 			reg.defineInstance(ICustomizationMarketplaceService, new class extends mock<ICustomizationMarketplaceService>() {
@@ -3810,8 +3791,6 @@ async function renderCodexSkillMissingDescriptionHover(ctx: ComponentFixtureCont
 
 export default defineThemedFixtureGroup({ path: 'chat/aiCustomizations/' }, {
 
-
-
 	// Welcome page — default state with no section selected
 	WelcomePage: defineComponentFixture({
 		labels: { kind: 'screenshot', blocksCi: false },
@@ -4786,7 +4765,6 @@ export default defineThemedFixtureGroup({ path: 'chat/aiCustomizations/' }, {
 			policyConfiguration: { [COPILOT_ALLOW_MANAGED_MCP_SERVERS_ONLY_CONFIG]: true },
 		}),
 	}),
-
 
 	PluginsTab: defineComponentFixture({
 		labels: { kind: 'screenshot', blocksCi: false },

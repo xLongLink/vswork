@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { gulp, filter } from './lib/gulp/facade.ts';
-import { componentVersion, licenseSection } from './lib/licenses.ts';
+import { licenseSection } from './lib/licenses.ts';
 import { Readable } from 'node:stream';
 import path from 'path';
 import * as util from './lib/util.ts';
@@ -65,6 +65,7 @@ const extractEditorSrcTask = task.define('extract-editor-src', () => {
 		additionalFilesToCopyOut: [
 			'vs/base/browser/dompurify/dompurify.js',
 			'vs/base/common/marked/marked.js',
+			'vs/base/common/jsonc-parser.js',
 		],
 		shakeLevel: 2, // 0-Files, 1-InnerFile, 2-ClassMembers
 		importIgnorePattern: /\.css$/,
@@ -164,8 +165,8 @@ const finalEditorResourcesTask = task.define('final-editor-resources', () => {
 				json.private = false;
 
 				setUnsetField(json, 'dependencies', {
-					'marked': componentVersion('src/vs/base/common/marked/cgmanifest.json', 'marked'),
-					'dompurify': componentVersion('src/vs/base/browser/dompurify/cgmanifest.json', 'dompurify'),
+					'marked': rootPackage.devDependencies.marked,
+					'dompurify': rootPackage.devDependencies.dompurify,
 					// Imported by Monaco-only code (see // #if MONACO in build/lib/monacoConditionals.ts).
 					'@vscode/diff': rootPackage.dependencies['@vscode/diff'],
 				});

@@ -31,13 +31,11 @@ import { IWorkbenchLayoutService } from '../../../services/layout/browser/layout
 import { ILifecycleService, ShutdownReason } from '../../../services/lifecycle/common/lifecycle.js';
 import { IUnattendedRestartService } from '../../../services/lifecycle/common/unattendedRestart.js';
 import { ACTION_ID_NEW_CHAT, CHAT_OPEN_ACTION_ID, IChatViewOpenOptions } from '../browser/actions/chatActions.js';
-import '../browser/aiCustomization/copilotCanvases.contribution.js';
 import '../browser/chatManagement/modelRouters.contribution.js';
 import './agentSessions/agentsMode.contribution.js';
 import './actions/chatAppWindowScreenshotActions.js';
 import { IAgentSessionsService } from '../browser/agentSessions/agentSessionsService.js';
 import { ChatViewPaneTarget, IChatWidgetService } from '../browser/chat.js';
-import { CopilotCliSessionLinkOpener } from '../browser/copilotCliSessionLink.js';
 import { ChatContextKeys } from '../common/actions/chatContextKeys.js';
 import { IChatService } from '../common/chatService/chatService.js';
 import { ChatModeKind } from '../common/constants.js';
@@ -66,8 +64,6 @@ class ChatCommandLineHandler extends Disposable {
 
 	static readonly ID = 'workbench.contrib.chatCommandLineHandler';
 
-	private readonly copilotCliSessionLinkOpener: CopilotCliSessionLinkOpener;
-
 	constructor(
 		@INativeWorkbenchEnvironmentService private readonly environmentService: INativeWorkbenchEnvironmentService,
 		@ICommandService private readonly commandService: ICommandService,
@@ -79,8 +75,6 @@ class ChatCommandLineHandler extends Disposable {
 		@IInstantiationService instantiationService: IInstantiationService,
 	) {
 		super();
-
-		this.copilotCliSessionLinkOpener = instantiationService.createInstance(CopilotCliSessionLinkOpener);
 
 		this.registerListeners();
 	}
@@ -106,19 +100,6 @@ class ChatCommandLineHandler extends Disposable {
 		ipcRenderer.on('vscode:openChatSession', handleOpenChatSession);
 		this._register({ dispose: () => ipcRenderer.removeListener('vscode:openChatSession', handleOpenChatSession) });
 
-		const handleOpenCopilotCliSession = (_: unknown, ...args: unknown[]) => {
-			const sessionId = args[0];
-			this.logService.trace('vscode:openCopilotCliSession', sessionId);
-
-			if (typeof sessionId !== 'string') {
-				return;
-			}
-
-			this.copilotCliSessionLinkOpener.open(sessionId)
-				.catch(err => this.logService.error('vscode:openCopilotCliSession failed', err));
-		};
-		ipcRenderer.on('vscode:openCopilotCliSession', handleOpenCopilotCliSession);
-		this._register({ dispose: () => ipcRenderer.removeListener('vscode:openCopilotCliSession', handleOpenCopilotCliSession) });
 	}
 
 	private async prompt(args: typeof this.environmentService.args.chat): Promise<void> {

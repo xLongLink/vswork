@@ -30,7 +30,6 @@ import { ChatResponseModelChangeReason, IChatResponseModel } from '../../../chat
 import { ChatEditingModifiedDocumentEntry } from '../../../chat/browser/chatEditing/chatEditingModifiedDocumentEntry.js';
 import { InlineChatEditReviewSession } from '../../browser/inlineChatEditReviewSession.js';
 import { TestWorkerService } from './testWorkerService.js';
-import { IAgentHostConnectionsService } from '../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IAiEditTelemetryService, IEditTelemetryCodeAcceptedData, IEditTelemetryCodeRejectedData } from '../../../editTelemetry/browser/telemetry/aiEditTelemetry/aiEditTelemetryService.js';
 
@@ -147,11 +146,6 @@ suite('InlineChatEditReviewSession', () => {
 		}();
 
 		const collection = new ServiceCollection();
-		collection.set(IAgentHostConnectionsService, new class extends mock<IAgentHostConnectionsService>() {
-			override resolveSessionResourceIdentity() {
-				return { connectionAuthority: 'local', backendSession: URI.parse('copilotcli:/owner-session') };
-			}
-		}());
 		collection.set(IAiEditTelemetryService, new class extends mock<IAiEditTelemetryService>() {
 			override handleCodeAccepted(data: IEditTelemetryCodeAcceptedData): void { editActions.push({ kind: 'accepted', data }); }
 			override handleCodeRejected(data: IEditTelemetryCodeRejectedData): void { editActions.push({ kind: 'rejected', data }); }
@@ -402,7 +396,7 @@ suite('InlineChatEditReviewSession', () => {
 				kind, agentSessionId: data.agentSessionId, chatSessionId: data.chatSessionId,
 				sourceRequestId: data.sourceRequestId, isAgentHostSession: data.isAgentHostSession, feature: data.feature,
 			})), [{
-				kind: outcome, agentSessionId: 'owner-session', chatSessionId: resource.toString(),
+				kind: outcome, agentSessionId: undefined, chatSessionId: resource.toString(),
 				sourceRequestId: 'source-turn', isAgentHostSession: true, feature: 'inlineChat',
 			}]);
 		});

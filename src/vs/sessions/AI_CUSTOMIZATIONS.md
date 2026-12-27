@@ -118,17 +118,16 @@ The Manage Marketplaces page, Add Plugin Marketplace, and Install Plugin from So
 
 ### Service ownership
 
-Customization services fall into three categories. A service belongs to the harness whose customizations it reads or changes, not to the UI that presents them.
+A service belongs to the harness whose customizations it reads or changes.
 
 | Category | Used by | Services |
 |---|---|---|
 | Shared | Management UI and every harness | `ICustomizationHarnessService`, `IAICustomizationWorkspaceService`, `IAICustomizationItemsModel`, `ICustomizationMarketplaceService`, `ICustomizationMarketplaceInstallService`, `ICustomizationMigrationService`, `ICustomizationInstallationConfigurationService`, `ICustomizationsTelemetryService`, the contracts in `common/customizationHarness/`, and harness-neutral helpers and types in `vs/workbench/contrib/chat/common/` |
 | Local harness only | `LocalCustomizationHarness` | `IPromptsService`, `IChatExtensionCustomizationsService`, `IAgenticSkillsService`, `IAgentPluginService`, `IAgentPluginEnablementService`, `IPluginMarketplaceService`, `IPluginInstallService`, `IAgentPluginRepositoryService`, `IWorkspacePluginSettingsService`, `IPluginGitService`, `IMcpService`, `IMcpRegistry`, `IMcpWorkbenchService`, `IWorkbenchMcpManagementService`, `IMcpWorkspaceInstallTargetService` |
-| Agent Host harnesses | `AgentHostCustomizationHarness`, for local and remote hosts | The owning connection's AHP management requests (`IAgentHostService`, `IAgentConnection`), `IAgentHostCustomizationService`, `IAgentHostActiveClientService`, `IAgentHostClientCustomizationsService`, `IAgentHostToolSetEnablementService`, `IAgentHostMcpAppToolsService` |
 
 Copilot features that are not VS Code's own customizations, such as connectors, agent extensions, and the Copilot global MCP configuration, belong to the Copilot Agent Host harness.
 
-Shared code and Agent Host harness code do not use Local-only services. When an Agent Host component needs data the client discovers itself, the code that registers the harness passes it in through a harness-neutral type in `vs/workbench/contrib/chat/common/`. The shared harness contracts depend on neither Local nor Agent Host modules.
+Shared code uses the harness contracts in `vs/workbench/contrib/chat/common/`. Only the Local harness uses Local-only services.
 
 Plugins that a harness's runtime installed, such as those of the Copilot runtime, belong to that harness. The Local plugin service also lists them, but they are never forwarded to another harness's sessions.
 
