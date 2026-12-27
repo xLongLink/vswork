@@ -114,7 +114,8 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 	const copyrights = through(function (file: VinylFileWithLines) {
 		const lines = file.__lines;
 
-		if (lines[0] !== '/* SPDX-License-Identifier: MIT */' && !copyrightHeaderLines.every((line, i) => lines[i] === line)) {
+		const spdx = file.relative === 'Makefile' ? '# SPDX-License-Identifier: MIT' : '/* SPDX-License-Identifier: MIT */';
+		if (lines[0] !== spdx && !copyrightHeaderLines.every((line, i) => lines[i] === line)) {
 			console.error(file.relative + ': Missing or invalid MIT license header');
 			errorCount++;
 		}
