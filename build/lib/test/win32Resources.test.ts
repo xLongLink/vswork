@@ -26,6 +26,12 @@ test('desktop and server packaging stamp the intended binaries and preserve exec
 	await writeFile(watcher, original);
 	const dll = path.join(cwd, 'test_explorer_command.dll');
 	await writeFile(dll, original);
+	const linuxAddon = path.join(cwd, 'linux.node');
+	const elf = Buffer.alloc(64);
+	elf.write('\x7fELF');
+	elf.writeUInt16LE(32, 60);
+	elf.writeUInt16LE(31, 62);
+	await writeFile(linuxAddon, elf);
 	for (const folder of ['resources/app', '']) {
 		const app = path.join(cwd, folder);
 		await mkdir(app, { recursive: true });
@@ -36,6 +42,7 @@ test('desktop and server packaging stamp the intended binaries and preserve exec
 	assert.deepEqual(await readFile(watcher), original);
 	const desktopDll = await readFile(dll);
 	await patchWin32Dependencies(cwd);
+	assert.deepEqual(await readFile(linuxAddon), elf);
 	assert.deepEqual(await readFile(dll), desktopDll);
 	for (const file of [dll, watcher]) {
 		const [info] = Resource.VersionInfo.fromEntries(await resources(file));
