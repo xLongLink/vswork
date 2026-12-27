@@ -359,6 +359,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isGlobalBuildInput(filePath: string): boolean {
 	return filePath.startsWith('build/')
+		|| filePath === 'src/tsconfig.json'
+		|| filePath === 'src/tsconfig.base.json'
 		|| filePath === 'package.json'
 		|| filePath === 'bun.lock'
 		|| filePath === 'bunfig.toml';

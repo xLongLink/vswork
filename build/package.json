@@ -38,7 +38,6 @@
     "jsonc-parser": "3.3.1",
     "mime": "^1.4.1",
     "minimatch": "^3.1.5",
-    "oxc-transform": "0.160.0",
     "plist": "^3.1.0",
     "resedit": "3.1.1",
     "source-map": "0.6.1",

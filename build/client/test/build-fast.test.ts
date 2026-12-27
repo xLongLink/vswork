@@ -283,9 +283,9 @@ suite('build-fast orchestration', () => {
 			await fs.promises.rm(path.join(repoRoot, 'src/data.json'));
 			await runBuildFast(repoRoot, false, true);
 			assert.deepStrictEqual({
-				updated: (await fs.promises.readFile(path.join(repoRoot, 'out/main.js'), 'utf8')).includes('const value = 2'),
+				value: (await loadOutput(repoRoot, 'main')).module.value,
 				deleted: fs.existsSync(path.join(repoRoot, 'out/data.json')),
-			}, { updated: true, deleted: false });
+			}, { value: 2, deleted: false });
 			await capture();
 			await runBuildFast(repoRoot, false);
 			await capture();
@@ -319,7 +319,7 @@ suite('build-fast orchestration', () => {
 			await fs.promises.rm(path.join(repoRoot, '.build/late'));
 			await runBuildFast(repoRoot, false, true);
 			await capture();
-			assert.strictEqual((await fs.promises.readFile(path.join(repoRoot, 'out/main.js'), 'utf8')).includes('const value = 3'), true);
+			assert.strictEqual((await loadOutput(repoRoot, 'main')).module.value, 3);
 
 			await write(repoRoot, '.build/prerequisite-late', '');
 			await write(repoRoot, 'src/vscode-dts/vscode.proposed.example.d.ts', 'export {};');
@@ -329,7 +329,7 @@ suite('build-fast orchestration', () => {
 			await fs.promises.rm(path.join(repoRoot, '.build/prerequisite-late'));
 			await runBuildFast(repoRoot, false, true);
 			await capture();
-			assert.strictEqual((await fs.promises.readFile(path.join(repoRoot, 'out/late.js'), 'utf8')).includes('const late = true'), true);
+			assert.strictEqual((await loadOutput(repoRoot, 'late')).module.late, true);
 
 			const clientTasks = ['client', 'copy-codicons compile-api-proposal-names compile-extension-point-names'];
 			assert.deepStrictEqual(results, [
@@ -399,8 +399,7 @@ suite('incremental client output', () => {
 			`);
 			await applyIncrementalClientChanges(repoRoot, 'out', ['src/service.ts', 'src/client.ts']);
 			for (const name of ['service', 'client']) {
-				const code = await fs.promises.readFile(path.join(repoRoot, `out/${name}.js`), 'utf8');
-				const module = await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
+				const { code, module } = await loadOutput(repoRoot, name);
 				assert.strictEqual(module.value, 42);
 				if (name === 'client') {
 					assert.strictEqual(module.worker, './worker.js?esm');
@@ -424,18 +423,18 @@ suite('incremental client output', () => {
 			await applyIncrementalClientChanges(repoRoot, 'out', ['src/sample.ts', 'src/sample.d.ts', 'src/data.json']);
 
 			const initial = {
-				js: await fs.promises.readFile(path.join(repoRoot, 'out/sample.js'), 'utf8'),
+				js: await loadOutput(repoRoot, 'sample'),
 				declaration: await fs.promises.readFile(path.join(repoRoot, 'out/sample.d.ts'), 'utf8'),
 				resource: await fs.promises.readFile(path.join(repoRoot, 'out/data.json'), 'utf8'),
 			};
 			assert.deepStrictEqual({
-				jsContainsType: initial.js.includes(': number'),
-				jsContainsValue: initial.js.includes('const value = 1'),
+				jsContainsType: initial.js.code.includes(': number'),
+				value: initial.js.module.value,
 				declaration: initial.declaration,
 				resource: initial.resource,
 			}, {
 				jsContainsType: false,
-				jsContainsValue: true,
+				value: 1,
 				declaration: 'export declare const value: number;\n',
 				resource: '{"value":1}\n',
 			});
@@ -515,6 +514,11 @@ function changes(paths: readonly string[] = []): BuildFastChanges {
 
 function savedState(): StateReadResult {
 	return { state: state(), reason: undefined };
+}
+
+async function loadOutput(repoRoot: string, name: string) {
+	const code = await fs.promises.readFile(path.join(repoRoot, `out/${name}.js`), 'utf8');
+	return { code, module: await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`) };
 }
 
 async function write(repoRoot: string, relativePath: string, contents: string): Promise<void> {
