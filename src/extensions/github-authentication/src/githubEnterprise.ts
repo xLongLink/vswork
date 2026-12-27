@@ -8,13 +8,13 @@ import { CANCELLATION_ERROR } from './common/errors';
 import { enterpriseUrisSetting } from './common/enterpriseConfiguration';
 import { getEnterpriseStorageKey, getEnterpriseUriKey, migrateEnterpriseStorage } from './common/enterpriseStorage';
 import { Sequencer } from './common/utils';
-import { GitHubSessionEngine, UriEventHandler } from './github';
+import type { GitHubSessionEngine } from './github';
 
 interface EnterpriseHost {
 	readonly key: string;
 	readonly uri: vscode.Uri;
 	readonly authorizationServer: vscode.Uri;
-	readonly engine: GitHubSessionEngine;
+	readonly engine: Pick<GitHubSessionEngine, 'onDidChangeSessions' | 'getSessions' | 'getCachedSessions' | 'createSession' | 'removeSession' | 'dispose'>;
 	readonly listener: vscode.Disposable;
 	readonly initialChanges: Map<string, vscode.AuthenticationSession | undefined>;
 }
@@ -49,7 +49,7 @@ export class GitHubEnterpriseAuthenticationProvider implements vscode.Authentica
 
 	constructor(
 		private readonly _context: vscode.ExtensionContext,
-		private readonly _uriHandler: UriEventHandler
+		private readonly _createEngine: (uri: vscode.Uri, storageKey: string) => EnterpriseHost['engine']
 	) {}
 
 	update(uris: readonly vscode.Uri[], options?: { readonly error?: string; readonly legacyUri?: vscode.Uri }): Promise<void> {
@@ -122,7 +122,7 @@ export class GitHubEnterpriseAuthenticationProvider implements vscode.Authentica
 
 	private createHost(key: string): EnterpriseHost {
 		const uri = vscode.Uri.parse(key);
-		const engine = new GitHubSessionEngine(this._context, this._uriHandler, uri, getEnterpriseStorageKey(uri));
+		const engine = this._createEngine(uri, getEnterpriseStorageKey(uri));
 		const initialChanges = new Map<string, vscode.AuthenticationSession | undefined>();
 		const host: EnterpriseHost = {
 			key,
