@@ -250,7 +250,7 @@ if %errorlevel% neq 0 exit /b %errorlevel%
 call :should_run_suite git || goto skip_git
 echo.
 echo ### Git tests
-for /f "delims=" %%i in ('node -p "require('fs').realpathSync.native(require('os').tmpdir())"') do set TEMPDIR=%%i
+for /f "delims=" %%i in ('bun -p "require('fs').realpathSync.native(require('os').tmpdir())"') do set TEMPDIR=%%i
 set GITWORKSPACE=%TEMPDIR%\git-%RANDOM%
 mkdir %GITWORKSPACE%
 call "%INTEGRATION_TEST_ELECTRON_PATH%" %GITWORKSPACE% --extensionDevelopmentPath=%SCRIPT_DIR%\..\..\src\extensions\git --extensionTestsPath=%SCRIPT_DIR%\..\..\src\extensions\git\out\test %API_TESTS_EXTRA_ARGS%
