@@ -1,0 +1,25 @@
+name: Remove closed PR caches
+
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Delete only caches scoped to this pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          ref="refs/pull/$PR_NUMBER/merge"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$ref" --limit 100 --json id,ref |
+            jq -r --arg ref "$ref" '.[] | select(.ref == $ref) | .id' > "$RUNNER_TEMP/cache-ids"
+          while read -r id; do
+            gh cache delete "$id" --repo "$GITHUB_REPOSITORY"
+          done < "$RUNNER_TEMP/cache-ids"

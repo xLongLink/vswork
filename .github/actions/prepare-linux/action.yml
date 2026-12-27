@@ -5,47 +5,87 @@ inputs:
     description: Check for an installed cache and prepare dependencies for all suites on a miss
     default: 'false'
   artifact:
-    description: Use the installation prepared for this run
-    default: 'false'
+    description: Install roots supplied by this run instead of the main cache
+    default: ''
   token:
     description: Read-only token for GitHub release downloads
     required: true
 outputs:
   artifact:
-    description: Whether this run uploaded an installation
-    value: ${{ steps.upload.outcome == 'success' }}
+    description: Install roots uploaded for this run
+    value: ${{ steps.upload.outcome == 'success' && steps.plan.outputs.missing || '' }}
+  electron:
+    description: Electron runtime version and build
+    value: ${{ steps.inputs.outputs.electron }}
 runs:
   using: composite
   steps:
     - id: inputs
       shell: bash
-      run: |
-        deps=$(node build/ci/installKey.ts)
-        echo "key=installed-v1-ubuntu24-$RUNNER_ARCH-$deps" >> "$GITHUB_OUTPUT"
-    - id: installed
-      if: inputs.artifact != 'true'
+      run: node build/ci/installKey.ts >> "$GITHUB_OUTPUT"
+    - id: root
+      if: "!contains(inputs.artifact, 'root')"
       uses: actions/cache/restore@v4
       with:
         lookup-only: ${{ inputs.prepare }}
-        key: ${{ steps.inputs.outputs.key }}
-        path: .build/installed.tar
-    - if: inputs.prepare != 'true' || steps.installed.outputs.cache-hit != 'true'
+        key: ${{ steps.inputs.outputs.root }}
+        path: .build/root.tar
+    - id: build
+      if: "!contains(inputs.artifact, 'build')"
+      uses: actions/cache/restore@v4
+      with:
+        lookup-only: ${{ inputs.prepare }}
+        key: ${{ steps.inputs.outputs.build }}
+        path: .build/build.tar
+    - id: runtimes
+      if: "!contains(inputs.artifact, 'runtimes')"
+      uses: actions/cache/restore@v4
+      with:
+        lookup-only: ${{ inputs.prepare }}
+        key: ${{ steps.inputs.outputs.runtimes }}
+        path: .build/runtimes.tar
+    - id: plan
+      shell: bash
+      env:
+        ROOT: ${{ steps.root.outputs.cache-hit }}
+        BUILD: ${{ steps.build.outputs.cache-hit }}
+        RUNTIMES: ${{ steps.runtimes.outputs.cache-hit }}
+        ARTIFACT: ${{ inputs.artifact }}
+      run: |
+        cached=()
+        missing=()
+        for dir in root build runtimes; do
+          key=${dir^^}
+          if [[ ${!key} == true || "$ARTIFACT" == *"$dir"* ]]; then
+            cached+=("$dir")
+          else
+            missing+=("$dir")
+          fi
+        done
+        echo "missing=${missing[*]}" >> "$GITHUB_OUTPUT"
+        IFS=,
+        echo "cached=${cached[*]}" >> "$GITHUB_OUTPUT"
+    - if: inputs.prepare != 'true' || steps.plan.outputs.missing != ''
       shell: bash
       run: npm install -g "$(node -p 'require("./package.json").packageManager')"
-    - if: inputs.artifact == 'true'
+    - if: inputs.artifact != ''
       uses: actions/download-artifact@v4
       with:
         name: linux-install
         path: .build
-    - if: inputs.prepare != 'true' && (inputs.artifact == 'true' || steps.installed.outputs.cache-hit == 'true')
+    - if: inputs.prepare != 'true'
       shell: bash
+      env:
+        CACHED: ${{ steps.plan.outputs.cached }}
+        ARTIFACT: ${{ inputs.artifact }}
       run: |
-        archive=.build/installed.tar
-        if [[ '${{ inputs.artifact }}' == true ]]; then archive+=.zst; fi
-        tar -xf "$archive"
-        rm "$archive"
-        node build/npm/browserLibraries.ts
-    - if: inputs.artifact != 'true' && steps.installed.outputs.cache-hit != 'true'
+        for dir in ${CACHED//,/ }; do
+          archive=".build/$dir.tar"
+          if [[ "$ARTIFACT" == *"$dir"* ]]; then archive+=.zst; fi
+          tar -xf "$archive"
+          rm "$archive"
+        done
+    - if: steps.plan.outputs.missing != ''
       id: validate
       shell: bash
       run: |
@@ -58,42 +98,73 @@ runs:
       uses: actions/cache/restore@v4
       with:
         path: ~/.local/share/pnpm/store
-        key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package.json', '**/pnpm-lock.yaml') }}
+        key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/pnpm-lock.yaml') }}
         restore-keys: pnpm-${{ runner.os }}-${{ runner.arch }}-
     - if: steps.validate.outcome == 'success'
       shell: bash
+      env:
+        VSWORK_CACHED_ROOTS: ${{ steps.plan.outputs.cached }}
+        PNPM_CONFIG_FROZEN_LOCKFILE: 'true'
+        GITHUB_TOKEN: ${{ inputs.token }}
       run: |
         sudo apt-get -o Acquire::Retries=3 update
         sudo apt-get -o Acquire::Retries=3 install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev xvfb xauth
         npm install -g node-gyp
         export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
-        GITHUB_TOKEN="${{ inputs.token }}" PNPM_CONFIG_FROZEN_LOCKFILE=true pnpm install --frozen-lockfile
+        if [[ "$VSWORK_CACHED_ROOTS" == *root* ]]; then
+          pnpm run preinstall
+          pnpm run postinstall
+        else
+          pnpm install --frozen-lockfile
+        fi
+    - if: inputs.prepare != 'true'
+      shell: bash
+      run: node build/npm/browserLibraries.ts
     - if: inputs.prepare == 'true' && steps.validate.outcome == 'success'
       id: archive
       shell: bash
+      env:
+        MISSING: ${{ steps.plan.outputs.missing }}
       run: |
-        # Preserve pnpm links without walking every package through the cache globber.
-        find . -name node_modules -prune -print0 | tar -cf .build/installed.tar .build/typings --null -T -
-        if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-          zstd -T0 -1 --rm .build/installed.tar
-        fi
+        for dir in $MISSING; do
+          archive=".build/$dir.tar"
+          if [[ "$dir" == root ]]; then
+            find . \( -path ./build -o -path ./runtimes \) -prune -o -name node_modules -prune -print0 |
+              tar -cf "$archive" .build/typings --null -T -
+          else
+            find "$dir" -name node_modules -prune -print0 | tar -cf "$archive" --null -T -
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            zstd -T0 -1 --rm "$archive"
+          fi
+        done
     - if: steps.archive.outcome == 'success' && github.event_name == 'pull_request'
       id: upload
       uses: actions/upload-artifact@v4
       with:
         name: linux-install
-        path: .build/installed.tar.zst
+        path: .build/*.tar.zst
         include-hidden-files: true
         compression-level: 0
         retention-days: 1
         overwrite: true
         if-no-files-found: error
-    - if: steps.archive.outcome == 'success' && github.event_name != 'pull_request'
+    - if: steps.archive.outcome == 'success' && github.event_name != 'pull_request' && steps.root.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
-        key: ${{ steps.inputs.outputs.key }}
-        path: .build/installed.tar
-    - if: steps.archive.outcome == 'success' && github.event_name != 'pull_request' && steps.store.outputs.cache-hit != 'true'
+        key: ${{ steps.inputs.outputs.root }}
+        path: .build/root.tar
+    - if: steps.archive.outcome == 'success' && github.event_name != 'pull_request' && steps.build.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        key: ${{ steps.inputs.outputs.build }}
+        path: .build/build.tar
+    - if: steps.archive.outcome == 'success' && github.event_name != 'pull_request' && steps.runtimes.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        key: ${{ steps.inputs.outputs.runtimes }}
+        path: .build/runtimes.tar
+    - if: steps.archive.outcome == 'success' && github.event_name != 'pull_request' && steps.store.outputs.cache-matched-key == ''
       uses: actions/cache/save@v4
       with:
         key: ${{ steps.store.outputs.cache-primary-key }}
