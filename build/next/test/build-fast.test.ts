@@ -224,7 +224,7 @@ suite('build-fast orchestration', () => {
 			runGit(repoRoot, ['config', 'user.email', 'build-fast@example.com']);
 			runGit(repoRoot, ['config', 'user.name', 'Build Fast Test']);
 			await write(repoRoot, '.gitignore', '.build/\nout/\n**/out/\n**/dist/\n');
-			await write(repoRoot, 'package.json', JSON.stringify({ type: 'module', scripts: { gulp: 'node build-task.ts' } }));
+			await write(repoRoot, 'package.json', JSON.stringify({ type: 'module', scripts: { 'gulp-extensions': 'node build-task.ts' } }));
 			await write(repoRoot, 'src/main.ts', 'export const value: number = 1;\n');
 			await write(repoRoot, 'src/data.json', '{"value":1}');
 			await write(repoRoot, 'extensions/git/src/git.ts', 'export const version = 1;');
