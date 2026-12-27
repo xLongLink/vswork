@@ -6,13 +6,13 @@
 import esbuild from 'esbuild';
 import ts from 'typescript';
 
-export function createTransform(options: ts.CompilerOptions, extension: boolean) {
+export function createTransform(options: ts.CompilerOptions) {
 	const target = options.target === undefined ? undefined : ts.ScriptTarget[options.target];
 	const tsconfigRaw = JSON.stringify({ compilerOptions: options });
 	const nodeModules = options.module === ts.ModuleKind.Node16 || options.module === ts.ModuleKind.NodeNext;
 
 	function formatFor(file: string): 'cjs' | 'esm' {
-		if (!extension || file.endsWith('.mts')) {
+		if (file.endsWith('.mts')) {
 			return 'esm';
 		}
 		if (file.endsWith('.cts')) {
@@ -28,12 +28,12 @@ export function createTransform(options: ts.CompilerOptions, extension: boolean)
 		const format = formatFor(sourcefile);
 		return esbuild.transform(contents, {
 			sourcefile, format, target, tsconfigRaw,
-			platform: extension ? 'node' : undefined,
+			platform: 'node',
 			loader: 'ts',
 			sourcemap: 'inline',
 			supported: {
 				'class-static-blocks': false,
-				'class-field': !extension,
+				'class-field': false,
 				'dynamic-import': format !== 'cjs' || nodeModules
 			}
 		});
