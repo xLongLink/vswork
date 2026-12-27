@@ -2,15 +2,12 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-/**
- * Common build script for extension scripts used in in webviews.
- */
 
 import type { BuildConfig } from 'bun';
 import path from 'node:path';
 import { runBundle, type RunConfig } from './esbuild-common.mts';
 
-type WebviewOptions = Pick<BuildConfig, 'format' | 'external' | 'plugins' | 'loader' | 'files' | 'splitting'>;
+type WebviewOptions = Pick<BuildConfig, 'format' | 'external' | 'plugins' | 'loader' | 'files' | 'splitting' | 'cssTarget'>;
 
 export async function bundleScripts(entrypoints: string[], options: WebviewOptions) {
 	const { outputs, logs } = await Bun.build({ entrypoints, target: 'browser', minify: true, naming: { entry: '[name].[ext]' }, ...options });
