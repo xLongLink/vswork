@@ -109,7 +109,7 @@ In these cases make sure to update the `meta.schema` property on your rule with 
 
 # Running the rules with oxlint
 
-The rules run with [oxlint](https://oxc.rs/docs/guide/usage/linter.html): in CI, in the pre-commit hook, in the Copilot extension's `pnpm run lint`, in the editor with the recommended oxc extension (`oxc.oxc-vscode`), and in the rule tests, with oxlint's `RuleTester` (`oxlint/plugins-dev`). The rules use the ESLint-compatible plugin API of oxlint, with the types of `@oxlint/plugins` (import them with `import type`); no ESLint package is installed. `pnpm run oxlint` lints the full repository, the given files, or with `--changed-since <ref>` the files that changed since `ref`, and reports in ESLint's compact format.
+The rules run with [oxlint](https://oxc.rs/docs/guide/usage/linter.html): in CI, in the pre-commit hook, in the Copilot extension's `bun run lint`, in the editor with the recommended oxc extension (`oxc.oxc-vscode`), and in the rule tests, with oxlint's `RuleTester` (`oxlint/plugins-dev`). The rules use the ESLint-compatible plugin API of oxlint, with the types of `@oxlint/plugins` (import them with `import type`); no ESLint package is installed. `bun run oxlint` lints the full repository, the given files, or with `--changed-since <ref>` the files that changed since `ref`, and reports in ESLint's compact format.
 
 Oxlint implements the configured core, `@typescript-eslint` and `jsdoc` rules natively. Register other plugins in `jsPlugins`. They run on one thread per process, so `build/oxlint.ts` splits a full run by folder and checks extensions that need type information separately with `--type-aware`. Tests use `getRepositoryFileRules` from `build/lib/oxlintConfig.ts` to check which rules apply to a file.
 
@@ -160,7 +160,7 @@ Existing suppressions document audited legacy constraints and deferred work, not
 
 Justifications must explain the concrete failure or lifecycle constraint an async replacement would introduce, not merely describe the synchronous operation. Temporary migration TODOs must name the readiness, sequencing, or ownership change needed to remove the suppression; they do not establish that synchronous I/O is permanently required.
 
-Run the rule and configuration tests with `node --test build/lint/tests/code-no-sync-fs.test.ts`. Custom rule tests also run in CI through `pnpm run test-build-scripts`.
+Run the rule and configuration tests with `node --test build/lint/tests/code-no-sync-fs.test.ts`. Custom rule tests also run in CI through `bun run test-build-scripts`.
 
 (Written by Copilot)
 
@@ -175,7 +175,7 @@ To add a fix for a custom rule:
 
 See the [Double quoted to single quoted string conversion fix](https://github.com/microsoft/vscode/blob/b074375e1884ae01033967bf0bbceeaa4795354a/build/lint/code-no-unexternalized-strings.ts#L128) for an example. The ESLint docs also have [details on adding fixes and the fixer API](https://eslint.org/docs/latest/extend/custom-rules#applying-fixes).
 
-The fixes can be run using `pnpm exec eslint --fix` in the VS Code repo.
+The fixes can be run using `bun run eslint --fix` in the VS Code repo.
 
 ## Tests nested inside tests
 

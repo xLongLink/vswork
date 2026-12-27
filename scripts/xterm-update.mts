@@ -7,15 +7,15 @@ import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { getPnpmCommand } from '../build/lib/pnpm.ts';
+
 import { gt, valid } from '../src/vs/base/common/semver/semver.js';
 
 const root = path.resolve(process.argv[2] ?? path.join(import.meta.dirname, '..'));
-const pnpm = getPnpmCommand();
+
 const run = promisify(execFile);
 
 async function latestVersion(name: string): Promise<string> {
-	const { stdout } = await run(pnpm.command, [...pnpm.args, 'view', name, 'versions', '--json'], { cwd: root, shell: pnpm.shell });
+	const { stdout } = await run('bun', ['pm', 'view', name, 'versions', '--json'], { cwd: root });
 	const versions: unknown = JSON.parse(stdout);
 	let latest: string | undefined;
 	for (const version of Array.isArray(versions) ? versions : [versions]) {
@@ -42,7 +42,7 @@ for (const project of projects) {
 	const updates = project.names.filter(name => project.dependencies[name] !== versions.get(name)).map(name => `${name}@${versions.get(name)}`);
 	if (updates.length) {
 		console.log(`${project.cwd}: updating ${updates.join(', ')}`);
-		const flags = project.cwd === root ? ['--workspace-root'] : [];
-		await run(pnpm.command, [...pnpm.args, 'add', ...flags, ...updates], { cwd: project.cwd, shell: pnpm.shell });
+
+		await run('bun', ['add', ...updates], { cwd: project.cwd });
 	}
 }

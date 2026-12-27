@@ -26,9 +26,9 @@
     }
   },
   "scripts": {
-    "compile": "pnpm exec gulp compile-extension:html-language-features-client compile-extension:html-language-features-server",
-    "watch": "pnpm exec gulp watch-extension:html-language-features-client watch-extension:html-language-features-server",
-    "update-dependencies": "pnpm install vscode-languageclient@latest"
+    "compile": "gulp compile-extension:html-language-features-client compile-extension:html-language-features-server",
+    "watch": "gulp watch-extension:html-language-features-client watch-extension:html-language-features-server",
+    "update-dependencies": "bun install vscode-languageclient@latest"
   },
   "categories": [
     "Programming Languages"

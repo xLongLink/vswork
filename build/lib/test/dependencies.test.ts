@@ -12,11 +12,29 @@ import { Readable } from 'stream';
 import { mapStreamSync } from '../streams.ts';
 import { collectStream } from './collectStream.ts';
 import VinylFile from 'vinyl';
-import { getLayoutLockfile, getMixedInDistroDependencies, toFlatProductionDependencies, toPackagedLayout } from '../dependencies.ts';
-import { getHoistedLocations } from '../pnpmHoist.ts';
-import { parsePnpmLockfile } from '../pnpmLock.ts';
+import { getProductionDependencies, getMixedInDistroDependencies, toFlatProductionDependencies, toPackagedLayout } from '../dependencies.ts';
 
 suite('dependencies', () => {
+
+	test('keeps conflicting versions nested and excludes development dependencies', t => {
+		const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'vscode-package-')));
+		t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+		const write = (folder: string, manifest: object) => {
+			const dir = path.join(root, folder);
+			fs.mkdirSync(dir, { recursive: true });
+			fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(manifest));
+		};
+		write('', { dependencies: { a: '1', b: '1' }, devDependencies: { tool: '1' } });
+		write('node_modules/a', { dependencies: { b: '2' } });
+		write('node_modules/a/node_modules/b', { version: '2' });
+		write('node_modules/b', { version: '1' });
+		write('node_modules/tool', {});
+		const artifacts = new Map(getProductionDependencies(root).map(dep => [path.relative(root, dep.folder), dep.source]));
+		assert.equal(artifacts.size, 3);
+		assert.equal(artifacts.get(path.join('node_modules', 'a', 'node_modules', 'b')), path.join(root, 'node_modules/a/node_modules/b'));
+		fs.rmSync(path.join(root, 'node_modules/b'), { recursive: true });
+		assert.throws(() => getProductionDependencies(root), /Missing dependency b/);
+	});
 
 	test('takes the distro dependencies from where the mixin copied them, without the distro node_modules', t => {
 		const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vscode-dependencies-'));
@@ -38,45 +56,9 @@ suite('dependencies', () => {
 		});
 	});
 
-	test('lays out the projects of each layout root as a separate install of the folder', () => {
-		const repo = fs.realpathSync(path.join(import.meta.dirname, '..', '..', '..'));
-		const lockfile = parsePnpmLockfile(`lockfileVersion: '9.0'
-importers:
-  .:
-    dependencies:
-      c:
-        specifier: 1.0.0
-        version: 1.0.0
-  extensions:
-    dependencies:
-      c:
-        specifier: 2.0.0
-        version: 2.0.0
-  extensions/git:
-    dependencies:
-      c:
-        specifier: 1.0.0
-        version: 1.0.0
-packages:
-  c@1.0.0:
-    resolution: {integrity: sha512-c1}
-  c@2.0.0:
-    resolution: {integrity: sha512-c2}
-snapshots:
-  c@1.0.0: {}
-  c@2.0.0: {}
-`);
-		const layout = (layoutRoot: string) => Object.fromEntries(getHoistedLocations(getLayoutLockfile(lockfile, repo, path.join(repo, layoutRoot)), new Set()));
-
-		assert.deepStrictEqual({ root: layout(''), extensions: layout('extensions') }, {
-			root: { 'c@1.0.0': ['node_modules/c'] },
-			extensions: { 'c@2.0.0': ['node_modules/c'], 'c@1.0.0': ['git/node_modules/c'] },
-		});
-	});
-
-	test('packages dependencies flat, wherever the workspace or pnpm\'s virtual store installed them', () => {
+	test('packages dependencies flat, wherever the workspace or Bun\'s virtual store installed them', () => {
 		const remote = path.join(os.tmpdir(), 'remote');
-		const store = path.join(remote, 'node_modules', '.pnpm');
+		const store = path.join(remote, 'node_modules', '.bun');
 		const dependencies = [
 			{ folder: path.join(remote, 'web', 'node_modules', 'jschardet'), source: path.join(remote, 'web', 'node_modules', 'jschardet') },
 			{ folder: path.join(remote, 'node_modules', '@xterm', 'xterm'), source: path.join(store, '@xterm+xterm@6.0.0', 'node_modules', '@xterm', 'xterm') },
@@ -89,17 +71,17 @@ snapshots:
 		}, {
 			flat: [
 				['web', path.join('node_modules', 'jschardet'), path.join('web', 'node_modules', 'jschardet')],
-				['', path.join('node_modules', '@xterm', 'xterm'), path.join('node_modules', '.pnpm', '@xterm+xterm@6.0.0', 'node_modules', '@xterm', 'xterm')],
+				['', path.join('node_modules', '@xterm', 'xterm'), path.join('node_modules', '.bun', '@xterm+xterm@6.0.0', 'node_modules', '@xterm', 'xterm')],
 				[path.join('node_modules', 'katex'), path.join('node_modules', 'commander'), path.join('node_modules', 'katex', 'node_modules', 'commander')],
 			],
 			sameName: undefined,
 		});
 	});
 
-	test('moves files from pnpm\'s virtual store to the hoisted layout, as independent copies', async t => {
+	test('moves files from Bun\'s virtual store to the hoisted layout, as independent copies', async t => {
 		const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vscode-dependencies-'));
 		t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-		const store = path.join(root, 'node_modules', '.pnpm');
+		const store = path.join(root, 'node_modules', '.bun');
 		const write = (file: string, contents: string) => {
 			fs.mkdirSync(path.dirname(file), { recursive: true });
 			fs.writeFileSync(file, contents);
@@ -112,7 +94,7 @@ snapshots:
 		const bUuid = { folder: path.join(root, 'node_modules', 'b', 'node_modules', 'uuid'), source: uuid.source };
 		const distro = { folder: path.join(root, 'node_modules', 'vsda'), source: path.join(root, 'node_modules', 'vsda') };
 		write(path.join(a.source, 'index.js'), 'a');
-		write(path.join(a.source, 'node_modules', '.bin', 'uuid'), 'pnpm command shim');
+		write(path.join(a.source, 'node_modules', '.bin', 'uuid'), 'bun command shim');
 		write(path.join(uuid.source, 'index.js'), '//# sourceMappingURL=index.js.map');
 		write(path.join(distro.source, 'index.js'), 'vsda');
 		const files = [path.join(a.source, 'index.js'), path.join(a.source, 'node_modules', '.bin', 'uuid'), path.join(uuid.source, 'index.js'), path.join(distro.source, 'index.js')]

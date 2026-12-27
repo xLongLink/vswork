@@ -6,10 +6,10 @@ This is an icon theme that uses the icons from [`seti-ui`](https://github.com/je
 
 Run the [theme updater](build/update-icon-theme.mts) from `extensions/theme-seti`:
 
-- For GitHub sources, run `pnpm run update --github`.
+- For GitHub sources, run `bun run update --github`.
 - For local sources, clone `seti-ui` beside the VSWork repository.
   Run `npm install` and `npm run prepublishOnly` in `seti-ui`.
-  Then run `pnpm run update` in `extensions/theme-seti`.
+  Then run `bun run update` in `extensions/theme-seti`.
 
 The updater records the source commit in the theme and `LICENSE.txt`.
 

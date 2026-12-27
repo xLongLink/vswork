@@ -7,8 +7,8 @@ import { workspaceMembers, separateRoots } from '../npm/dirs.ts';
 import { getElectronVersion } from '../lib/electronVersion.ts';
 
 const inputs = execFileSync('git', ['ls-files', '-s', '-z', '--',
-	'*package.json', '*pnpm-lock.yaml', '*pnpm-workspace.yaml', '*.npmrc', '*.pnpmfile.mjs',
-	'*.patch', 'build/npm', 'build/checksums', 'build/lib/electron*', 'build/lib/pnpm.ts',
+	'*package.json', '*bun.lock', '*bunfig.toml', '*.npmrc',
+	'*.patch', 'build/npm', 'build/checksums', 'build/lib/electron*', 'build/lib/toolchain.ts',
 	'.github/actions/prepare-linux', 'build/ci/installKey.ts'
 ], { encoding: 'utf8' });
 
@@ -28,7 +28,7 @@ for (const entry of inputs.split('\0').filter(Boolean)) {
 		const manifest = JSON.parse(readFileSync(file, 'utf8'));
 		const scripts = Object.keys(manifest.scripts ?? {});
 		const hooks = scripts.filter(name => /^(pre|post)?(install|prepare)$/.test(name));
-		if (file === 'package.json' && hooks.every(name => (name === 'preinstall' || name === 'postinstall') && manifest.scripts[name] === `node build/npm/${name}.ts`)) {
+		if (file === 'package.json' && hooks.every(name => name === 'postinstall' && manifest.scripts[name] === 'node build/npm/postinstall.ts')) {
 			// Only the known root hooks are independent of these commands.
 			for (const name of scripts) {
 				if (/^(test|smoketest|watch|perf|lint)(?:$|[:-])/.test(name)) {

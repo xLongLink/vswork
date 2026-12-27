@@ -33,12 +33,11 @@ jobs:
         with:
           node-version-file: package.json
       - run: |
-          npm install -g "$(node -p 'require("./package.json").packageManager')" node-gyp
-          export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 GITHUB_TOKEN="${{ github.token }}" pnpm install --frozen-lockfile
-          pnpm run gulp transpile-client-esbuild
+          npm install -g "$(node -p 'require("./package.json").packageManager')"
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 GITHUB_TOKEN="${{ github.token }}" bun install --frozen-lockfile
+          bun run gulp transpile-client-esbuild
           bash build/artcraft/install.sh .
-          pnpm run test-node --workers 4
+          bun run test-node --workers 4
       - if: runner.os == 'macOS'
         run: ./scripts/test.sh --workers 4
       - if: runner.os == 'Windows'
@@ -46,13 +45,13 @@ jobs:
         run: call scripts\test.bat --workers 4
       - if: inputs.package
         run: |
-          VSCODE_NO_SOURCEMAP=1 pnpm run gulp vscode-min
+          VSCODE_NO_SOURCEMAP=1 bun run gulp vscode-min
           mkdir dist
       - if: inputs.package && runner.os == 'Windows'
         run: |
           bash build/artcraft/install.sh ../VSCode-win32-x64/resources/app
-          pnpm run gulp vscode-win32-x64-inno-updater
-          pnpm run gulp vscode-win32-x64-user-setup
+          bun run gulp vscode-win32-x64-inno-updater
+          bun run gulp vscode-win32-x64-user-setup
           cp .build/win32-x64/user-setup/*.exe dist/VSWork-win-x64.exe
       - if: inputs.package && runner.os == 'macOS'
         run: |

@@ -43,10 +43,9 @@ jobs:
       - run: |
           sudo apt-get update
           sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev
-          npm install -g "$(node -p 'require("./package.json").packageManager')" node-gyp
-          export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
-          GITHUB_TOKEN="${{ github.token }}" VSCODE_SKIP_REMOTE_INSTALL=1 pnpm install --frozen-lockfile
-          VSCODE_NO_SOURCEMAP=1 pnpm run gulp vscode-min
+          npm install -g "$(node -p 'require("./package.json").packageManager')"
+          GITHUB_TOKEN="${{ github.token }}" VSCODE_SKIP_REMOTE_INSTALL=1 bun install --frozen-lockfile
+          VSCODE_NO_SOURCEMAP=1 bun run gulp vscode-min
           mkdir dist
           bash build/artcraft/install.sh ../VSCode-linux-x64/resources/app
           VSWORK_VERSION="${RELEASE_TAG#v}" bash scripts/vswork-deb.sh
@@ -82,11 +81,10 @@ jobs:
       - run: |
           sudo apt-get update
           sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev pigz
-          npm install -g "$(node -p 'require("./package.json").packageManager')" node-gyp
-          export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
+          npm install -g "$(node -p 'require("./package.json").packageManager')"
           # The separate remote install builds these modules for Node.js, not Electron.
-          GITHUB_TOKEN="${{ github.token }}" pnpm install --frozen-lockfile --allow-build='!@vscode/sqlite3,!@vscode/spdlog,!@parcel/watcher,!kerberos,!node-pty'
-          VSCODE_NO_SOURCEMAP=1 pnpm run gulp "vscode-reh-web-linux-$(node -p process.arch)-min"
+          GITHUB_TOKEN="${{ github.token }}" VSWORK_SKIP_DESKTOP_NATIVE=1 bun install --frozen-lockfile
+          VSCODE_NO_SOURCEMAP=1 bun run gulp "vscode-reh-web-linux-$(node -p process.arch)-min"
           bash build/artcraft/install.sh "../vscode-reh-web-linux-$(node -p process.arch)"
           GITHUB_REF_NAME="$RELEASE_TAG" bash scripts/vswork-server.sh
           sudo dpkg -i dist/*.deb

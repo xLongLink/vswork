@@ -1,0 +1,5 @@
+[install]
+linker = "isolated"
+peer = false
+minimumReleaseAge = 604800
+minimumReleaseAgeExcludes = ["@vscode/*","@xterm/*","node-pty","vscode-textmate"]

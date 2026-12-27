@@ -9,7 +9,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import path from 'node:path';
 import { isExpectedElectronInstalled } from '../lib/electronVersion.ts';
-import { getMinimumNodeVersion, getPinnedPnpmVersion, isSupportedNodeVersion } from '../lib/pnpm.ts';
+import { getMinimumNodeVersion, getPinnedBunVersion, isSupportedNodeVersion } from '../lib/toolchain.ts';
 
 interface SandboxSetupOptions {
 	env: NodeJS.ProcessEnv;
@@ -169,22 +169,21 @@ export function prepareCloudSandbox(overrides: Partial<SandboxSetupOptions> = {}
 }
 
 /**
- * Provide the pnpm version pinned in the root `package.json` on PATH, next to the selected Node.js
- * executable. pnpm is installed into the sandbox's own folder, not into a global npm prefix.
+ * Provide the Bun version pinned in the root `package.json` on PATH, next to the selected Node.js
+ * executable. Bun is installed into the sandbox's own folder, not into a global npm prefix.
  */
-export function prepareCloudSandboxPnpm(overrides: Partial<SandboxSetupOptions> = {}): void {
+export function prepareCloudSandboxBun(overrides: Partial<SandboxSetupOptions> = {}): void {
 	const options = sandboxOptions(overrides);
 	if (!options) {
 		return;
 	}
-	const version = getPinnedPnpmVersion(options.root);
+	const version = getPinnedBunVersion(options.root);
 	if (!version) {
-		throw new Error('Cloud Sandbox setup: package.json must pin pnpm in its packageManager field.');
+		throw new Error('Cloud Sandbox setup: package.json must pin bun in its packageManager field.');
 	}
-	// `--pm-on-fail=ignore` reports the pnpm on PATH instead of switching to the pinned version
 	const currentVersion = () => {
 		try {
-			return options.run('pnpm', ['--pm-on-fail=ignore', '--version'], true).trim();
+			return options.run('bun', ['--version'], true).trim();
 		} catch {
 			return undefined;
 		}
@@ -192,27 +191,27 @@ export function prepareCloudSandboxPnpm(overrides: Partial<SandboxSetupOptions> 
 	if (currentVersion() === version) {
 		return;
 	}
-	const directory = path.join(options.home, '.local', 'share', 'vscode-cloud-sandbox', `pnpm-${version}`);
-	const target = path.join(directory, 'node_modules', '.bin', 'pnpm');
+	const directory = path.join(options.home, '.local', 'share', 'vscode-cloud-sandbox', `bun-${version}`);
+	const target = path.join(directory, 'node_modules', '.bin', 'bun');
 	if (!fs.existsSync(target)) {
 		fs.mkdirSync(directory, { recursive: true });
-		options.run('npm', ['install', '--prefix', directory, '--no-save', '--no-package-lock', '--no-audit', '--no-fund', `pnpm@${version}`]);
+		options.run('npm', ['install', '--prefix', directory, '--no-save', '--no-package-lock', '--no-audit', '--no-fund', `bun@${version}`]);
 	}
 	const binDirectory = options.env.PATH?.split(path.delimiter).find(directory => path.isAbsolute(directory) && fs.existsSync(path.join(directory, 'node')));
 	if (!binDirectory) {
 		throw new Error('Cloud Sandbox setup: cannot find the Node.js executable on PATH.');
 	}
-	const temporaryLink = path.join(binDirectory, `.pnpm-vscode-cloud-${process.pid}`);
+	const temporaryLink = path.join(binDirectory, `.bun-vscode-cloud-${process.pid}`);
 	fs.symlinkSync(target, temporaryLink);
 	try {
-		fs.renameSync(temporaryLink, path.join(binDirectory, 'pnpm'));
+		fs.renameSync(temporaryLink, path.join(binDirectory, 'bun'));
 	} finally {
 		fs.rmSync(temporaryLink, { force: true });
 	}
 	if (currentVersion() !== version) {
-		throw new Error(`Cloud Sandbox setup: pnpm ${version} is not selected on PATH.`);
+		throw new Error(`Cloud Sandbox setup: bun ${version} is not selected on PATH.`);
 	}
-	console.log(`Cloud Sandbox: selected pnpm ${version} on PATH.`);
+	console.log(`Cloud Sandbox: selected bun ${version} on PATH.`);
 }
 
 /**
@@ -262,7 +261,7 @@ export function finishCloudSandbox(overrides: Partial<SandboxSetupOptions> = {})
 	}
 	console.log('Cloud Sandbox: preparing Electron and Playwright (use xvfb-run -a for headless GUI commands).');
 	if (!isExpectedElectronInstalled(options.root)) {
-		options.run('pnpm', ['run', 'electron', options.arch]);
+		options.run('bun', ['run', 'electron', options.arch]);
 	}
 
 	// Browser downloads check their own caches; only repeat apt setup for a new host or Playwright version.
@@ -272,7 +271,7 @@ export function finishCloudSandbox(overrides: Partial<SandboxSetupOptions> = {})
 		.update(fs.readFileSync(path.join(options.root, 'node_modules', '@playwright', 'test', 'package.json')))
 		.digest('hex');
 	const installed = fs.existsSync(stateFile) && fs.readFileSync(stateFile, 'utf8') === state;
-	options.run('pnpm', ['exec', 'playwright', 'install', ...(installed ? [] : ['--with-deps'])]);
+	options.run('bun', ['run', 'playwright', 'install', ...(installed ? [] : ['--with-deps'])]);
 	fs.mkdirSync(path.dirname(stateFile), { recursive: true });
 	fs.writeFileSync(stateFile, state);
 }

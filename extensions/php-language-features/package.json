@@ -70,8 +70,8 @@
     ]
   },
   "scripts": {
-    "compile": "pnpm exec gulp compile-extension:php-language-features",
-    "watch": "pnpm exec gulp watch-extension:php-language-features"
+    "compile": "gulp compile-extension:php-language-features",
+    "watch": "gulp watch-extension:php-language-features"
   },
   "dependencies": {
     "which": "^2.0.2"

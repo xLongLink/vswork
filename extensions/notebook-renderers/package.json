@@ -42,8 +42,8 @@
 		]
 	},
 	"scripts": {
-		"compile": "pnpm exec gulp compile-extension:notebook-renderers && pnpm run build-notebook",
-		"watch": "pnpm exec gulp compile-watch:notebook-renderers",
+		"compile": "gulp compile-extension:notebook-renderers && bun run build-notebook",
+		"watch": "gulp compile-watch:notebook-renderers",
 		"build-notebook": "node ./esbuild.notebook.mts"
 	},
 	"devDependencies": {

@@ -19,7 +19,7 @@ import {
 } from '../mobile.ts';
 import { getBundleOptions } from '../bundle.ts';
 import { getBootstrapEntryPointsForTarget } from '../../lib/esbuild.ts';
-import { writePnpmLockfile } from '../../lib/test/pnpmLockfileFixture.ts';
+import { writeBunLockfile } from '../../lib/test/bunLockfileFixture.ts';
 import { getResourcePaths } from '../resources.ts';
 import policy from '../mobilePolicy.json' with { type: 'json' };
 import packageJson from '../../../package.json' with { type: 'json' };
@@ -229,10 +229,10 @@ suite('isolated mobile package', () => {
 			const { root, mobileRoot, write } = await createFixture(t);
 			const dependency = nodeLinker === 'hoisted'
 				? 'extensions/auth/node_modules/unused'
-				: 'extensions/auth/node_modules/.pnpm/unused@1.0.0/node_modules/unused';
+				: 'extensions/auth/node_modules/.bun/unused@1.0.0/node_modules/unused';
 			const mappedSource = nodeLinker === 'hoisted'
 				? `${dependency}/src/original.ts`
-				: 'extensions/auth/node_modules/.pnpm/unused@1.0.0/src/original.ts';
+				: 'extensions/auth/node_modules/.bun/unused@1.0.0/src/original.ts';
 			const sourceMapEntry = path.relative(path.join(mobileRoot, 'extensions/auth/dist/browser'), path.join(root, mappedSource)).replaceAll('\\', '/');
 			await write('LICENSE.txt', 'MIT license');
 			await write('extensions/auth/package.json', JSON.stringify({
@@ -258,7 +258,7 @@ suite('isolated mobile package', () => {
 			if (nodeLinker === 'isolated') {
 				await fs.symlink(path.join(root, dependency), path.join(root, 'extensions/auth/node_modules/unused'), 'junction');
 			}
-			writePnpmLockfile(path.join(root, 'extensions/auth/pnpm-lock.yaml'), { unused: { version: '1.0.0' } });
+			writeBunLockfile(path.join(root, 'extensions/auth/bun.lock'), { unused: { version: '1.0.0' } });
 			await write('extensions/auth/node_modules/.modules.yaml', JSON.stringify({
 				nodeLinker,
 				hoistedLocations: nodeLinker === 'hoisted' ? { 'unused@1.0.0': ['node_modules/unused'] } : undefined,
@@ -281,9 +281,9 @@ suite('isolated mobile package', () => {
 		});
 	}
 
-	test('unidentified pnpm source-map dependencies fail instead of omitting their licenses', async t => {
+	test('unidentified bun source-map dependencies fail instead of omitting their licenses', async t => {
 		const { root, mobileRoot, write } = await createFixture(t);
-		const sourceMapEntry = path.relative(path.join(mobileRoot, 'extensions/auth/dist/browser'), path.join(root, 'node_modules/.pnpm/missing@1.0.0/src/original.ts')).replaceAll('\\', '/');
+		const sourceMapEntry = path.relative(path.join(mobileRoot, 'extensions/auth/dist/browser'), path.join(root, 'node_modules/.bun/missing@1.0.0/src/original.ts')).replaceAll('\\', '/');
 		await write('LICENSE.txt', 'MIT license');
 		await write('extensions/auth/package.json', '{"name":"auth","publisher":"vscode","version":"1.0.0","license":"MIT","browser":"./dist/browser/extension.js","activationEvents":["*"],"engines":{"vscode":"^1.0.0"}}');
 		await write('extensions/auth/.vscodeignore', 'esbuild.browser.mts\n');
@@ -295,9 +295,9 @@ suite('isolated mobile package', () => {
 			await writeFile(path.join(output, 'extension.js'), 'browser build');
 			await writeFile(path.join(output, 'extension.js.map'), JSON.stringify({ sources: [${JSON.stringify(sourceMapEntry)}] }));
 		`);
-		writePnpmLockfile(path.join(root, 'extensions/auth/pnpm-lock.yaml'), {});
+		writeBunLockfile(path.join(root, 'extensions/auth/bun.lock'), {});
 		await write('extensions/auth/node_modules/.modules.yaml', '{"nodeLinker":"isolated"}');
-		await assert.rejects(packageMobileExtensions(root, ['auth']), /Unidentified pnpm source-map dependency/);
+		await assert.rejects(packageMobileExtensions(root, ['auth']), /Unidentified bun source-map dependency/);
 	});
 
 	test('missing extension sources, browser build inputs and required dependencies fail explicitly', async t => {

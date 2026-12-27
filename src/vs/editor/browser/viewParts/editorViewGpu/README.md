@@ -22,13 +22,13 @@ builds), add the pinned runtime dependency to `npm/package.json`:
 "@vscode/editor-view": "0.0.8"
 ```
 
-Then refresh that folder's `pnpm-lock.yaml` by running `pnpm install` in `npm/`.
-`npm/` is a separate pnpm install root. Its `minimumReleaseAge` exempts
+Then refresh that folder's `bun.lock` by running `bun install` in `npm/`.
+`npm/` is a separate Bun install root. Its `minimumReleaseAge` exempts
 `@vscode/*`, so a new renderer release can be pinned right after it is
-published. The package has no install scripts, so it needs no `allowBuilds`
+published. The package has no install scripts, so it needs no `trustedDependencies`
 entry, and it has no runtime dependencies.
 
-During the build, the root `pnpm install` installs the distro roots. Then
+During the build, the root `bun install` installs the distro roots. Then
 `build/azure-pipelines/distro/mixin-npm.ts` copies each distro dependency,
 following symlinks, into the root `node_modules/@vscode/editor-view`, and
 production-dependency packaging picks that copy up. Ship all of `dist/` together: the JS entry point references its
@@ -65,7 +65,7 @@ optional node modules, through `resolveAmdNodeModulePath`: from
 above; the older WebGPU renderer is no longer used.
 
 For local development, place the package at `node_modules/@vscode/editor-view`
-without declaring it in `package.json` or `pnpm-lock.yaml`. pnpm does not remove
+without declaring it in `package.json` or `bun.lock`. Bun does not remove
 undeclared folders there. Reload the window after installing, updating or
 removing it. To use a published release:
 
@@ -416,15 +416,15 @@ Monaco checks:
 
 ```sh
 ./scripts/test.sh --run src/vs/editor/test/browser/config/editorConfiguration.test.ts
-pnpm run monaco-compile-check
-pnpm run gulp monacodts-check
-pnpm run gulp editor-distro
+bun run monaco-compile-check
+bun run gulp monacodts-check
+bun run gulp editor-distro
 ```
 
 Changes to editor options must also preserve the generated Monaco declaration
 surface. The declaration generator processes modules in isolation: explicitly
 type the availability singleton and keep implementation classes `@internal`.
-After intentional API changes, regenerate with `pnpm run gulp monacodts`.
+After intentional API changes, regenerate with `bun run gulp monacodts`.
 The distro build also tree-shakes class members. GPU hit-test implementations
 must explicitly implement `IViewLineHitTestProvider` so its methods are retained.
 

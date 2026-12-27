@@ -9,13 +9,13 @@ import * as esbuild from 'esbuild';
 import * as fs from 'fs';
 import * as path from 'path';
 import { getGitCommitDate } from '../lib/date.ts';
-import { getPnpmCommand } from '../lib/pnpm.ts';
+
 import { applyIncrementalClientChanges, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS } from './transpile.ts';
 
 const STATE_SCHEMA = 2;
 const BUILD_RECIPE = 4;
 const LOCK_STALE_AFTER_MS = 30_000;
-const BUILD_SCOPES = ['src', 'extensions', '.vscode/extensions', 'build', 'gulpfile.mjs', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml'];
+const BUILD_SCOPES = ['src', 'extensions', '.vscode/extensions', 'build', 'gulpfile.mjs', 'package.json', 'bun.lock', 'bunfig.toml'];
 const API_PROPOSALS_OUTPUT = 'src/vs/platform/extensions/common/extensionsApiProposals.ts';
 const EXTENSION_POINTS_OUTPUT = 'src/vs/workbench/services/extensions/common/extensionPoints.json';
 const EXTENSION_BUILD_ARGS = ['run', 'gulp', 'transpile-extensions', 'compile-extension-media'];
@@ -110,7 +110,7 @@ export async function runBuildFast(repoRoot: string, force: boolean, clientOnly 
 
 		const prerequisites = createBuildFastPrerequisites(plan.client === 'full', plan.changedPaths);
 		if (prerequisites.tasks.length > 0) {
-			await runPnpm(repoRoot, ['run', 'gulp', ...prerequisites.tasks], 'prerequisites');
+			await runBun(repoRoot, ['run', 'gulp', ...prerequisites.tasks], 'prerequisites');
 			const generated = await collectSnapshot(repoRoot);
 			const dirty = { ...before.dirty };
 			for (const [task, filePath] of [
@@ -135,7 +135,7 @@ export async function runBuildFast(repoRoot: string, force: boolean, clientOnly 
 			tasks.push(runTimed('client', () => applyIncrementalClientChanges(repoRoot, 'out', prerequisites.clientChangedPaths)));
 		}
 		if (plan.extensions === 'full') {
-			tasks.push(runPnpm(repoRoot, EXTENSION_BUILD_ARGS, 'extensions'));
+			tasks.push(runBun(repoRoot, EXTENSION_BUILD_ARGS, 'extensions'));
 		}
 
 		await waitForTasks(tasks);
@@ -358,8 +358,8 @@ function isGlobalBuildInput(filePath: string): boolean {
 	return filePath.startsWith('build/')
 		|| filePath === 'gulpfile.mjs'
 		|| filePath === 'package.json'
-		|| filePath === 'pnpm-lock.yaml'
-		|| filePath === 'pnpm-workspace.yaml';
+		|| filePath === 'bun.lock'
+		|| filePath === 'bunfig.toml';
 }
 
 function affectsLane(filePath: string, lane: BuildLane): boolean {
@@ -394,7 +394,7 @@ function validateSelectedOutputs(plan: BuildFastPlan, outputs: OutputStatus): vo
 }
 
 async function runAllFull(repoRoot: string, clientOnly: boolean): Promise<void> {
-	await runPnpm(repoRoot, [
+	await runBun(repoRoot, [
 		'run',
 		'gulp',
 		'copy-codicons',
@@ -404,19 +404,18 @@ async function runAllFull(repoRoot: string, clientOnly: boolean): Promise<void> 
 	await waitForTasks([
 		runCommand(repoRoot, process.execPath, [path.join(repoRoot, 'build', 'next', 'index.ts'), 'transpile'], 'client'),
 		...(!clientOnly ? [
-			runPnpm(repoRoot, EXTENSION_BUILD_ARGS, 'extensions'),
+			runBun(repoRoot, EXTENSION_BUILD_ARGS, 'extensions'),
 		] : []),
 	]);
 }
 
-function runPnpm(cwd: string, args: readonly string[], label: string): Promise<void> {
-	const pnpm = getPnpmCommand();
-	return runCommand(cwd, pnpm.command, [...pnpm.args, ...args], label, pnpm.shell);
+function runBun(cwd: string, args: readonly string[], label: string): Promise<void> {
+	return runCommand(cwd, 'bun', args, label);
 }
 
-async function runCommand(cwd: string, command: string, args: readonly string[], label: string, shell = false): Promise<void> {
+async function runCommand(cwd: string, command: string, args: readonly string[], label: string): Promise<void> {
 	return runTimed(label, () => new Promise<void>((resolve, reject) => {
-		const child = spawn(command, args, { cwd, stdio: 'inherit', shell });
+		const child = spawn(command, args, { cwd, stdio: 'inherit' });
 		child.on('error', reject);
 		child.on('close', code => {
 			if (code === 0) {

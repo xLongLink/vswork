@@ -74,7 +74,7 @@ suite('changedFiles', () => {
 				modified('extensions/git/.oxlintrc.json'),
 				modified('build/lint/code-no-any-casts.ts'),
 				modified('package.json'),
-				deleted('pnpm-lock.yaml'),
+				deleted('bun.lock'),
 				modified('build/lib/i18n.resources.json'),
 				modified('src/vs/base/common/arrays.ts', 'build/filters.ts'),
 			].map(changes => getLintScope(changes, noFiles)), [
@@ -82,7 +82,7 @@ suite('changedFiles', () => {
 				{ kind: 'full', reason: 'extensions/git/.oxlintrc.json changed' },
 				{ kind: 'full', reason: 'build/lint/code-no-any-casts.ts changed' },
 				{ kind: 'full', reason: 'package.json changed' },
-				{ kind: 'full', reason: 'pnpm-lock.yaml changed' },
+				{ kind: 'full', reason: 'bun.lock changed' },
 				{ kind: 'full', reason: 'build/lib/i18n.resources.json changed' },
 				{ kind: 'full', reason: 'build/filters.ts changed' },
 			]);
@@ -149,12 +149,12 @@ suite('changedFiles', () => {
 				modified('build/hygiene.ts'),
 				modified('build/lib/stylelint/vscode-known-variables.json'),
 				modified('bunfig.toml'),
-				deleted('pnpm-lock.yaml'),
+				deleted('bun.lock'),
 			].map(changes => getHygieneScope(changes)), [
 				{ kind: 'full', reason: 'build/hygiene.ts changed' },
 				{ kind: 'full', reason: 'build/lib/stylelint/vscode-known-variables.json changed' },
 				{ kind: 'full', reason: 'bunfig.toml changed' },
-				{ kind: 'full', reason: 'pnpm-lock.yaml changed' },
+				{ kind: 'full', reason: 'bun.lock changed' },
 			]);
 		});
 	});

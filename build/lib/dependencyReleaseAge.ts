@@ -3,18 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// Checks the package versions that a change adds to the lockfiles (pnpm-lock.yaml, package-lock.json and Cargo.lock)
-// against the release-age policy of pnpm-workspace.yaml (`minimumReleaseAge` and `minimumReleaseAgeExclude`), and
-// checks that they come from the official registries (registry.npmjs.org, crates.io) rather than from git
-// repositories, tarball URLs or other registries. pnpm applies the policy when it resolves new versions, but the
-// lockfiles that npm and Cargo install are not covered by it. The Dependency Release Age job of
-// .github/workflows/pr.yml runs this script with only public data, so it also works for pull requests from forks.
+// Check new dependency versions against the registry and release-age policies.
+// Older revisions use pnpm lockfiles and specify the minimum age in minutes.
 //
 //   node build/lib/dependencyReleaseAge.ts --base <commit> [--head <commit>] [--now <ISO date>]
 
 import { execFileSync } from 'child_process';
 import path from 'path';
 import { pathToFileURL } from 'url';
+import { parseBunLockfile } from './bunLock.ts';
 
 export type Ecosystem = 'npm' | 'crates';
 
@@ -38,7 +35,7 @@ export interface IReleaseAgePolicy {
 	readonly exclude: readonly string[];
 	/** Exclusions that a version must match as well, those of the base when a change edits the policy. */
 	readonly alsoExclude?: readonly string[];
-	/** The pnpm-workspace.yaml that the policy comes from. */
+	/** The configuration file that defines the policy. */
 	readonly file: string | undefined;
 }
 
@@ -84,7 +81,7 @@ export function cargoSource(source: string): PackageSource {
 	return { kind: 'other', description: `registry ${source}` };
 }
 
-const LOCKFILE_NAMES = new Set(['pnpm-lock.yaml', 'package-lock.json', 'Cargo.lock']);
+const LOCKFILE_NAMES = new Set(['bun.lock', 'pnpm-lock.yaml', 'package-lock.json', 'Cargo.lock']);
 
 export function isLockfile(file: string): boolean {
 	return LOCKFILE_NAMES.has(path.posix.basename(file));
@@ -156,7 +153,7 @@ function otherTarball(name: string, version: string, tarball: string): PackageSo
 	return { kind: 'other', description: tarball.startsWith(NPM_REGISTRY) ? `tarball ${tarball}, which is not the registry tarball of ${name}@${version}` : `tarball ${tarball}` };
 }
 
-function pnpmSource(name: string, version: string, resolution: Record<string, string>): PackageSource {
+function resolvedPackageSource(name: string, version: string, resolution: Record<string, string>): PackageSource {
 	if (resolution.directory !== undefined || /^(link|file|workspace):/.test(version) || resolution.tarball?.startsWith('file:')) {
 		return { kind: 'local' };
 	}
@@ -201,7 +198,7 @@ export function parsePnpmLockfile(text: string): ILockedPackage[] {
 				throw new Error(`cannot read the package ${key}`);
 			}
 			const resolution = readResolution(key, entry.resolution);
-			packages.push({ ecosystem: 'npm', ...nameAndVersion, source: pnpmSource(nameAndVersion.name, nameAndVersion.version, resolution) });
+			packages.push({ ecosystem: 'npm', ...nameAndVersion, source: resolvedPackageSource(nameAndVersion.name, nameAndVersion.version, resolution) });
 		}
 	}
 	return packages;
@@ -386,6 +383,14 @@ export function parseCargoLockfile(text: string): ILockedPackage[] {
 }
 export function parseLockfile(file: string, text: string): ILockedPackage[] {
 	switch (path.posix.basename(file)) {
+		case 'bun.lock': return Object.values(parseBunLockfile(text).packages).map(([id, url, , integrity]) => {
+			const pkg = splitPackageKey(id);
+			if (!pkg) {
+				throw new Error(`Invalid package: ${id}`);
+			}
+			const source = resolvedPackageSource(pkg.name, pkg.version, { ...(url && { tarball: url }), ...(integrity && { integrity }) });
+			return { ecosystem: 'npm', ...pkg, source };
+		});
 		case 'pnpm-lock.yaml': return parsePnpmLockfile(text);
 		case 'package-lock.json': return parsePackageLockfile(text);
 		case 'Cargo.lock': return parseCargoLockfile(text);
@@ -395,7 +400,7 @@ export function parseLockfile(file: string, text: string): ILockedPackage[] {
 
 /** pnpm-workspace.yaml, .npmrc and Cargo configuration files, which can route packages to other registries. */
 export function isRegistryConfiguration(file: string): boolean {
-	return /(^|\/)(pnpm-workspace\.yaml|\.npmrc|\.cargo\/config(\.toml)?)$/.test(file);
+	return /(^|\/)(bunfig\.toml|pnpm-workspace\.yaml|\.npmrc|\.cargo\/config(\.toml)?)$/.test(file);
 }
 
 /** The pnpm-workspace.yaml settings that route packages to registries, from which pnpm rebuilds tarball URLs. */
@@ -435,6 +440,10 @@ export function registryConfigurationProblems(file: string, text: string): strin
 		return /\b(source|registry|registries|replace-with|patch|paths)\b|\\[uU]/.test(content)
 			? [`${file} may replace or patch where Cargo downloads crates from, which this check doesn't read. Dependencies must come from crates.io.`]
 			: [];
+	}
+	if (file.endsWith('bunfig.toml')) {
+		const install = bunInstallSettings(text);
+		return Object.hasOwn(install, 'registry') || Object.hasOwn(install, 'scopes') ? [`${file} overrides the npm registry`] : [];
 	}
 	const settings = yaml.load(text, { schema: yaml.CORE_SCHEMA }) ?? {};
 	if (!isRecord(settings)) {
@@ -477,13 +486,19 @@ function decodeIniString(value: string): string | undefined {
  * Reads `minimumReleaseAge` and `minimumReleaseAgeExclude` from a pnpm-workspace.yaml. Throws when they are set to something
  * else than a number of minutes and a list of strings, so that a policy the check cannot read fails it.
  */
+function bunInstallSettings(text: string): Record<string, unknown> {
+	return JSON.parse(execFileSync('bun', ['-e', 'console.log(JSON.stringify(Bun.TOML.parse(await Bun.stdin.text()).install ?? {}))'], { input: text, encoding: 'utf8' }));
+}
+
 export function parseReleaseAgePolicy(text: string, file: string): IReleaseAgePolicy {
 	// The YAML types that pnpm reads, so that `[true, 123]` isn't a list of strings.
-	const settings = yaml.load(text, { schema: yaml.CORE_SCHEMA }) ?? {};
+	const bun = file.endsWith('bunfig.toml');
+	const settings = bun ? bunInstallSettings(text) : yaml.load(text, { schema: yaml.CORE_SCHEMA }) ?? {};
 	if (!isRecord(settings)) {
 		throw new Error(`${file} is not a mapping`);
 	}
-	const { minimumReleaseAge, minimumReleaseAgeExclude } = settings;
+	const { minimumReleaseAge } = settings;
+	const minimumReleaseAgeExclude = bun ? settings.minimumReleaseAgeExcludes : settings.minimumReleaseAgeExclude;
 	// A bounded whole number of minutes, so that the dates it gives stay valid.
 	if (minimumReleaseAge !== undefined && (typeof minimumReleaseAge !== 'number' || !Number.isSafeInteger(minimumReleaseAge) || minimumReleaseAge < 0 || minimumReleaseAge > 99_999_999)) {
 		throw new Error(`cannot read the minimumReleaseAge of ${file}: ${JSON.stringify(minimumReleaseAge)}`);
@@ -491,7 +506,7 @@ export function parseReleaseAgePolicy(text: string, file: string): IReleaseAgePo
 	if (minimumReleaseAgeExclude !== undefined && minimumReleaseAgeExclude !== null && (!Array.isArray(minimumReleaseAgeExclude) || !minimumReleaseAgeExclude.every(item => typeof item === 'string'))) {
 		throw new Error(`cannot read the minimumReleaseAgeExclude of ${file}: ${JSON.stringify(minimumReleaseAgeExclude)}`);
 	}
-	return { minimumReleaseAge, exclude: (minimumReleaseAgeExclude ?? []) as string[], file };
+	return { minimumReleaseAge: bun && minimumReleaseAge !== undefined ? minimumReleaseAge / 60 : minimumReleaseAge, exclude: (minimumReleaseAgeExclude ?? []) as string[], file };
 }
 function globToRegExp(glob: string): RegExp {
 	return new RegExp(`^${glob.split('*').map(part => part.replace(/[.+?^${}()|[\]\\/]/g, '\\$&')).join('.*')}$`);
@@ -689,12 +704,16 @@ function listLockfiles(cwd: string, revision: string): string[] {
 	return git(cwd, 'ls-tree', '-r', '-z', '--name-only', revision).split('\0').filter(isLockfile);
 }
 
-/** The policy of the nearest pnpm-workspace.yaml at or above the folder of the lockfile, or of the root one for Cargo. */
+/** Use the nearest install policy, or the root policy for Cargo. */
 function findPolicy(cwd: string, revision: string, lockfile: string): IReleaseAgePolicy {
 	const isCargo = path.posix.basename(lockfile) === 'Cargo.lock';
 	for (let dir = isCargo ? '.' : path.posix.dirname(lockfile); ; dir = path.posix.dirname(dir)) {
-		const file = dir === '.' ? 'pnpm-workspace.yaml' : `${dir}/pnpm-workspace.yaml`;
-		const text = readAt(cwd, revision, file);
+		let file = path.posix.join(dir, 'bunfig.toml');
+		let text = readAt(cwd, revision, file);
+		if (text === undefined) {
+			file = path.posix.join(dir, 'pnpm-workspace.yaml');
+			text = readAt(cwd, revision, file);
+		}
 		if (text !== undefined) {
 			const policy = parseReleaseAgePolicy(text, file);
 			// The exclusions name npm packages.
@@ -712,7 +731,7 @@ export function packageManagerPackage(packageJson: string | undefined): ILockedP
 		return undefined;
 	}
 	const packageManager = (JSON.parse(packageJson) as { readonly packageManager?: string }).packageManager;
-	const match = packageManager ? /^(pnpm|npm|yarn)@([^+]+)/.exec(packageManager) : null;
+	const match = packageManager ? /^(bun|pnpm|npm|yarn)@([^+]+)/.exec(packageManager) : null;
 	return match ? { ecosystem: 'npm', name: match[1], version: match[2], source: { kind: 'registry' } } : undefined;
 }
 
@@ -772,7 +791,7 @@ export async function checkRevisions(base: string, head: string, registry: IRegi
 			errors.push(`${file}: ${error instanceof Error ? error.message : String(error)}`);
 		}
 	}
-	for (const file of changedFiles.filter(file => path.posix.basename(file) === 'pnpm-workspace.yaml')) {
+	for (const file of changedFiles.filter(file => ['bunfig.toml', 'pnpm-workspace.yaml'].includes(path.posix.basename(file)))) {
 		const headText = readAt(cwd, head, file);
 		if (headText === undefined) {
 			continue;
@@ -886,7 +905,7 @@ async function main(argv: readonly string[]): Promise<number> {
 	}
 	const failed = result.violations.length > 0 || result.errors.length > 0 || result.problems.length > 0;
 	const summary = !failed
-		? `Checked ${result.checked} added package versions in ${result.lockfiles.length} changed lockfiles: all come from the official registries and meet the minimumReleaseAge of pnpm-workspace.yaml.`
+		? `Checked ${result.checked} added package versions in ${result.lockfiles.length} changed lockfiles: all come from the official registries and meet the minimum release age.`
 		: `Checked ${result.checked} added package versions in ${result.lockfiles.length} changed lockfiles: ${result.violations.length} violate the dependency policy${result.errors.length ? `, ${result.errors.length} files cannot be read` : ''}${result.problems.length ? `, and ${result.problems.length} registry settings route packages elsewhere` : ''}.`;
 	console.log(summary);
 	if (process.env.GITHUB_STEP_SUMMARY && failed) {

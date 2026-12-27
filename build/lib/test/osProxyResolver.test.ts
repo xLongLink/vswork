@@ -10,8 +10,8 @@ import * as path from 'path';
 import { suite, test } from 'node:test';
 import { create } from 'tar';
 import { ensureOSProxyResolverPlatformPackage, getOSProxyResolverExcludeFilter, getOSProxyResolverPlatformFiles, osProxyResolverPlatforms } from '../osProxyResolver.ts';
-import { writePnpmLockfile } from './pnpmLockfileFixture.ts';
-import { parsePackageKey, readPnpmLockfile } from '../pnpmLock.ts';
+import { writeBunLockfile } from './bunLockfileFixture.ts';
+import { readBunLockfile } from '../bunLock.ts';
 
 suite('osProxyResolver', () => {
 	test('selects the target platform package', () => {
@@ -67,9 +67,9 @@ suite('osProxyResolver', () => {
 
 	// Fails when a version bump adds a platform package, which is how the musl binaries first leaked into the RPM.
 	test('accounts for every platform package in the lockfile', () => {
-		const lockFile = readPnpmLockfile(path.join(import.meta.dirname, '..', '..', '..', 'pnpm-lock.yaml'));
-		const lockedPlatforms = Object.keys(lockFile.packages ?? {})
-			.map(key => /^@vscode\/os-proxy-resolver-(?<platform>.+)@/.exec(parsePackageKey(key).name + '@')?.groups?.platform)
+		const lockFile = readBunLockfile(path.join(import.meta.dirname, '..', '..', '..', 'bun.lock'));
+		const lockedPlatforms = Object.values(lockFile.packages)
+			.map(([id]) => /^@vscode\/os-proxy-resolver-(?<platform>.+)@/.exec(id)?.groups?.platform)
 			.filter(platform => platform !== undefined)
 			.sort();
 
@@ -81,7 +81,7 @@ suite('osProxyResolver', () => {
 		const nodeModulesRoot = path.join(repoRoot, 'node_modules');
 		try {
 			fs.mkdirSync(nodeModulesRoot, { recursive: true });
-			writePnpmLockfile(path.join(repoRoot, 'pnpm-lock.yaml'), { '@vscode/os-proxy-resolver-darwin-x64': { version: '0.2.0' } });
+			writeBunLockfile(path.join(repoRoot, 'bun.lock'), { '@vscode/os-proxy-resolver-darwin-x64': { version: '0.2.0' } });
 
 			ensureOSProxyResolverPlatformPackage('darwin', 'x64', nodeModulesRoot, {
 				packPackage: (_packageName, _version, tempDir) => {

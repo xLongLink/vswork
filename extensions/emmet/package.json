@@ -482,7 +482,7 @@
     "watch-web": "npm-run-all2 -lp watch-bundle-web watch-typecheck-web",
     "watch-bundle-web": "node ./esbuild.browser.mts --watch",
     "watch-typecheck-web": "node ../../node_modules/@typescript/native/lib/tsc.js --project ./tsconfig.browser.json --noEmit --watch",
-    "deps": "pnpm add @vscode/emmet-helper"
+    "deps": "bun add @vscode/emmet-helper"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",

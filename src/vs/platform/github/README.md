@@ -179,7 +179,7 @@ Domain outcomes describe transport completion, not subsequent schema validation 
 Reuse current compiled output. If it is stale, refresh the client output from the repository root before running focused tests:
 
 ```powershell
-pnpm run build-fast --client-only
+bun run build-fast --client-only
 .\scripts\test.bat --run src\vs\platform\github\test\common\githubChannel.test.ts
 ```
 

@@ -95,7 +95,7 @@
     "compile-web": "node esbuild.browser.mts",
     "watch": "gulp watch-extension:github-authentication",
     "watch-web": "node esbuild.browser.mts --watch",
-    "vscode:prepublish": "pnpm run compile"
+    "vscode:prepublish": "bun run compile"
   },
   "dependencies": {
     "@vscode/extension-telemetry": "^0.9.8",

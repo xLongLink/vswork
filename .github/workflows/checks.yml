@@ -7,9 +7,8 @@ on:
     branches: [main]
     paths:
       - '**/package.json'
-      - '**/pnpm-lock.yaml'
-      - '**/pnpm-workspace.yaml'
-      - '**/.pnpmfile.mjs'
+      - '**/bun.lock'
+      - '**/bunfig.toml'
       - 'build/npm/**'
       - 'build/ci/**'
       - '**/.npmrc'
@@ -21,7 +20,7 @@ on:
       - 'build/artcraft/**'
       - '.github/actions/prepare-linux/**'
       - '.github/actions/prepare-runtime/**'
-      - 'build/lib/pnpm.ts'
+      - 'build/lib/toolchain.ts'
       - 'product.json'
       - '.github/workflows/checks.yml'
   schedule:
@@ -182,7 +181,7 @@ jobs:
         run: node build/ci/scope.ts "$BASE_SHA"
       - id: keys
         if: steps.scope.outputs.lightweight != 'true'
-        run: echo "types=types-${{ hashFiles('package.json', 'src/tsconfig*.json', 'pnpm-lock.yaml') }}-$(git rev-parse HEAD:src)" >> "$GITHUB_OUTPUT"
+        run: echo "types=types-${{ hashFiles('package.json', 'src/tsconfig*.json', 'bun.lock') }}-$(git rev-parse HEAD:src)" >> "$GITHUB_OUTPUT"
       - id: client
         if: steps.scope.outputs.lightweight != 'true' && (env.CACHE_ONLY == 'true' || env.BASE_SHA != '')
         uses: actions/cache/restore@v4
@@ -192,7 +191,7 @@ jobs:
             out
             !out/vs/artcraft
             .build/client-files.json
-          key: client-${{ hashFiles('build/next/*.ts', 'build/ci/client.ts', 'build/pnpm-lock.yaml', 'pnpm-lock.yaml', 'product.json', 'build/gulpfile.ts') }}
+          key: client-${{ hashFiles('build/next/*.ts', 'build/ci/client.ts', 'build/bun.lock', 'bun.lock', 'product.json', 'build/gulpfile.ts') }}
       - name: Prepare shared dependencies
         id: install
         if: steps.scope.outputs.lightweight != 'true'
@@ -287,16 +286,16 @@ jobs:
         env:
           TMPDIR: ${{ runner.temp }}
         run: |
-          pnpm -C build run typecheck
-          pnpm -C build test
-          pnpm exec bun test build/next/test/{build-fast,transpile}.test.ts
+          bun run --cwd build typecheck
+          bun run --cwd build test
+          bun test build/next/test/{build-fast,transpile}.test.ts
       - name: Restore incremental compiler state
         if: matrix.suite == 'cache-types' || (matrix.suite == 'quality' && (env.BASE_SHA == '' || needs.prepare.outputs.client == 'true'))
         uses: actions/cache@v4
         with:
           path: .build/client.tsbuildinfo
           key: ${{ needs.dependencies.outputs.types }}
-          restore-keys: types-${{ hashFiles('package.json', 'src/tsconfig*.json', 'pnpm-lock.yaml') }}-
+          restore-keys: types-${{ hashFiles('package.json', 'src/tsconfig*.json', 'bun.lock') }}-
       - name: Check lint, formatting, hygiene and client types
         if: matrix.suite == 'quality' || matrix.suite == 'cache-types'
         env:
@@ -308,11 +307,11 @@ jobs:
             if [[ -n "$BASE_SHA" ]]; then args=(--changed-since "$BASE_SHA"); fi
             node build/oxlint.ts "${args[@]}" &
             jobs+=("$!")
-            pnpm run hygiene "${args[@]}" &
+            bun run hygiene "${args[@]}" &
             jobs+=("$!")
           fi
           if [[ "$SUITE" == cache-types || -z "$BASE_SHA" || "$CLIENT" == true ]]; then
-            pnpm exec tsc --project src/tsconfig.json --noEmit --skipLibCheck --incremental --tsBuildInfoFile .build/client.tsbuildinfo &
+            bun run tsc --project src/tsconfig.json --noEmit --skipLibCheck --incremental --tsBuildInfoFile .build/client.tsbuildinfo &
             jobs+=("$!")
           fi
           status=0
@@ -354,7 +353,7 @@ jobs:
         shell: bash
         run: |
           if [[ "$SUITE" == node ]]; then
-            pnpm run test-node --workers 4 $UNIT_ARGS
+            bun run test-node --workers 4 $UNIT_ARGS
           else
             export VSWORK_ELECTRON_REPORT="$RUNNER_TEMP/reports"
             mkdir -p "$VSWORK_ELECTRON_REPORT"
@@ -389,7 +388,7 @@ jobs:
           EXTENSION_SUITES: ${{ needs.prepare.outputs.extensionSuites }}
         run: |
           IFS=, read -ra suites <<< "$EXTENSION_SUITES"
-          pnpm run gulp copy-codicons "${suites[@]/#/compile-extension:}" compile-extension-media
+          bun run gulp copy-codicons "${suites[@]/#/compile-extension:}" compile-extension-media
           xvfb-run -a ./scripts/test-integration.sh --only-extension-host-tests --suite "$EXTENSION_SUITES"
 
   compile-extensions:
@@ -413,7 +412,7 @@ jobs:
       - name: Compile extensions
         shell: bash
         run: |
-          pnpm run build-fast-extensions
+          bun run build-fast-extensions
           git ls-files -z --others -- extensions ':(exclude)**/node_modules/**' ':(exclude)**/*.tsbuildinfo' |
             tar --null -T - -cf - | zstd -T0 -1 -o "$RUNNER_TEMP/extensions.tar.zst"
       - uses: actions/upload-artifact@v4

@@ -5,7 +5,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import { readNativeBuildConfig } from '../npm/pnpm/nativeBuildEnv.ts';
+import { readNativeBuildConfig } from '../npm/nativeBuildEnv.ts';
 
 const root = path.dirname(path.dirname(import.meta.dirname));
 

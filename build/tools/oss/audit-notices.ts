@@ -21,7 +21,7 @@ import fs from 'fs';
 import path from 'path';
 import { parseNoticeFile, type NoticeEntry } from './parse-notices.ts';
 import { parseArgs } from './utils.ts';
-import { readPnpmLockfileImporters } from './pnpm-lockfile.ts';
+import { readBunLockfileImporters } from '../../lib/bunLock.ts';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -214,16 +214,16 @@ function collectPackageLockDeps(filePath: string): ManifestPackage[] {
 }
 
 /**
- * Read the non-dev transitive dependency tree of every project (importer) of a pnpm-lock.yaml,
+ * Read the non-dev transitive dependency tree of every project (importer) of a bun.lock,
  * keyed by the project's folder relative to the repository root.
  */
-function collectPnpmLockDeps(filePath: string, repoRoot: string): Map<string, ManifestPackage[]> {
+function collectBunLockDeps(filePath: string, repoRoot: string): Map<string, ManifestPackage[]> {
 	const results = new Map<string, ManifestPackage[]>();
 	try {
 		const lockDir = path.relative(repoRoot, path.dirname(filePath)).replace(/\\/g, '/');
-		for (const [importerId, packages] of readPnpmLockfileImporters(filePath)) {
+		for (const [importerId, packages] of readBunLockfileImporters(filePath)) {
 			const folder = path.posix.join(lockDir || '.', importerId);
-			results.set(folder, packages.filter(p => !p.dev).map(p => ({ name: p.name, version: p.version, source: 'pnpm-lock.yaml' })));
+			results.set(folder, packages.filter(p => !p.dev).map(p => ({ name: p.name, version: p.version, source: 'bun.lock' })));
 		}
 	} catch {
 		// malformed YAML or read error -- skip
@@ -511,13 +511,13 @@ function main(): void {
 		allManifestPkgs.push(...collectPackageJsonDeps(f));
 	}
 
-	// pnpm-lock.yaml files (full transitive dependency tree of every project), and the
+	// bun.lock files (full transitive dependency tree of every project), and the
 	// package-lock.json files of the folders that are still installed with npm
 	const lockfileBreakdown = new Map<string, number>();
-	const pnpmLockFiles = walkFiles(repoRoot, n => n === 'pnpm-lock.yaml');
-	console.log(`  Found ${pnpmLockFiles.length} pnpm-lock.yaml files`);
-	for (const f of pnpmLockFiles) {
-		for (const [folder, deps] of collectPnpmLockDeps(f, repoRoot)) {
+	const bunLockFiles = walkFiles(repoRoot, n => n === 'bun.lock');
+	console.log(`  Found ${bunLockFiles.length} bun.lock files`);
+	for (const f of bunLockFiles) {
+		for (const [folder, deps] of collectBunLockDeps(f, repoRoot)) {
 			lockfileBreakdown.set(folder, deps.length);
 			allManifestPkgs.push(...deps);
 		}

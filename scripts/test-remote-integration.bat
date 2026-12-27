@@ -13,7 +13,7 @@ IF "%~1" == "" (
 	set EXT_PATH=%CD:\=/%/extensions
 
 	:: Download nodejs executable for remote
-	call pnpm run gulp node
+	call bun run gulp node
 ) else (
 	set AUTHORITY=%1
 	set EXT_PATH=%2

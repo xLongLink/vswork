@@ -18,7 +18,7 @@ export interface RunConfig {
 }
 
 /**
- * Returns the folder of an installed package, found like Node.js does from `fromDir`. pnpm can
+ * Returns the folder of an installed package, found like Node.js does from `fromDir`. bun can
  * hoist an extension's dependency to a parent folder's `node_modules`.
  */
 export function resolvePackageDirectory(fromDir: string, packageName: string): string {

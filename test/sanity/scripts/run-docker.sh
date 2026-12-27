@@ -24,11 +24,11 @@ fi
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 ROOT_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
 
-# In the repository, the dependencies in node_modules are relative links into the node_modules/.pnpm
-# folder of the pnpm workspace, two folders up. From /root/node_modules they lead to /node_modules,
-# so mount it there. A copy made with `pnpm deploy`, as in CI, has its own node_modules/.pnpm.
+# In the repository, the dependencies in node_modules are relative links into the node_modules/.bun
+# folder of the bun workspace, two folders up. From /root/node_modules they lead to /node_modules,
+# so mount it there.
 WORKSPACE_NODE_MODULES=""
-if [ ! -d "$ROOT_DIR/node_modules/.pnpm" ] && [ -d "$ROOT_DIR/../../node_modules/.pnpm" ]; then
+if [ ! -d "$ROOT_DIR/node_modules/.bun" ] && [ -d "$ROOT_DIR/../../node_modules/.bun" ]; then
 	WORKSPACE_NODE_MODULES=$(cd "$ROOT_DIR/../../node_modules" && pwd)
 fi
 IMAGE="$REGISTRY:$CONTAINER-$ARCH"

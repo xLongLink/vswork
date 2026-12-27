@@ -18,8 +18,8 @@ else
 fi
 
 if [ ! -e 'test/integration/browser/out/index.js' ];then
-	(cd test/integration/browser && pnpm run compile)
-	pnpm run playwright-install
+	(cd test/integration/browser && bun run compile)
+	bun run playwright-install
 fi
 
 

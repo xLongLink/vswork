@@ -30,7 +30,7 @@ runs:
           out
           !out/vs/artcraft
           .build/client-files.json
-        key: client-${{ hashFiles('build/next/*.ts', 'build/ci/client.ts', 'build/pnpm-lock.yaml', 'pnpm-lock.yaml', 'product.json', 'build/gulpfile.ts') }}
+        key: client-${{ hashFiles('build/next/*.ts', 'build/ci/client.ts', 'build/bun.lock', 'bun.lock', 'product.json', 'build/gulpfile.ts') }}
     - name: Transpile client
       if: inputs.shared != 'true' && (!startsWith(inputs.suite, 'cache-') || inputs.suite == 'cache-client')
       shell: bash
@@ -52,7 +52,7 @@ runs:
         key: electron-${{ runner.os }}-${{ runner.arch }}-${{ inputs.electron }}-${{ hashFiles('build/checksums/electron.txt', 'product.json') }}
     - if: inputs.suite == 'cache-electron' && steps.electron.outputs.cache-hit != 'true'
       shell: bash
-      run: pnpm run electron
+      run: bun run electron
     - if: inputs.suite == 'cache-electron' && steps.electron.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:

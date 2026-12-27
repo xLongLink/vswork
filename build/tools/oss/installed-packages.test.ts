@@ -10,10 +10,10 @@
  *  Run:  npx tsx installed-packages.test.ts
  *
  *  Covers (no network required):
- *    1. pnpm's hoisted layout: the top-level packages (`.pnpm` holds only lock.yaml).
- *    2. pnpm's isolated layout: the top-level links, then the store's hoisting folder, then the
+ *    1. Bun's hoisted layout: the top-level packages (`.bun` holds only lock.yaml).
+ *    2. Bun's isolated layout: the top-level links, then the store's hoisting folder, then the
  *       package folders of the store, without the links to their dependencies.
- *    3. A member of a pnpm workspace with the isolated layout: the top-level links, then the
+ *    3. A member of a Bun workspace with the isolated layout: the top-level links, then the
  *       packages that they reach in the store of the workspace root, nearest first.
  *--------------------------------------------------------------------------------------------*/
 
@@ -58,14 +58,14 @@ try {
 	writePackage(path.join(hoisted, 'a'), 'a', '1.0.0');
 	writePackage(path.join(hoisted, '@s', 'c'), '@s/c', '3.0.0');
 	writePackage(path.join(hoisted, 'a', 'node_modules', 'b'), 'b', '1.0.0');
-	fs.mkdirSync(path.join(hoisted, '.pnpm'));
-	fs.writeFileSync(path.join(hoisted, '.pnpm', 'lock.yaml'), '');
+	fs.mkdirSync(path.join(hoisted, '.bun'));
+	fs.writeFileSync(path.join(hoisted, '.bun', 'lock.yaml'), '');
 	check('lists the top-level packages only', JSON.stringify(listed(hoisted).sort()) === JSON.stringify(['@s/c @s/c', 'a a']));
 
 	// -- 2. isolated layout -------------------------------------------------------
 	console.log('isolated layout:');
 	const isolated = path.join(tmp, 'isolated', 'node_modules');
-	const store = path.join(isolated, '.pnpm');
+	const store = path.join(isolated, '.bun');
 	writePackage(path.join(store, 'a@1.0.0', 'node_modules', 'a'), 'a', '1.0.0');
 	writePackage(path.join(store, 'b@1.0.0', 'node_modules', 'b'), 'b', '1.0.0');
 	writePackage(path.join(store, 'b@2.0.0', 'node_modules', 'b'), 'b', '2.0.0');
@@ -77,11 +77,11 @@ try {
 	link(path.join(store, 'b@2.0.0', 'node_modules', 'b'), path.join(store, 'node_modules', 'b'));
 	check('lists the top level, the hoisting folder, then the store packages', JSON.stringify(listed(isolated)) === JSON.stringify([
 		'a a',
-		'b .pnpm/node_modules/b',
-		'@s/c .pnpm/@s+c@3.0.0/node_modules/@s/c',
-		'a .pnpm/a@1.0.0/node_modules/a',
-		'b .pnpm/b@1.0.0/node_modules/b',
-		'b .pnpm/b@2.0.0/node_modules/b',
+		'b .bun/node_modules/b',
+		'@s/c .bun/@s+c@3.0.0/node_modules/@s/c',
+		'a .bun/a@1.0.0/node_modules/a',
+		'b .bun/b@1.0.0/node_modules/b',
+		'b .bun/b@2.0.0/node_modules/b',
 	]));
 
 	// -- 3. member of an isolated workspace ------------------------------------------
@@ -96,8 +96,8 @@ try {
 	check('lists the top level, then the store packages that it reaches', JSON.stringify(listed(member)) === JSON.stringify([
 		'a a',
 		'p p',
-		'b ../../node_modules/.pnpm/b@2.0.0/node_modules/b',
-		'@s/c ../../node_modules/.pnpm/@s+c@3.0.0/node_modules/@s/c',
+		'b ../../node_modules/.bun/b@2.0.0/node_modules/b',
+		'@s/c ../../node_modules/.bun/@s+c@3.0.0/node_modules/@s/c',
 	]));
 } finally {
 	fs.rmSync(tmp, { recursive: true, force: true });

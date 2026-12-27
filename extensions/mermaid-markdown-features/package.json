@@ -260,9 +260,9 @@
     ]
   },
   "scripts": {
-    "compile": "gulp compile-extension:mermaid-markdown-features && pnpm run build-webview",
-    "watch": "pnpm run build-webview && gulp watch-extension:mermaid-markdown-features",
-    "vscode:prepublish": "pnpm run build-ext && pnpm run build-webview",
+    "compile": "gulp compile-extension:mermaid-markdown-features && bun run build-webview",
+    "watch": "bun run build-webview && gulp watch-extension:mermaid-markdown-features",
+    "vscode:prepublish": "bun run build-ext && bun run build-webview",
     "build-ext": "gulp compile-extension:mermaid-markdown-features",
     "build-webview": "node ./esbuild.webview.mts",
     "compile-web": "npm-run-all2 -lp bundle-web typecheck-web",

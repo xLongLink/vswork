@@ -112,7 +112,7 @@ export function typeCheckExtensionStream(extensionPath: string, forWeb: boolean)
 
 /**
  * A file of a packaged extension: `path` inside the extension and `localPath`, the file on disk
- * (different for a dependency that pnpm hoisted out of the extension's `node_modules`).
+ * (different for a dependency that Bun hoisted out of the extension's `node_modules`).
  */
 interface IExtensionFile {
 	readonly path: string;
@@ -142,7 +142,7 @@ function toVinylFiles(extensionPath: string, entries: readonly IExtensionFile[])
 
 /**
  * Finds the folder of an installed package the way Node.js resolves it from `fromFolder`. With
- * pnpm's hoisted layout a package can be in the folder's own node_modules or in a parent's.
+ * Bun's hoisted layout a package can be in the folder's own node_modules or in a parent's.
  */
 function findPackageFolder(fromFolder: string, packageName: string): string {
 	for (let current = path.resolve(fromFolder); ; current = path.dirname(current)) {
@@ -160,7 +160,7 @@ function fromLocalNormal(extensionPath: string): Stream {
 	const vsce = require('@vscode/vsce') as typeof import('@vscode/vsce');
 	const result = through();
 
-	// The extension is packaged as is, without its dependencies: pnpm can hoist them out of the
+	// The extension is packaged as is, without its dependencies: Bun can hoist them out of the
 	// extension's folder, where vsce doesn't look for them.
 	const packageJson = JSON.parse(fs.readFileSync(path.join(extensionPath, 'package.json'), 'utf8'));
 	const dependencies = [...Object.keys(packageJson.dependencies ?? {}), ...Object.keys(packageJson.optionalDependencies ?? {})];
@@ -317,7 +317,6 @@ export function fromVsix(vsixPath: string, { name: extensionName, version, sha25
 		.pipe(jsonEditor({ __metadata: metadata }))
 		.pipe(packageJsonFilter.restore);
 }
-
 
 export function fromGithub({ name, version, repo, sha256, metadata }: IExtensionDefinition, options?: { asset?: { assetName: string; sha256: string } }): Stream {
 	const asset = options?.asset;
@@ -529,8 +528,8 @@ export function isPackagedTypeScriptFile(relativePath: string): boolean {
 /**
  * Returns the production dependencies of `extensions/package.json` (shared by the built-in
  * extensions) with their destination in the build: their folder in the layout of `extensions`
- * (`extensions/node_modules/...`, see `layoutRoots` in `build/npm/dirs.ts`). `folder` holds the
- * files of the package (in pnpm's virtual store with the isolated linker).
+ * (`extensions/node_modules/...`). `folder` holds the
+ * files of the package (in Bun's virtual store with the isolated linker).
  */
 function getSharedExtensionDependencyFolders(): { folder: string; destination: string }[] {
 	const extensionsNodeModules = path.join(root, 'extensions', 'node_modules');
@@ -553,7 +552,7 @@ function getSharedExtensionDependencyFolders(): { folder: string; destination: s
 /**
  * Returns the files of a shared extension dependency, read from `folder` and placed at
  * `destination`. The files are moved rather than renamed, so that the filters that follow match
- * their packaged path, and not the folder of the package in pnpm's virtual store (`.pnpm`).
+ * their packaged path, and not the folder of the package in Bun's virtual store (`.bun`).
  */
 export function getSharedExtensionDependencyStream(folder: string, destination: string): Stream {
 	return gulp.src([`${folder}/**`, `!${folder}/**/{test,tests}/**`], { base: folder })

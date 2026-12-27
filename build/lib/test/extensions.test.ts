@@ -57,10 +57,10 @@ suite('isPackagedTypeScriptFile', () => {
 });
 
 suite('getSharedExtensionDependencyStream', () => {
-	test('places the files of a package in pnpm\'s virtual store at their destination, for the module filters', async t => {
+	test('places the files of a package in Bun\'s virtual store at their destination, for the module filters', async t => {
 		const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vscode-extensions-'));
 		t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-		const folder = path.join(root, 'node_modules', '.pnpm', 'x@1.0.0', 'node_modules', 'x');
+		const folder = path.join(root, 'node_modules', '.bun', 'x@1.0.0', 'node_modules', 'x');
 		for (const file of ['index.js', 'README.md', 'test/index.js']) {
 			fs.mkdirSync(path.dirname(path.join(folder, file)), { recursive: true });
 			fs.writeFileSync(path.join(folder, file), file);
