@@ -1842,26 +1842,22 @@ export class Repository implements Disposable {
 				return [];
 			}
 
-			// Get refs for worktrees that point to a ref
-			const worktreeRefs = worktrees
-				.filter(worktree => !worktree.detached)
-				.map(worktree => worktree.ref);
+			const branches = new Set<string>();
+			const detached = new Set<string>();
+			for (const worktree of worktrees) {
+				(worktree.detached ? detached : branches).add(worktree.ref);
+			}
 
-			// Get the commit details for worktrees that point to a ref
-			const refs = await this.getRefs({ pattern: worktreeRefs, includeCommitDetails: true });
-
-			// Get the commit details for detached worktrees
-			const commits = await Promise.all(worktrees
-				.filter(worktree => worktree.detached)
-				.map(worktree => this.repository.getCommit(worktree.ref)));
-
-			return worktrees.map(worktree => {
-				const commitDetails = worktree.detached
-					? commits.find(commit => commit.hash === worktree.ref)
-					: refs.find(ref => `refs/heads/${ref.name}` === worktree.ref)?.commitDetails;
-
-				return { ...worktree, commitDetails } satisfies Worktree;
-			});
+			// An empty pattern would list every ref in the repository.
+			const [refs, commits] = await Promise.all([
+				branches.size ? this.getRefs({ pattern: [...branches], includeCommitDetails: true }) : [],
+				Promise.all(Array.from(detached, hash => this.repository.getCommit(hash)))
+			]);
+			const details = new Map(refs.map(ref => [`refs/heads/${ref.name}`, ref.commitDetails]));
+			for (const commit of commits) {
+				details.set(commit.hash, commit);
+			}
+			return worktrees.map(worktree => ({ ...worktree, commitDetails: details.get(worktree.ref) }));
 		});
 	}
 
