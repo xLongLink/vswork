@@ -334,15 +334,12 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 		const nodePath = `.build/node/v${nodeVersion}/${platform}-${arch}`;
 		const node = readFiles(`${nodePath}/**`, { base: nodePath, dot: true });
 
-		let web: NodeJS.ReadWriteStream[] = [];
-		if (type === 'reh-web') {
-			web = [
-				'src/resources/server/favicon.ico',
-				'src/resources/server/code-192.png',
-				'src/resources/server/code-512.png',
-				'src/resources/server/manifest.json'
-			].map(resource => readFiles(resource, { base: 'src' }));
-		}
+		const web = type === 'reh-web' ? readFiles([
+			'src/resources/server/favicon.ico',
+			'src/resources/server/code-192.png',
+			'src/resources/server/code-512.png',
+			'src/resources/server/manifest.json'
+		], { base: 'src' }) : Readable.from([]);
 
 		let result: NodeJS.ReadWriteStream = merge(
 			Readable.from([manifest, productFile]),
@@ -350,7 +347,7 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 			sources,
 			deps,
 			node,
-			...web
+			web
 		);
 
 		if (platform === 'win32') {
