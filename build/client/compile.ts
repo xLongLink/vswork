@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import fs from 'node:fs/promises';
-import { globSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -15,23 +14,15 @@ import { copyCodicons } from '../lib/prepareClient.ts';
 import { createTransform } from '../lib/tsb/esbuild.ts';
 import { readTsConfig } from '../lib/tsconfigUtils.ts';
 import { spawnTsgo } from '../lib/tsgo.ts';
-import { buildExtensions } from './extensions.ts';
-import { getOutputRelativePath, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, needsBomAdded, UTF8_BOM } from './transpile.ts';
+import { buildExtensions } from '../extensions/compile.ts';
+import { clientFiles, getOutputRelativePath, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, needsBomAdded, UTF8_BOM } from './transpile.ts';
 
 const project = path.resolve('src/tsconfig.json');
 
 async function emitClient() {
 	const transform = createTransform(readTsConfig(project).options, false);
-	const files = globSync('**/*', {
-		cwd: 'src',
-		withFileTypes: true,
-		exclude: ['cli/**', 'extensions/**', 'resources/**', '**/node_modules/**', '**/*.d.ts', '**/*.tsbuildinfo']
-	});
-	await mapWithConcurrency(files, MAX_CONCURRENT_FILE_OPERATIONS, async file => {
-		const source = path.resolve(file.parentPath, file.name);
-		if (file.isDirectory() || (file.isSymbolicLink() && (await fs.stat(source)).isDirectory())) {
-			return;
-		}
+	const { sources, resources } = clientFiles(['**/*.d.ts', '**/*.tsbuildinfo']);
+	await mapWithConcurrency([...sources, ...resources], MAX_CONCURRENT_FILE_OPERATIONS, async source => {
 		const destination = path.join('out', getOutputRelativePath(path.relative('src', source)));
 		await fs.mkdir(path.dirname(destination), { recursive: true });
 		let contents = await fs.readFile(source);

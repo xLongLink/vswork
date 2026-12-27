@@ -6,7 +6,7 @@
 build/lint/code-policy-localization-key-match.ts:
   123: 					// eslint-disable-next-line local/code-no-any-casts
 
-build/tasks.reh.ts:
+build/tasks/server.ts:
   187: 	// eslint-disable-next-line local/code-no-any-casts
 
 src/extensions/html-language-features/server/src/htmlServer.ts:

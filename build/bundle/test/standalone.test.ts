@@ -17,7 +17,7 @@ import { SourceMapConsumer, type RawSourceMap } from 'source-map';
 import { type BuildFile, readFiles, writeFiles } from '../../lib/buildFiles.ts';
 import { filter } from '../../lib/fileTransforms.ts';
 import { compileStandaloneFiles } from '../standalone.ts';
-import { transpileFile } from '../transpile.ts';
+import { transpileFile } from '../../client/transpile.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..');
 const srcDir = path.join(repoRoot, 'src');

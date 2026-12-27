@@ -10,12 +10,8 @@ import { writeApiProposalNames } from './apiProposalNames.ts';
 export function copyCodicons(): void {
 	const source = 'node_modules/@vscode/codicons/dist/codicon.ttf';
 	const destination = 'src/vs/base/browser/ui/codicons/codicon/codicon.ttf';
-	try {
-		fs.mkdirSync(path.dirname(destination), { recursive: true });
-		fs.copyFileSync(source, destination);
-	} catch (error) {
-		console.error('[codicons] Error copying codicon.ttf:', error);
-	}
+	fs.mkdirSync(path.dirname(destination), { recursive: true });
+	fs.copyFileSync(source, destination);
 }
 
 async function main(): Promise<void> {

@@ -8,18 +8,18 @@ import { createHash } from 'crypto';
 import * as esbuild from 'esbuild';
 import * as fs from 'fs';
 import * as path from 'path';
-import { getGitCommitDate } from '../lib/date.ts';
-
-import { isClientSource, applyIncrementalClientChanges, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS } from './transpile.ts';
+import { parseArgs } from 'node:util';
+import { getGitCommitDate } from './lib/date.ts';
+import { isClientSource, applyIncrementalClientChanges, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS } from './client/transpile.ts';
 
 const STATE_SCHEMA = 2;
-const BUILD_RECIPE = 4;
+const BUILD_RECIPE = 5;
 const LOCK_STALE_AFTER_MS = 30_000;
 const BUILD_SCOPES = ['src', '.vscode/extensions', 'build', 'package.json', 'bun.lock', 'bunfig.toml'];
 const API_PROPOSALS_OUTPUT = 'src/vs/platform/extensions/common/extensionsApiProposals.ts';
 const EXTENSION_POINTS_OUTPUT = 'src/vs/workbench/services/extensions/common/extensionPoints.json';
-const EXTENSION_BUILD_ARGS = ['build/next/extensions.ts', 'transpile'];
-const CLIENT_BUILD_ARGS = ['build/next/index.ts', 'transpile'];
+const EXTENSION_BUILD_ARGS = ['build/extensions/compile.ts', 'transpile'];
+const CLIENT_BUILD_ARGS = ['build/client/index.ts'];
 
 type Fingerprint = string | null;
 type LaneMode = 'skip' | 'incremental' | 'full';
@@ -73,6 +73,7 @@ export async function runBuildFast(repoRoot: string, force: boolean, clientOnly 
 	const lock = await acquireLock(path.join(stateDir, 'lock'));
 
 	try {
+		const start = Date.now();
 		const environment = readEnvironment();
 		const statePath = path.join(stateDir, 'state.json');
 		const saved = await readState(statePath);
@@ -91,7 +92,7 @@ export async function runBuildFast(repoRoot: string, force: boolean, clientOnly 
 				changes[lane] = computeChangedPaths(previous, before, previous ? committedChanges.get(previous.head)! : []);
 			}
 		} catch (error) {
-			console.warn(`[build-fast] Git discovery failed; running a full build without updating incremental state: ${getErrorMessage(error)}`);
+			console.warn(`[build] Git discovery failed; running a full build without updating incremental state: ${getErrorMessage(error)}`);
 			await fs.promises.rm(statePath, { force: true });
 			await runAllFull(repoRoot, clientOnly);
 			return;
@@ -99,7 +100,8 @@ export async function runBuildFast(repoRoot: string, force: boolean, clientOnly 
 
 		const outputs = await getOutputStatus(repoRoot);
 		const plan = createBuildPlan(saved, environment, changes, outputs, force, clientOnly);
-		logPlan(plan);
+		console.log(`[build] discovery: ${Date.now() - start}ms (${plan.reason})`);
+		console.log(`[build] client=${plan.client}, extensions=${plan.extensions}`);
 
 		const hasBuildWork = plan.client !== 'skip' || plan.extensions !== 'skip';
 		if (!hasBuildWork && selectedLanes.every(lane => saved.state?.[lane]?.head === before.head)) {
@@ -144,7 +146,7 @@ export async function runBuildFast(repoRoot: string, force: boolean, clientOnly 
 		const after = await collectSnapshot(repoRoot);
 		const { snapshot: builtSnapshot, inputsChanged } = selectBuiltSnapshot(before, after);
 		if (inputsChanged) {
-			console.warn('[build-fast] Inputs changed during the build; late changes will be rebuilt on the next run.');
+			console.warn('[build] Inputs changed during the build; late changes will be rebuilt on the next run.');
 		}
 
 		const outputStatus = await getOutputStatus(repoRoot);
@@ -432,17 +434,11 @@ async function waitForTasks(tasks: readonly Promise<void>[]): Promise<void> {
 async function runTimed(label: string, task: () => Promise<void>): Promise<void> {
 	const start = Date.now();
 	await task();
-	console.log(`[build-fast] ${label} finished in ${Date.now() - start}ms`);
-}
-
-function logPlan(plan: BuildFastPlan): void {
-	console.log(`[build-fast] ${plan.reason}`);
-	console.log(`[build-fast] client=${plan.client}, extensions=${plan.extensions}`);
+	console.log(`[build] ${label}: ${Date.now() - start}ms`);
 }
 
 function readEnvironment(): string {
 	return [
-		`recipe=${BUILD_RECIPE}`,
 		`platform=${process.platform}`,
 		`arch=${process.arch}`,
 		`node=${process.version}`,
@@ -551,8 +547,16 @@ function isNoSuchProcess(error: unknown): error is NodeJS.ErrnoException {
 }
 
 if (import.meta.main) {
-	runBuildFast(path.resolve(import.meta.dirname, '../..'), process.argv.includes('--force'), process.argv.includes('--client-only')).catch(error => {
-		console.error(error);
-		process.exitCode = 1;
-	});
+	const { values } = parseArgs({ options: {
+		force: { type: 'boolean' },
+		'client-only': { type: 'boolean' },
+		help: { type: 'boolean' }
+	} });
+	if (values.help) {
+		console.log('bun run build [--client-only] [--force]');
+	} else {
+		const start = Date.now();
+		await runBuildFast(path.dirname(import.meta.dirname), !!values.force, values['client-only']);
+		console.log(`[build] total: ${Date.now() - start}ms`);
+	}
 }

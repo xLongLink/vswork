@@ -5,20 +5,20 @@
 import { EventEmitter } from 'events';
 EventEmitter.defaultMaxListeners = 100;
 
-import './tasks.cli.ts';
-import './tasks.hygiene.ts';
-import './tasks.reh.ts';
-import './tasks.scan.ts';
-import './tasks.vscode.ts';
-import './tasks.vscode.linux.ts';
-import './tasks.vscode.web.ts';
-import './tasks.vscode.win32.ts';
-import { monacoTypecheckTask } from './tasks.editor.ts';
-import { compileExtensionMediaTask, compileExtensionsTask, watchExtensionsTask } from './tasks.extensions.ts';
+import './tasks/cli.ts';
+import './tasks/hygiene.ts';
+import './tasks/server.ts';
+import './tasks/scan.ts';
+import './tasks/desktop.ts';
+import './tasks/linux.ts';
+import './tasks/web.ts';
+import './tasks/windows.ts';
+import { monacoTypecheckTask } from './tasks/monaco.ts';
+import { compileExtensionMediaTask, compileExtensionsTask, watchExtensionsTask } from './tasks/extensions.ts';
 import * as compilation from './lib/compilation.ts';
 import * as task from './lib/task.ts';
-import { compileClient } from './next/compile.ts';
-import { runClientTranspile } from './lib/esbuild.ts';
+import { compileClient } from './client/compile.ts';
+import { transpileClient } from './client/index.ts';
 
 // Extension point names
 task.task(compilation.compileExtensionPointNamesTask);
@@ -29,8 +29,8 @@ task.task(compilation.compileApiProposalNamesTask);
 task.task(compilation.watchApiProposalNamesTask);
 
 // Client Transpile
-task.task('transpile-client-esbuild', task.series(compilation.copyCodiconsTask, () => runClientTranspile('out', true)));
-task.task('transpile-client', task.series(compilation.copyCodiconsTask, () => runClientTranspile('out')));
+task.task('transpile-client-esbuild', task.series(compilation.copyCodiconsTask, () => transpileClient('out', 'esbuild')));
+task.task('transpile-client', task.series(compilation.copyCodiconsTask, () => transpileClient('out')));
 
 // Fast compile for development time
 const compileClientTask = task.define('compile-client', compileClient);

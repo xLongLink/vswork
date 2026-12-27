@@ -10,7 +10,7 @@ import * as path from 'path';
 import { createRequire } from 'module';
 import { pathToFileURL } from 'url';
 import { suite, test } from 'node:test';
-import { buildExtension } from '../../next/extensions.ts';
+import { buildExtension } from '../../extensions/compile.ts';
 
 suite('extension transpilation module formats', () => {
 	for (const { module, type, suffix, commonJS } of [

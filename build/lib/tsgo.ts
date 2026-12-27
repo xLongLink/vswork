@@ -21,16 +21,8 @@ const timestampRegex = /^\[\d{2}:\d{2}:\d{2}\]\s*/;
  */
 const ts7TscPath = path.join(path.dirname(createRequire(import.meta.url).resolve('@typescript/native/package.json')), 'bin', 'tsc');
 
-export function spawnTsgo(projectPath: string, config: { taskName: string; noEmit?: boolean }): Promise<void> {
-	function runReporter(output: string) {
-		const lines = (output || '').split('\n');
-		const errorLines = lines.filter(line => /error \w+:/.test(line));
-		fancyLog(`Finished ${ansiColors.green(config.taskName)} ${projectPath} with ${errorLines.length} errors.`);
-		for (const line of errorLines) {
-			fancyLog(line);
-		}
-	}
-
+export function spawnTsgo(projectPath: string, config: { taskName: string; noEmit?: boolean; quiet?: boolean }): Promise<void> {
+	const start = Date.now();
 	const args = [ts7TscPath, '--project', projectPath, '--pretty', 'false', '--incremental'];
 	if (config.noEmit) {
 		// Emitting builds delete their build info before compiling, so concurrent type checks need a separate cache.
@@ -64,12 +56,17 @@ export function spawnTsgo(projectPath: string, config: { taskName: string; noEmi
 				.filter(line => line.length > 0)
 				.filter(line => !/Starting compilation|File change detected|Compilation complete/i.test(line));
 
-			runReporter(lines.join('\n'));
+			if (!config.quiet || code !== 0 || lines.length) {
+				fancyLog(`${ansiColors.green(config.taskName)} ${path.relative(root, projectPath)}: ${Date.now() - start}ms`);
+				for (const line of lines) {
+					fancyLog(line);
+				}
+			}
 
 			if (code === 0) {
 				resolve();
 			} else {
-				reject(new Error(`tsgo exited with code ${code ?? 'unknown'}`));
+				reject(new Error(`tsgo exited with code ${code ?? 'unknown'} for ${projectPath}`));
 			}
 		});
 

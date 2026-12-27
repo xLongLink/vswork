@@ -137,8 +137,8 @@ export function checkMobileDependencies(inputs: Iterable<string>): string[] {
 }
 
 const mobilePolicyHelp = 'The mobile web package only takes reviewed workbench contributions and no native, Node.js or test code. ' +
-	'Keep the module out of the import graph of the mobile entry point, or add a reviewed contribution to "contributions" in build/next/mobilePolicy.json. ' +
-	'The mobile policy owner (osortega) reviews changes to that file. See build/next/MOBILE.md.';
+	'Keep the module out of the import graph of the mobile entry point, or add a reviewed contribution to "contributions" in build/bundle/mobilePolicy.json. ' +
+	'The mobile policy owner (osortega) reviews changes to that file.';
 
 /**
  * Checks the mobile dependency boundary on the source import graph, without building or

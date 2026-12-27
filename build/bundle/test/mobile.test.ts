@@ -18,7 +18,7 @@ import {
 	writeMobileManifest, type MobileAsset,
 } from '../mobile.ts';
 import { getBundleOptions } from '../bundle.ts';
-import { getBootstrapEntryPointsForTarget } from '../../lib/esbuild.ts';
+import { getBootstrapEntryPointsForTarget } from '../targets.ts';
 import { writeBunLockfile } from '../../lib/test/bunLockfileFixture.ts';
 import { getResourcePaths } from '../resources.ts';
 import policy from '../mobilePolicy.json' with { type: 'json' };
@@ -175,7 +175,7 @@ suite('isolated mobile package', () => {
 		await write(`src/${path.posix.dirname(mobileEntryPoint)}/bridge.ts`, 'import \'../workbench/contrib/accidental/browser/accidental.contribution.js\';');
 		await write('src/vs/workbench/contrib/accidental/browser/accidental.contribution.ts', 'console.log("unexpected registration");');
 		await assert.rejects(checkMobileBoundary(root),
-			/Unreviewed contribution: src\/vs\/workbench\/contrib\/accidental\/browser\/accidental\.contribution\.ts[\s\S]*build\/next\/mobilePolicy\.json[\s\S]*osortega/);
+			/Unreviewed contribution: src\/vs\/workbench\/contrib\/accidental\/browser\/accidental\.contribution\.ts[\s\S]*build\/bundle\/mobilePolicy\.json[\s\S]*osortega/);
 		await assert.rejects(fs.access(path.join(root, mobileDirectory)), { code: 'ENOENT' });
 	});
 

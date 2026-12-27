@@ -66,8 +66,8 @@
 		"transpiler": [
 			"build/lib/prepareClient.ts",
 			"build/lib/apiProposalNames.ts",
-			"build/lib/esbuild.ts",
-			"build/next/**",
+			"build/client/**",
+			"build/index.ts",
 			// Inputs of the Dev Tunnels web bundle, which packaging builds, not the transpile step.
 			"build/package.json",
 			"build/bun.lock",

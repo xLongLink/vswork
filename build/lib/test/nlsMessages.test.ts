@@ -8,7 +8,7 @@ import * as fs from 'fs';
 import { suite, test } from 'node:test';
 import * as path from 'path';
 import * as vm from 'vm';
-import { createNLSCollector, finalizeNLS } from '../../next/nls-plugin.ts';
+import { createNLSCollector, finalizeNLS } from '../../bundle/nls-plugin.ts';
 import { serializeNlsData } from '../nlsMessages.ts';
 
 suite('NLS JavaScript messages', () => {

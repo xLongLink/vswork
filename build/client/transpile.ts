@@ -26,7 +26,7 @@ const transformOptions: esbuild.TransformOptions = {
 	}),
 };
 
-type TransformMode = 'development' | 'esbuild';
+export type TransformMode = 'development' | 'esbuild';
 let oxc: Promise<typeof import('oxc-transform')> | undefined;
 
 async function transformSource(srcPath: string, source: string, mode: TransformMode): Promise<string> {
@@ -107,6 +107,27 @@ export async function mapWithConcurrency<T, R>(items: readonly T[], concurrency:
 
 export function isClientSource(file: string): boolean {
 	return file.startsWith('src/') && !/^src\/(cli|extensions|resources)\//.test(file);
+}
+
+export function clientFiles(exclude: string[] = []) {
+	const cwd = path.resolve('src');
+	const sources: string[] = [];
+	const resources: string[] = [];
+	for (const entry of fs.globSync('**/*', {
+		cwd, withFileTypes: true,
+		exclude: ['cli/**', 'extensions/**', 'resources/**', '**/node_modules/**', ...exclude]
+	})) {
+		const file = path.join(entry.parentPath, entry.name);
+		if (entry.isDirectory() || (entry.isSymbolicLink() && fs.statSync(file).isDirectory())) {
+			continue;
+		}
+		if (file.endsWith('.ts') && !file.endsWith('.d.ts')) {
+			sources.push(file);
+		} else {
+			resources.push(file);
+		}
+	}
+	return { sources, resources };
 }
 
 export async function applyIncrementalClientChanges(repoRoot: string, outDir: string, changedPaths: readonly string[], mode: TransformMode = 'development'): Promise<void> {

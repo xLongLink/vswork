@@ -16,7 +16,7 @@ import { createTransform } from '../lib/tsb/esbuild.ts';
 import { readTsConfig } from '../lib/tsconfigUtils.ts';
 import { spawnTsgo } from '../lib/tsgo.ts';
 import { watchBuild } from '../lib/watchBuild.ts';
-import { mapWithConcurrency } from './transpile.ts';
+import { mapWithConcurrency } from '../client/transpile.ts';
 
 const lifecycle = new BuildLifecycle(
 	() => fancyLog('Starting compilation'),

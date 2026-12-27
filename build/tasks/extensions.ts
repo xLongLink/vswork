@@ -8,15 +8,15 @@ import { EventEmitter } from 'events';
 EventEmitter.defaultMaxListeners = 100;
 
 
-import { buildWebExtensions } from './lib/extensionMedia.ts';
+import { buildWebExtensions } from '../lib/extensionMedia.ts';
 import * as path from 'path';
-import * as ext from './lib/extensions.ts';
-import * as task from './lib/task.ts';
-import * as util from './lib/util.ts';
-import { extensionProjectName, extensionProjects } from './lib/extensionProjects.ts';
-import { buildExtension } from './next/extensions.ts';
+import * as ext from '../lib/extensions.ts';
+import * as task from '../lib/task.ts';
+import * as util from '../lib/util.ts';
+import { extensionProjectName, extensionProjects } from '../lib/extensionProjects.ts';
+import { buildExtension } from '../extensions/compile.ts';
 
-const root = path.dirname(import.meta.dirname);
+const root = path.resolve(import.meta.dirname, '../..');
 
 export function createExtensionTasks(tsconfigFile: string, repoRoot = root) {
 	const project = path.join(repoRoot, tsconfigFile);
@@ -77,7 +77,7 @@ task.task(compileNonNativeExtensionsBuildTask);
 export const compileNativeExtensionsBuildTask = task.define('compile-native-extensions-build', () => ext.packageLocalExtensions(false, 'native'));
 task.task(compileNativeExtensionsBuildTask);
 
-export const compileAllExtensionsBuildTask = task.define('compile-extensions-build', async () => (await import('./ci/extensions.ts')).packageDesktopExtensions());
+export const compileAllExtensionsBuildTask = task.define('compile-extensions-build', async () => (await import('../ci/extensions.ts')).packageDesktopExtensions());
 task.task(compileAllExtensionsBuildTask);
 
 

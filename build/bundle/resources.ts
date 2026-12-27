@@ -6,9 +6,9 @@
 import * as esbuild from 'esbuild';
 import * as fs from 'fs';
 import * as path from 'path';
-import type { BuildTarget } from '../lib/esbuild.ts';
+import type { BuildTarget } from './targets.ts';
 import { rewriteSourceMappingURL } from './source-map-url.ts';
-import { copyFile } from './transpile.ts';
+import { copyFile } from '../client/transpile.ts';
 
 export type { BuildTarget };
 

@@ -151,7 +151,7 @@ export function getRuntimeTargetForBuild(vscodePlatform: string, arch: string): 
  *     Silicon — even though only the `darwin-arm64` job builds/uploads the
  *     payload. So `darwin-x64` stamps but does not produce.
  *   - non-publish product builds: packaging strips the SDK's native payload
- *     (`getFoundryLocalExcludeFilter` in `tasks.vscode.ts`), so a packaged
+ *     (`getFoundryLocalExcludeFilter` in `tasks/desktop.ts`), so a packaged
  *     build with no stamp would have no loadable runtime. Stamping regardless
  *     of `VSCODE_PUBLISH` gives the packaged app a usable CDN source; the payload
  *     for that version is uploaded (idempotently) by publish runs. Local
