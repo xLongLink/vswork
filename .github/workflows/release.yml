@@ -19,6 +19,7 @@ env:
   DPKG_DEB_COMPRESSOR_TYPE: zstd
   DPKG_DEB_COMPRESSOR_LEVEL: '10'
   ARTCRAFT_ARCHIVE: .build/artcraft.tar.gz
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
 jobs:
   regression:
     if: ${{ !inputs.windows_only }}

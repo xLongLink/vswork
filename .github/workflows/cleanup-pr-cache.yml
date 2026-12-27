@@ -1,14 +1,17 @@
-name: Remove closed PR caches
+name: Clean up Actions caches
 
 on:
   pull_request_target:
     types: [closed]
+  schedule:
+    - cron: '42 2 * * *'
 
 permissions:
   actions: write
 
 jobs:
   cleanup:
+    if: github.event_name == 'pull_request_target'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -20,6 +23,29 @@ jobs:
           ref="refs/pull/$PR_NUMBER/merge"
           gh cache list --repo "$GITHUB_REPOSITORY" --ref "$ref" --limit 100 --json id,ref |
             jq -r --arg ref "$ref" '.[] | select(.ref == $ref) | .id' > "$RUNNER_TEMP/cache-ids"
+          while read -r id; do
+            gh cache delete "$id" --repo "$GITHUB_REPOSITORY"
+          done < "$RUNNER_TEMP/cache-ids"
+
+  prune-main:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Keep the newest and two most recently used caches per family
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref refs/heads/main --limit 500 --json id,ref,key,createdAt,lastAccessedAt |
+            jq -r '
+              map(select(.ref == "refs/heads/main" and
+                (.key | test("^(pnpm-Linux-X64|installed-v1-ubuntu24-X64|installed-v2-ubuntu24-x64-(root|build|runtimes)|client|electron(-Linux-X64-[0-9.]+-[0-9]+)?|native-ubuntu24-X64)-[a-f0-9]{64}$")))) |
+              group_by(.key | sub("(-[0-9.]+-[0-9]+)?-[a-f0-9]{64}$"; ""))[] |
+              (max_by(.createdAt).id) as $newest |
+              sort_by(.lastAccessedAt) | reverse | .[2:][] |
+              select(.id != $newest and (.lastAccessedAt | sub("\\.[0-9]+Z$"; "Z") | fromdate) < now - 3600) |
+              .id' > "$RUNNER_TEMP/cache-ids"
           while read -r id; do
             gh cache delete "$id" --repo "$GITHUB_REPOSITORY"
           done < "$RUNNER_TEMP/cache-ids"

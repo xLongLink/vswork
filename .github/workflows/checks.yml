@@ -279,17 +279,9 @@ jobs:
       - name: Prepare test environment
         uses: ./.github/actions/prepare-linux
         with:
+          build-only: ${{ matrix.suite == 'quality' || startsWith(matrix.suite, 'cache-') }}
           artifact: ${{ needs.dependencies.outputs.artifact }}
           token: ${{ github.token }}
-      - name: Check lint, formatting and hygiene
-        if: matrix.suite == 'quality'
-        run: |
-          args=()
-          if [[ -n "$BASE_SHA" ]]; then args=(--changed-since "$BASE_SHA"); fi
-          node build/oxlint.ts "${args[@]}" &
-          lint=$!
-          pnpm run hygiene "${args[@]}"
-          wait "$lint"
       - name: Check build tools and lint rules
         if: matrix.suite == 'build'
         env:
@@ -305,9 +297,27 @@ jobs:
           path: .build/client.tsbuildinfo
           key: ${{ needs.dependencies.outputs.types }}
           restore-keys: types-${{ hashFiles('package.json', 'src/tsconfig*.json', 'pnpm-lock.yaml') }}-
-      - name: Type-check client
-        if: matrix.suite == 'cache-types' || (matrix.suite == 'quality' && (env.BASE_SHA == '' || needs.prepare.outputs.client == 'true'))
-        run: pnpm exec tsc --project src/tsconfig.json --noEmit --skipLibCheck --incremental --tsBuildInfoFile .build/client.tsbuildinfo
+      - name: Check lint, formatting, hygiene and client types
+        if: matrix.suite == 'quality' || matrix.suite == 'cache-types'
+        env:
+          CLIENT: ${{ needs.prepare.outputs.client }}
+        run: |
+          jobs=()
+          if [[ "$SUITE" == quality ]]; then
+            args=()
+            if [[ -n "$BASE_SHA" ]]; then args=(--changed-since "$BASE_SHA"); fi
+            node build/oxlint.ts "${args[@]}" &
+            jobs+=("$!")
+            pnpm run hygiene "${args[@]}" &
+            jobs+=("$!")
+          fi
+          if [[ "$SUITE" == cache-types || -z "$BASE_SHA" || "$CLIENT" == true ]]; then
+            pnpm exec tsc --project src/tsconfig.json --noEmit --skipLibCheck --incremental --tsBuildInfoFile .build/client.tsbuildinfo &
+            jobs+=("$!")
+          fi
+          status=0
+          for job in "${jobs[@]}"; do wait "$job" || status=$?; done
+          exit "$status"
       - uses: ./.github/actions/prepare-runtime
         if: env.RUNTIME == 'true'
         with:
