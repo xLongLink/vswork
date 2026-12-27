@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as vscode from 'vscode';
+import { encodeBase64 } from './common';
 import { JUPYTER_NOTEBOOK_MARKDOWN_SELECTOR } from './constants';
 import { basename, extname } from 'path';
 
@@ -204,48 +205,6 @@ function getCellFromCellDocument(cellDocument: vscode.TextDocument): vscode.Note
 	}
 	return undefined;
 }
-
-/**
- *  Taken from https://github.com/microsoft/vscode/blob/743b016722db90df977feecde0a4b3b4f58c2a4c/src/vs/base/common/buffer.ts#L350-L387
- */
-function encodeBase64(buffer: Uint8Array, padded = true, urlSafe = false) {
-	const base64Alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-	const base64UrlSafeAlphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-
-	const dictionary = urlSafe ? base64UrlSafeAlphabet : base64Alphabet;
-	let output = '';
-
-	const remainder = buffer.byteLength % 3;
-
-	let i = 0;
-	for (; i < buffer.byteLength - remainder; i += 3) {
-		const a = buffer[i + 0];
-		const b = buffer[i + 1];
-		const c = buffer[i + 2];
-
-		output += dictionary[a >>> 2];
-		output += dictionary[(a << 4 | b >>> 4) & 0b111111];
-		output += dictionary[(b << 2 | c >>> 6) & 0b111111];
-		output += dictionary[c & 0b111111];
-	}
-
-	if (remainder === 1) {
-		const a = buffer[i + 0];
-		output += dictionary[a >>> 2];
-		output += dictionary[(a << 4) & 0b111111];
-		if (padded) { output += '=='; }
-	} else if (remainder === 2) {
-		const a = buffer[i + 0];
-		const b = buffer[i + 1];
-		output += dictionary[a >>> 2];
-		output += dictionary[(a << 4 | b >>> 4) & 0b111111];
-		output += dictionary[(b << 2) & 0b111111];
-		if (padded) { output += '='; }
-	}
-
-	return output;
-}
-
 
 interface ImageAttachmentData {
 	readonly fileName: string;

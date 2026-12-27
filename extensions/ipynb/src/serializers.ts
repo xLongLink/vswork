@@ -5,7 +5,7 @@
 
 import type * as nbformat from '@jupyterlab/nbformat';
 import type { NotebookCell, NotebookCellData, NotebookCellOutput, NotebookData, NotebookDocument } from 'vscode';
-import { CellOutputMetadata, hasKey, type CellMetadata } from './common';
+import { CellOutputMetadata, encodeBase64, hasKey, type CellMetadata } from './common';
 import { textMimeTypes, NotebookCellKindMarkup, CellOutputMimeTypes, defaultNotebookFormat } from './constants';
 
 const textDecoder = new TextDecoder();
@@ -353,13 +353,7 @@ function convertOutputMimeToJupyterOutput(mime: string, value: Uint8Array) {
 			const stringValue = textDecoder.decode(value);
 			return splitMultilineString(stringValue);
 		} else if (mime.startsWith('image/') && mime !== 'image/svg+xml') {
-			// Images in Jupyter are stored in base64 encoded format.
-			// VS Code expects bytes when rendering images.
-			if (typeof Buffer !== 'undefined' && typeof Buffer.from === 'function') {
-				return Buffer.from(value).toString('base64');
-			} else {
-				return btoa(value.reduce((s: string, b: number) => s + String.fromCharCode(b), ''));
-			}
+			return encodeBase64(value);
 		} else if (mime.toLowerCase().includes('json')) {
 			const stringValue = textDecoder.decode(value);
 			return stringValue.length > 0 ? JSON.parse(stringValue) : stringValue;
