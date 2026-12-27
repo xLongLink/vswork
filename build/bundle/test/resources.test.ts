@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as esbuild from 'esbuild';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -227,12 +226,14 @@ export const url = import.meta.url;
 		test(`composes ${mapKind} input maps through minification`, async t => {
 			const { srcDir, outDir } = await createFixture(t);
 			const original = 'const originalValue: number = Date.now();\nglobalThis.recordValue(originalValue * 2);\n';
-			const transformed = await esbuild.transform(original, { loader: 'ts', sourcefile: 'source.ts', sourcemap: 'external' });
-			const inputMap: RawSourceMap = { ...JSON.parse(transformed.map), sourceRoot: '../original/' };
+			const { outputs: [transformed] } = await Bun.build({
+				entrypoints: ['source.ts'], files: { 'source.ts': original }, sourcemap: 'external',
+			});
+			const inputMap: RawSourceMap = { ...await transformed.sourcemap!.json(), sourceRoot: '../original/' };
 			const reference = mapKind === 'inline'
 				? `data:application/json;base64,${Buffer.from(JSON.stringify(inputMap)).toString('base64')}`
 				: 'maps/input.map';
-			await writeFile(srcDir, serviceWorkerPath, `${transformed.code}//# sourceMappingURL=${reference}\n`);
+			await writeFile(srcDir, serviceWorkerPath, `${await transformed.text()}//# sourceMappingURL=${reference}\n`);
 			if (mapKind === 'external') {
 				await writeFile(srcDir, `${preDirectory}/maps/input.map`, JSON.stringify(inputMap));
 			}
