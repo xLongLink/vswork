@@ -10,7 +10,7 @@ import { promisify } from 'util';
 import glob from 'glob';
 import type { BuildTarget } from '../lib/esbuild.ts';
 import { rewriteSourceMappingURL } from './source-map-url.ts';
-import { copyFile } from './transpile.ts';
+import { copyFile, mapWithConcurrency } from './transpile.ts';
 
 export type { BuildTarget };
 
@@ -222,7 +222,7 @@ export async function getResourcePaths(srcDir: string, target: BuildTarget): Pro
 export async function copyResources(srcDir: string, outDir: string, target: BuildTarget, minify: boolean, sourceMapBaseUrl?: string): Promise<void> {
 	console.log(`[resources] Copying to ${outDir} for target '${target}'...`);
 	const files = await getResourcePaths(srcDir, target);
-	for (const file of files) {
+	await mapWithConcurrency(files, 16, async file => {
 		try {
 			const srcPath = path.resolve(srcDir, file);
 			const destPath = path.resolve(outDir, file);
@@ -234,7 +234,7 @@ export async function copyResources(srcDir: string, outDir: string, target: Buil
 		} catch (error) {
 			throw new Error(`[resources] Failed to process '${file}': ${error instanceof Error ? error.message : String(error)}`, { cause: error });
 		}
-	}
+	});
 	console.log(`[resources] Copied ${files.length} files`);
 }
 
