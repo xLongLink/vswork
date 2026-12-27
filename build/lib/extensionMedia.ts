@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import cp from 'child_process';
+import { spawn } from 'bun';
 import { globSync } from 'node:fs';
 import path from 'path';
 import fancyLog from 'fancy-log';
@@ -41,35 +41,28 @@ if (import.meta.main) {
 export async function esbuildExtensions(taskName: string, isWatch: boolean, scripts: { script: string; outputRoot?: string; cwd?: string }[]): Promise<void> {
 	let slowest = '';
 	let elapsed = -1;
-	const tasks = scripts.map(({ script, outputRoot, cwd }) => {
-		return new Promise<void>((resolve, reject) => {
-			const start = Date.now();
-			const args = [script];
-			if (isWatch) {
-				args.push('--watch');
-			}
-			if (outputRoot) {
-				args.push('--outputRoot', outputRoot);
-			}
-			const proc = cp.execFile(process.argv[0], args, { cwd }, (error, _stdout, stderr) => {
-				if (error) {
-					return reject(error);
-				}
-				if (stderr) {
-					fancyLog.error(stderr);
-				}
-				const duration = Date.now() - start;
-				if (duration > elapsed) {
-					elapsed = duration;
-					slowest = path.relative(root, script);
-				}
-				resolve();
-			});
-
-			proc.stdout!.on('data', (data) => {
-				fancyLog(`${ansiColors.green(taskName)}: ${data.toString('utf8')}`);
-			});
-		});
+	const tasks = scripts.map(async ({ script, outputRoot, cwd }) => {
+		const start = Date.now();
+		const args = [process.execPath, script];
+		if (isWatch) {
+			args.push('--watch');
+		}
+		if (outputRoot) {
+			args.push('--outputRoot', outputRoot);
+		}
+		const proc = spawn(args, { cwd, stderr: 'inherit' });
+		for await (const text of proc.stdout.pipeThrough(new TextDecoderStream())) {
+			fancyLog(`${ansiColors.green(taskName)}: ${text}`);
+		}
+		const code = await proc.exited;
+		if (code !== 0) {
+			throw new Error(`${script} exited with code ${code}`);
+		}
+		const duration = Date.now() - start;
+		if (duration > elapsed) {
+			elapsed = duration;
+			slowest = path.relative(root, script);
+		}
 	});
 
 	await Promise.all(tasks);
