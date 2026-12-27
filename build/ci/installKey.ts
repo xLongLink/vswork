@@ -3,6 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { workspaceMembers } from '../npm/dirs.ts';
 
 const inputs = execFileSync('git', ['ls-files', '-s', '-z', '--',
 	'*package.json', '*pnpm-lock.yaml', '*pnpm-workspace.yaml', '*.npmrc', '*.pnpmfile.mjs',
@@ -11,16 +12,17 @@ const inputs = execFileSync('git', ['ls-files', '-s', '-z', '--',
 ], { encoding: 'utf8' });
 
 const hash = createHash('sha256').update(process.version);
+const manifests = new Set(workspaceMembers.map(dir => dir ? `${dir}/package.json` : 'package.json'));
 for (const entry of inputs.split('\0').filter(Boolean)) {
 	const file = entry.slice(entry.indexOf('\t') + 1);
-	if (entry.startsWith('100644 ') && /^(?:extensions\/[^/]+\/)?package\.json$/.test(file)) {
+	if (entry.startsWith('100644 ') && manifests.has(file)) {
 		const manifest = JSON.parse(readFileSync(file, 'utf8'));
 		const scripts = Object.keys(manifest.scripts ?? {});
 		const hooks = scripts.filter(name => /^(pre|post)?(install|prepare)$/.test(name));
 		if (file === 'package.json' && hooks.every(name => (name === 'preinstall' || name === 'postinstall') && manifest.scripts[name] === `node build/npm/${name}.ts`)) {
-			// Only the known root hooks are independent of test, watch and performance commands.
+			// Only the known root hooks are independent of these commands.
 			for (const name of scripts) {
-				if (/^(test|watch|perf|lint)(?:$|[:-])/.test(name)) {
+				if (/^(test|smoketest|watch|perf|lint)(?:$|[:-])/.test(name)) {
 					delete manifest.scripts[name];
 				}
 			}
