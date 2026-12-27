@@ -38,6 +38,8 @@ permissions:
   contents: read
 
 env:
+  GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+  GIT_HTTP_LOW_SPEED_TIME: '45'
   # The merge commit can include a newer base than the pull_request event reports.
   BASE_SHA: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
 
@@ -213,16 +215,9 @@ jobs:
           prepare: 'true'
           unpack: ${{ env.CACHE_ONLY != 'true' && steps.client.outputs.cache-hit != 'true' }}
           token: ${{ github.token }}
-      - name: Transpile once without a compiled baseline
-        if: steps.install.outcome == 'success' && env.CACHE_ONLY != 'true' && steps.client.outputs.cache-hit != 'true'
-        id: compile
-        shell: bash
-        run: |
-          bun build/ci/client.ts
-          tar -cf - out | zstd -T0 -1 -o "$RUNNER_TEMP/client.tar.zst"
       - uses: actions/upload-artifact@v4
         id: share
-        if: steps.compile.outcome == 'success'
+        if: steps.install.outcome == 'success' && env.CACHE_ONLY != 'true' && steps.client.outputs.cache-hit != 'true'
         with:
           name: compiled-client
           path: ${{ runner.temp }}/client.tar.zst

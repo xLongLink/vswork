@@ -22,7 +22,10 @@ async function findTestFiles(
 	out: string
 ): Promise<{ files: string[]; listed: number | undefined }> {
 	const pattern = opts.runGlob || '**/test/**/*.test.js';
-	let files = await globAsync(pattern, { cwd: out });
+	let files =
+		process.platform === 'linux' && process.env.VSWORK_ELECTRON_SHARD && !opts.runGlob
+			? fs.globSync(pattern, { cwd: out }).sort((a, b) => a.localeCompare(b))
+			: await globAsync(pattern, { cwd: out });
 	if (opts.excludeRunGlob) {
 		const excludedFiles = new Set(await globAsync(opts.excludeRunGlob, { cwd: out }));
 		files = files.filter(file => !excludedFiles.has(file));
