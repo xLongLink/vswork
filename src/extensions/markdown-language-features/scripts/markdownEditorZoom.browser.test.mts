@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { it, type TestContext } from 'node:test';
-import { fileURLToPath } from 'node:url';
-import esbuild from 'esbuild';
 import { chromium } from 'playwright';
 
 const content = Array.from({ length: 60 }, (_, i) => `Paragraph ${i}. ${'Some wrapping text. '.repeat(5)}`).join('\n\n');
@@ -18,10 +18,15 @@ async function openEditor(t: TestContext) {
 		richLinksEnabled: false, linkPresentationRules: [], taskProgressLabels: { title: 'Tasks', summary: '{0}/{1}', language: 'en' },
 	};
 	const secret = 'zoom-test';
-	const bundle = await esbuild.build({
-		stdin: {
-			resolveDir: fileURLToPath(new URL('..', import.meta.url)),
-			contents: `
+	const root = path.resolve(import.meta.dirname, '..');
+	const output = await mkdtemp(path.join(os.tmpdir(), 'markdown-zoom-'));
+	t.after(() => rm(output, { recursive: true, force: true }));
+	await Bun.$`bun ./esbuild.markdownEditor.mts --check-manifest --outputRoot ${output}`.cwd(root);
+	const entry = path.join(root, 'host.js');
+	const host = await Bun.build({
+		entrypoints: [entry], target: 'browser', format: 'iife',
+		files: {
+			[entry]: `
 				import { HubRpcConnection } from '@vscode/hubrpc';
 				import { WebEditorHost } from '@vscode/web-editors';
 				import { MarkdownEditorRpcTransport } from './src/preview/markdownEditorRpc';
@@ -52,12 +57,10 @@ async function openEditor(t: TestContext) {
 					getState: () => JSON.parse(sessionStorage.getItem('pane') ?? '{}'),
 					setState: state => sessionStorage.setItem('pane', JSON.stringify(state)),
 				});
-				import('./markdown-editor-src/editor');
 			`,
 		},
-		bundle: true, outfile: 'editor.js', write: false, format: 'iife', external: ['node:fs/promises'],
-		loader: { '.html': 'text', '.woff': 'empty', '.woff2': 'empty', '.ttf': 'empty' },
 	});
+	const hostScript = await host.outputs[0].text();
 	const browser = await chromium.launch();
 	t.after(() => browser.close());
 	const page = await browser.newPage({ viewport: { width: 720, height: 480 } });
@@ -73,14 +76,16 @@ async function openEditor(t: TestContext) {
 	};
 	await page.route('https://zoom.test/**', route => {
 		const pathname = new URL(route.request().url()).pathname;
-		const asset = pathname === '/' ? undefined : bundle.outputFiles.find(file => path.basename(file.path) === pathname.slice(1));
-		if (asset) {
-			return route.fulfill({ contentType: pathname.endsWith('.css') ? 'text/css' : 'text/javascript', body: asset.text });
+		if (pathname === '/host.js') {
+			return route.fulfill({ contentType: 'text/javascript', body: hostScript });
+		}
+		if (pathname !== '/') {
+			return route.fulfill({ path: path.join(output, 'markdown-editor-out', pathname) });
 		}
 		return route.fulfill({ contentType: 'text/html', body: `<!doctype html>
 			<meta name="vscode-markdown-editor-message-secret" content="${secret}">
 			<meta id="vscode-markdown-editor-initial-state" content="${encodeURIComponent(JSON.stringify(initialState))}">
-			<link rel="stylesheet" href="/editor.css"><div id="editor"></div><script src="/editor.js"></script>` });
+			<link rel="stylesheet" href="/editor.css"><div id="editor"></div><script src="/host.js"></script><script type="module" src="/editor.js"></script>` });
 	});
 	await page.goto('https://zoom.test/');
 	await waitForEditor();

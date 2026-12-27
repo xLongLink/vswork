@@ -4,9 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { readFile, realpath } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import esbuild from 'esbuild';
+import type { BunPlugin } from 'bun';
+
+function resolveExport(directory: string, name: string): string {
+	try {
+		const file = Bun.resolveSync(name, directory);
+		if (!file.startsWith(directory + sep)) {
+			throw new Error(`Resolved outside the selected Markdown editor package: ${file}`);
+		}
+		return file;
+	} catch (cause) {
+		throw new Error(`Could not resolve ${name} from ${directory}`, { cause });
+	}
+}
 
 export async function resolveMarkdownEditorPackage(): Promise<{ readonly directory?: string; readonly commandsUrl: string }> {
 	const override = process.env.VSCODE_MARKDOWN_EDITOR_PATH;
@@ -24,35 +36,15 @@ export async function resolveMarkdownEditorPackage(): Promise<{ readonly directo
 	if (!('exports' in manifest) || !manifest.exports || typeof manifest.exports !== 'object' || Array.isArray(manifest.exports)) {
 		throw new Error(`Markdown editor package must declare exports for package self-reference: ${directory}`);
 	}
-	let commands: esbuild.ResolveResult | undefined;
-	await esbuild.build({
-		stdin: { contents: '' }, write: false, logLevel: 'silent',
-		plugins: [{
-			name: 'resolve-markdown-editor-commands',
-			setup(build) {
-				build.onStart(async () => {
-					commands = await build.resolve('@vscode/markdown-editor/commands', { resolveDir: directory, kind: 'import-statement' });
-					return { errors: commands.errors, warnings: commands.warnings };
-				});
-			},
-		}],
-	});
-	if (!commands?.path) {
-		throw new Error(`Cannot resolve the Markdown editor commands export from ${directory}. Build the package first.`);
-	}
-	return { directory, commandsUrl: pathToFileURL(commands.path).href };
+	const commands = resolveExport(directory, '@vscode/markdown-editor/commands');
+	return { directory, commandsUrl: pathToFileURL(commands).href };
 }
 
-export function markdownEditorOverridePlugin(directory: string): esbuild.Plugin {
+export function markdownEditorOverridePlugin(directory: string): BunPlugin {
 	return {
 		name: 'markdown-editor-package-override',
 		setup(build) {
-			build.onResolve({ filter: /^@vscode\/markdown-editor(?:\/|$)/ }, args => {
-				if (args.resolveDir === directory) {
-					return;
-				}
-				return build.resolve(args.path, { resolveDir: directory, kind: args.kind });
-			});
+			build.onResolve({ filter: /^@vscode\/markdown-editor(?:\/|$)/ }, args => ({ path: resolveExport(directory, args.path) }));
 		},
 	};
 }

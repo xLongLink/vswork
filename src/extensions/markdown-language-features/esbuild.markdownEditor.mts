@@ -2,18 +2,17 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { stat } from 'node:fs/promises';
+import { cp, stat } from 'node:fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { run } from '../esbuild-webview-common.mts';
+import { buildWebview } from '../esbuild-webview-common.mts';
 import { markdownEditorOverridePlugin, resolveMarkdownEditorPackage } from './scripts/markdownEditorPackage.mts';
 
 const editorPackage = await resolveMarkdownEditorPackage();
 if (editorPackage.directory) {
 	console.log(`Markdown editor package override: ${editorPackage.directory}`);
 }
-const srcDir = path.join(import.meta.dirname, 'markdown-editor-src');
-const outDir = path.join(import.meta.dirname, 'markdown-editor-out');
+const fonts = fileURLToPath(new URL('fonts/', import.meta.resolve('katex/dist/katex.min.css')));
 const updatePackageJsonModuleUrl = new URL('./scripts/updateMarkdownEditorPackageJson.mts', import.meta.url);
 const updatePackageJsonModulePath = fileURLToPath(updatePackageJsonModuleUrl);
 const taskProgressBuildModuleUrl = new URL('./scripts/buildTaskProgressHtml.mts', import.meta.url);
@@ -22,15 +21,10 @@ const taskProgressBuildModulePath = fileURLToPath(taskProgressBuildModuleUrl);
 async function updateMarkdownEditorPackageJsonFile(): Promise<unknown> {
 	const version = (await stat(updatePackageJsonModulePath)).mtimeMs;
 	const module = await import(`${updatePackageJsonModuleUrl.href}?version=${version}`) as typeof import('./scripts/updateMarkdownEditorPackageJson.mts');
-	return module.updateMarkdownEditorManifestFiles('write');
+	return module.updateMarkdownEditorManifestFiles(process.argv.includes('--check-manifest') ? 'check' : 'write');
 }
 
-run({
-	entryPoints: [
-		path.join(srcDir, 'editor.ts'),
-	],
-	srcDir,
-	outdir: outDir,
+await buildWebview(import.meta.dirname, 'markdown-editor-src', 'markdown-editor-out', ['editor.ts'], {
 	additionalWatchPaths: [
 		editorPackage.directory ?? path.dirname(fileURLToPath(editorPackage.commandsUrl)),
 		path.dirname(fileURLToPath(import.meta.resolve('@vscode/web-editors'))),
@@ -40,31 +34,18 @@ run({
 		taskProgressBuildModulePath,
 	],
 	beforeBuild: updateMarkdownEditorPackageJsonFile,
-	additionalOptions: {
-		plugins: [...(editorPackage.directory ? [markdownEditorOverridePlugin(editorPackage.directory)] : []), {
-			name: 'task-progress-html',
-			setup(build) {
-				build.onLoad({ filter: /taskProgress\.html$/ }, async ({ path: htmlPath }) => {
-					const version = (await stat(taskProgressBuildModulePath)).mtimeMs;
-					const module = await import(`${taskProgressBuildModuleUrl.href}?version=${version}`) as typeof import('./scripts/buildTaskProgressHtml.mts');
-					const html = await module.buildTaskProgressHtml(path.dirname(htmlPath));
-					return { contents: `export default ${JSON.stringify(html)};`, loader: 'js' };
-				});
-			},
-		}],
-		splitting: true,
-		chunkNames: '[name]-[hash]',
-		// `@vscode/diff` has a Node-only code path that dynamically imports
-		// `node:fs/promises` (guarded by a `process.versions.node` check). It is
-		// dead code in the webview, so mark it external to avoid a resolve error.
-		external: ['node:fs/promises'],
-		loader: {
-			'.woff': 'file',
-			'.woff2': 'file',
-			'.ttf': 'file',
-			'.eot': 'file',
-			'.svg': 'file',
+	plugins: [...(editorPackage.directory ? [markdownEditorOverridePlugin(editorPackage.directory)] : []), {
+		name: 'task-progress-html',
+		setup(build) {
+			build.onLoad({ filter: /taskProgress\.html$/ }, async ({ path: htmlPath }) => {
+				const version = (await stat(taskProgressBuildModulePath)).mtimeMs;
+				const module = await import(`${taskProgressBuildModuleUrl.href}?version=${version}`) as typeof import('./scripts/buildTaskProgressHtml.mts');
+				return { contents: await module.buildTaskProgressHtml(path.dirname(htmlPath)), loader: 'text' };
+			});
 		},
-		assetNames: '[name]-[hash]',
-	},
-}, process.argv);
+	}],
+	splitting: true,
+	// The webview CSP requires font files, and @vscode/diff only imports fs in Node.
+	external: ['fonts/*', 'node:fs/promises'],
+	loader: { '.ttf': 'file', '.svg': 'file' },
+}, outdir => cp(fonts, path.join(outdir, 'fonts'), { recursive: true }));
