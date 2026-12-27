@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as ts from 'typescript';
-import lazy from 'lazy.js';
 import { through } from './streams.ts';
 import { BuildFile as File } from './buildFiles.ts';
 import sm from 'source-map';
@@ -94,8 +93,9 @@ const _nls = (() => {
 	function patchJavascript(patches: IPatch[], contents: string): string {
 		const model = new TextModel(contents);
 
-		// patch the localize calls
-		lazy(patches).reverse().each(p => model.apply(p.span, p.content));
+		for (const patch of patches) {
+			model.apply(patch.span, patch.content);
+		}
 
 		return model.toString();
 	}
@@ -106,7 +106,6 @@ const _nls = (() => {
 			sourceRoot: rsm.sourceRoot
 		});
 
-		patches = patches.reverse();
 		let currentLine = -1;
 		let currentLineDiff = 0;
 		let source: string | null = null;
@@ -152,49 +151,27 @@ const _nls = (() => {
 			return { javascript, sourcemap };
 		}
 
-		const nlsKeys = localizeCalls.map(lc => parseLocalizeKeyOrValue(lc.key)).concat(localize2Calls.map(lc => parseLocalizeKeyOrValue(lc.key)));
-		const nlsMessages = localizeCalls.map(lc => parseLocalizeKeyOrValue(lc.value) as string).concat(localize2Calls.map(lc => parseLocalizeKeyOrValue(lc.value) as string));
+		const calls = localizeCalls.concat(localize2Calls);
+		const nlsKeys = calls.map(lc => parseLocalizeKeyOrValue(lc.key));
+		const nlsMessages = calls.map(lc => parseLocalizeKeyOrValue(lc.value) as string);
 		const smc = new sm.SourceMapConsumer(sourcemap);
 		const positionFrom = mappedPositionFrom.bind(null, sourcemap.sources[0]);
 
 		// build patches
-		const toPatch = (c: { range: ISpan; content: string }): IPatch => {
-			const start = lcFrom(smc.generatedPositionFor(positionFrom(c.range.start)));
-			const end = lcFrom(smc.generatedPositionFor(positionFrom(c.range.end)));
-			return { span: { start, end }, content: c.content };
+		const toPatch = (range: ISpan, content: string): IPatch => {
+			const start = lcFrom(smc.generatedPositionFor(positionFrom(range.start)));
+			const end = lcFrom(smc.generatedPositionFor(positionFrom(range.end)));
+			return { span: { start, end }, content };
 		};
 
-		const localizePatches = lazy(localizeCalls)
-			.map(lc => (
-				options.preserveEnglish ? [
-					{ range: lc.keySpan, content: `${allNLSMessagesIndex++}` } 	// localize('key', "message") => localize(<index>, "message")
-				] : [
-					{ range: lc.keySpan, content: `${allNLSMessagesIndex++}` }, // localize('key', "message") => localize(<index>, null)
-					{ range: lc.valueSpan, content: 'null' }
-				]))
-			.flatten()
-			.map(toPatch);
-
-		const localize2Patches = lazy(localize2Calls)
-			.map(lc => (
-				{ range: lc.keySpan, content: `${allNLSMessagesIndex++}` } // localize2('key', "message") => localize(<index>, "message")
-			))
-			.map(toPatch);
-
-		// Sort patches by their start position
-		const patches = localizePatches.concat(localize2Patches).toArray().sort((a, b) => {
-			if (a.span.start.line < b.span.start.line) {
-				return -1;
-			} else if (a.span.start.line > b.span.start.line) {
-				return 1;
-			} else if (a.span.start.character < b.span.start.character) {
-				return -1;
-			} else if (a.span.start.character > b.span.start.character) {
-				return 1;
-			} else {
-				return 0;
+		const patches = calls.map(call => toPatch(call.keySpan, String(allNLSMessagesIndex++)));
+		if (!options.preserveEnglish) {
+			for (const call of localizeCalls) {
+				patches.push(toPatch(call.valueSpan, 'null'));
 			}
-		});
+		}
+		// Apply edits from the end, then pop them in source-map order.
+		patches.sort((a, b) => b.span.start.line - a.span.start.line || b.span.start.character - a.span.start.character);
 
 		javascript = patchJavascript(patches, javascript);
 
