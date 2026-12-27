@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { $, SHA256, spawn } from 'bun';
-import esbuild from 'esbuild/package.json' with { type: 'json' };
 import * as fs from 'fs';
 import * as path from 'path';
 import { parseArgs } from 'node:util';
@@ -428,7 +427,6 @@ function readEnvironment(): string {
 		`platform=${process.platform}`,
 		`arch=${process.arch}`,
 		`bun=${Bun.version}`,
-		`esbuild=${esbuild.version}`,
 	].join(';');
 }
 

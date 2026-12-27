@@ -15,7 +15,6 @@ import { copyCodicons } from '../lib/prepareClient.ts';
 import { readTsConfig } from '../lib/tsconfigUtils.ts';
 import { runTypeScript } from '../lib/typescript.ts';
 import { watchBuild } from '../lib/watchBuild.ts';
-import { mapWithConcurrency } from '../client/transpile.ts';
 
 const lifecycle = new BuildLifecycle(
 	() => log('Starting compilation'),
@@ -25,12 +24,27 @@ const lifecycle = new BuildLifecycle(
 const typescript = /\.[cm]?ts$/;
 type BuildMode = 'transpile' | 'compile' | 'watch';
 
+function hasDynamicImport(file: string): boolean {
+	const source = ts.sys.readFile(file);
+	if (!source || !/\bimport\s*(?:\(|\/)/.test(source)) {
+		return false;
+	}
+	function visit(node: ts.Node): boolean | undefined {
+		return ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword || ts.forEachChild(node, visit);
+	}
+	return !!visit(ts.createSourceFile(file, source, ts.ScriptTarget.Latest));
+}
+
 function bundleFormat(options: ts.CompilerOptions, files: string[]) {
 	if (options.declaration || options.composite || !files.every(file => file.endsWith('.ts'))) {
 		return undefined;
 	}
 	if (options.module === ts.ModuleKind.ESNext) {
 		return 'esm';
+	}
+	if (options.module === ts.ModuleKind.CommonJS) {
+		// Classic CommonJS needs TypeScript to lower dynamic imports to lazy require calls.
+		return files.some(hasDynamicImport) ? undefined : 'cjs';
 	}
 	if (options.module !== ts.ModuleKind.Node16 && options.module !== ts.ModuleKind.NodeNext) {
 		return undefined;
@@ -42,9 +56,9 @@ function bundleFormat(options: ts.CompilerOptions, files: string[]) {
 	return formats.has(ts.ModuleKind.CommonJS) ? 'cjs' : formats.has(ts.ModuleKind.ESNext) ? 'esm' : undefined;
 }
 
-async function emit(config: ts.ParsedCommandLine, project: string, source: string, out: string, mode: BuildMode) {
+async function emit(config: ts.ParsedCommandLine, project: string, out: string, mode: BuildMode) {
 	const check = mode !== 'transpile';
-	if (mode === 'watch' && config.options.module !== ts.ModuleKind.CommonJS) {
+	if (mode === 'watch') {
 		config = readTsConfig(project);
 	}
 	const files = config.fileNames.filter(file => typescript.test(file) && !/\.d\.[cm]?ts$/.test(file) && !file.includes('/node_modules/'));
@@ -72,19 +86,7 @@ async function emit(config: ts.ParsedCommandLine, project: string, source: strin
 		}
 		return;
 	}
-	if (check) {
-		return runTypeScript(project, 'extensions', { emit: true });
-	}
-	const { createTransform } = await import('../lib/tsb/esbuild.ts');
-	const transform = createTransform(config.options);
-	config.options.configFilePath = project;
-	await mapWithConcurrency(files, 8, async file => {
-		const [output] = ts.getOutputFileNames(config, file, true);
-		const destination = config.options.outDir ? output : path.join(out, path.relative(source, output));
-		const result = await transform(path.normalize(file), await fs.readFile(file));
-		await fs.mkdir(path.dirname(destination), { recursive: true });
-		await fs.writeFile(destination, result.code);
-	});
+	return runTypeScript(project, 'extensions', { emit: check ? 'compile' : 'transpile', outDir: out });
 }
 
 export async function buildExtension(project: string, mode: BuildMode): Promise<void> {
@@ -102,7 +104,7 @@ export async function buildExtension(project: string, mode: BuildMode): Promise<
 	});
 	if (mode !== 'watch') {
 		await resources();
-		return emit(config, project, source, out, mode);
+		return emit(config, project, out, mode);
 	}
 
 	return watchBuild(source, async changes => {
@@ -124,7 +126,7 @@ export async function buildExtension(project: string, mode: BuildMode): Promise<
 					await fs.copyFile(file, target);
 				}
 			}
-			await emit(config, project, source, out, mode);
+			await emit(config, project, out, mode);
 			finish();
 		} catch (error) {
 			finish(true);
