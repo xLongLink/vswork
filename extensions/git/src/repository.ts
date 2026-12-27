@@ -3009,7 +3009,10 @@ export class Repository implements Disposable {
 			if (this.HEAD?.name !== HEAD?.name ||
 				this.HEAD?.commit !== HEAD?.commit ||
 				this.HEAD?.ahead !== HEAD?.ahead ||
-				this.HEAD?.upstream !== HEAD?.upstream) {
+				this.HEAD?.upstream?.remote !== HEAD?.upstream?.remote ||
+				this.HEAD?.upstream?.name !== HEAD?.upstream?.name ||
+				this.HEAD?.upstream?.commit !== HEAD?.upstream?.commit ||
+				(HEAD?.upstream && !HEAD.upstream.commit)) {
 				this.unpublishedCommits = undefined;
 			}
 
