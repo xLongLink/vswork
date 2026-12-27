@@ -181,7 +181,7 @@ async function selectExtensionEntries(source: string, ids: readonly string[]): P
 export async function syncExtensions(source: string, destination: string, selection: ExtensionSelection, previousFolders: readonly string[] | undefined): Promise<string[]> {
 	await fs.mkdir(destination, { recursive: true });
 	const sourceEntries = await fs.readdir(source, { withFileTypes: true }).catch(() => []);
-	const sourceFolders = sourceEntries.filter(entry => entry.isDirectory()).map(entry => entry.name);
+	const sourceFolders = sourceEntries.filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
 	const topLevelFiles = sourceEntries.filter(entry => entry.isFile() && (selection.kind === 'all' || entry.name !== 'extensions.json')).map(entry => entry.name);
 
 	let wantedFolders = sourceFolders;

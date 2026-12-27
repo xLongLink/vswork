@@ -4,32 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { serve } from './server.mts';
-import cp from 'node:child_process';
+import { $ } from 'bun';
 
 const PORT = 8563;
 
 const server = await serve(import.meta.dirname, PORT);
 try {
-	await runTest('chromium');
-	await runTest('firefox');
+	for (const browser of ['chromium', 'firefox']) {
+		await $`BROWSER=${browser} bun run --bun mocha ./*.test.ts --headless`;
+	}
 } finally {
 	server.close();
 	server.closeAllConnections();
-}
-
-function runTest(browser: string) {
-	return new Promise<void>((resolve, reject) => {
-		const proc = cp.spawn(process.execPath, ['../../node_modules/mocha/bin/mocha', 'out/*.test.js', '--headless'], {
-			env: { BROWSER: browser, ...process.env },
-			stdio: 'inherit'
-		});
-		proc.on('error', reject);
-		proc.on('exit', (code) => {
-			if (code === 0) {
-				resolve();
-			} else {
-				reject(code);
-			}
-		});
-	});
 }

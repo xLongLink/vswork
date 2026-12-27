@@ -5,10 +5,10 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "compile": "bun run tsc",
-    "bundle-webpack": "webpack --config ./webpack.config.mts --bail",
-    "esm-check": "node esm-check/esm-check.mts",
-    "test": "node runner.mts"
+    "compile": "bun run --bun tsc",
+    "bundle-webpack": "bun run --bun webpack --config ./webpack.config.mts --bail",
+    "esm-check": "bun esm-check/esm-check.mts",
+    "test": "bun runner.mts"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",

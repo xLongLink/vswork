@@ -6,9 +6,9 @@
   "main": "./out/index.js",
   "private": true,
   "scripts": {
-    "compile": "bun run --cwd ../automation compile && bun run tsc",
+    "compile": "bun run --cwd ../automation compile && bun run --bun tsc",
     "watch-automation": "cd ../automation && bun run watch",
-    "watch-scenario": "bun run tsc --watch --preserveWatchOutput",
+    "watch-scenario": "bun run --bun tsc --watch --preserveWatchOutput",
     "watch": "bun run --parallel watch-automation watch-scenario"
   },
   "dependencies": {
