@@ -5,7 +5,6 @@
 
 import assert from 'assert';
 import * as crypto from 'crypto';
-import * as esbuild from 'esbuild';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -48,19 +47,29 @@ suite('standalone preloads', () => {
 			{ mode: 'CDN with trailing slash', baseUrl: `${sourceMapBaseUrl}/` },
 		]) {
 			test(`links original sources for all preloads (minify: ${minify}, ${mode})`, async t => {
-				const outDir = path.join(await temporaryDirectory(t), 'out');
+				const root = await temporaryDirectory(t);
+				const outDir = path.join(root, 'out');
 				await compileStandaloneFiles(srcDir, outDir, 'desktop', minify, baseUrl);
+				const localDir = path.join(root, 'local');
+				if (baseUrl !== undefined) {
+					await compileStandaloneFiles(srcDir, localDir, 'desktop', minify);
+				}
 
 				assert.deepStrictEqual(await outputFiles(outDir), javascriptFiles.flatMap(file => [file, `${file}.map`]).sort());
 				const results = await Promise.all(preloads.map(async ({ file, markers }) => {
 					const entryPath = path.join(srcDir, file);
 					const outPath = path.join(outDir, file.replace(/\.ts$/, '.js'));
-					const [source, output, mapText, baseline] = await Promise.all([
+					const [source, output, mapText] = await Promise.all([
 						fs.promises.readFile(entryPath, 'utf8'),
 						fs.promises.readFile(outPath, 'utf8'),
 						fs.promises.readFile(`${outPath}.map`, 'utf8'),
-						compileBaseline(entryPath, outPath, minify),
 					]);
+					if (baseUrl !== undefined) {
+						const localPath = path.join(localDir, path.relative(outDir, outPath));
+						const local = await fs.promises.readFile(localPath, 'utf8');
+						assert.strictEqual(output.replace(/^\/\/# sourceMappingURL=.+$/m, ''), local.replace(/^\/\/# sourceMappingURL=.+$/m, ''));
+						assert.strictEqual(mapText, await fs.promises.readFile(`${localPath}.map`, 'utf8'));
+					}
 					const map: RawSourceMap = JSON.parse(mapText);
 					const consumer = new SourceMapConsumer(map);
 					const sourcePath = path.relative(path.dirname(outPath), entryPath).replaceAll('\\', '/');
@@ -76,8 +85,6 @@ suite('standalone preloads', () => {
 							comments: output.match(/^\/\/# sourceMappingURL=.+$/gm),
 							sources: map.sources,
 							embedsOriginalSource: map.sourcesContent?.length === 1 && map.sourcesContent[0] === source,
-							unchangedJavaScript: output === baseline.code.replace(/^\/\/# sourceMappingURL=.+$/m, expectedComment),
-							unchangedMappings: map.mappings === baseline.map.mappings,
 							header: consumer.originalPositionFor({ line: 1, column: 0 }),
 							positions: markers.map(marker => {
 								const { source, line, column } = consumer.originalPositionFor(positionOf(output, marker));
@@ -89,8 +96,6 @@ suite('standalone preloads', () => {
 							comments: [expectedComment],
 							sources: [sourcePath],
 							embedsOriginalSource: true,
-							unchangedJavaScript: true,
-							unchangedMappings: true,
 							header: { source: null, line: null, column: null, name: null },
 							positions: markers.map(marker => ({ marker, source: sourcePath, ...positionOf(source, marker) })),
 						},
@@ -187,7 +192,7 @@ suite('standalone preloads', () => {
 		const root = await temporaryDirectory(t);
 		await assert.rejects(
 			compileStandaloneFiles(path.join(root, 'missing-src'), path.join(root, 'out'), 'desktop', true),
-			/Build failed/,
+			/missing-src/,
 		);
 	});
 });
@@ -214,31 +219,4 @@ function positionOf(source: string, token: string): { line: number; column: numb
 
 function checksum(contents: Buffer): string {
 	return crypto.createHash('sha256').update(contents).digest('base64').replace(/=+$/, '');
-}
-
-async function compileBaseline(entryPath: string, outPath: string, minify: boolean) {
-	// Original standalone options: only map publication is allowed to change JavaScript bytes.
-	const result = await esbuild.build({
-		entryPoints: [entryPath],
-		outfile: outPath,
-		bundle: false,
-		format: 'cjs',
-		platform: 'node',
-		target: ['es2024'],
-		sourcemap: 'linked',
-		sourcesContent: false,
-		minify,
-		banner: {
-			js: `/*!--------------------------------------------------------
- * Copyright (C) Microsoft Corporation. All rights reserved.
- *--------------------------------------------------------*/`,
-		},
-		write: false,
-		logLevel: 'warning',
-	});
-	const javascript = result.outputFiles.find(file => file.path === outPath);
-	const sourceMap = result.outputFiles.find(file => file.path === `${outPath}.map`);
-	assert.ok(javascript && sourceMap);
-	const map: RawSourceMap = JSON.parse(sourceMap.text);
-	return { code: javascript.text, map };
 }

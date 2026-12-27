@@ -3,8 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as esbuild from 'esbuild';
-import * as fs from 'fs';
+import { build, write } from 'bun';
 import * as path from 'path';
 import type { BuildTarget } from './resources.ts';
 import { rewriteSourceMappingURL } from './source-map-url.ts';
@@ -29,32 +28,24 @@ export async function compileStandaloneFiles(srcDir: string, outDir: string, tar
  * Copyright (C) Microsoft Corporation. All rights reserved.
  *--------------------------------------------------------*/`;
 
-	await Promise.all(desktopStandaloneFiles.map(async file => {
-		const entryPath = path.resolve(srcDir, file);
-		const outPath = path.resolve(outDir, file.replace(/\.ts$/, '.js'));
-
-		const result = await esbuild.build({
-			entryPoints: [entryPath],
-			outfile: outPath,
-			bundle: false,
-			format: 'cjs',
-			platform: 'node',
-			target: ['es2024'],
-			sourcemap: 'linked',
-			sourcesContent: true,
-			minify,
-			banner: { js: banner },
-			write: false,
-			logLevel: 'warning',
-		});
-
-		await fs.promises.mkdir(path.dirname(outPath), { recursive: true });
-		for (const output of result.outputFiles) {
-			await fs.promises.writeFile(output.path, output.path === outPath
-				? rewriteSourceMappingURL(output.text, path.relative(outDir, output.path), sourceMapBaseUrl?.replace(/\/$/, ''))
-				: output.contents);
-		}
-	}));
+	const { outputs } = await build({
+		entrypoints: desktopStandaloneFiles.map(file => path.resolve(srcDir, file)),
+		root: srcDir,
+		outdir: outDir,
+		external: ['*'],
+		format: 'cjs',
+		target: 'node',
+		sourcemap: 'linked',
+		minify,
+		banner,
+	});
+	if (sourceMapBaseUrl) {
+		// Bun's publicPath also changes the debug ID. Keep it stable across CDN mirrors.
+		const baseUrl = sourceMapBaseUrl.replace(/\/$/, '');
+		await Promise.all(outputs.filter(output => output.path.endsWith('.js')).map(async output =>
+			write(output.path, rewriteSourceMappingURL(await output.text(), path.relative(outDir, output.path), baseUrl))
+		));
+	}
 
 	console.log(`[standalone] Done`);
 }
