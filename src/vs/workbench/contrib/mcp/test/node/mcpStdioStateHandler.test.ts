@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { spawn } from 'child_process';
+import { once } from 'events';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import * as assert from 'assert';
 import { McpStdioStateHandler } from '../../node/mcpStdioStateHandler.js';
@@ -19,7 +20,7 @@ suite('McpStdioStateHandler', () => {
 
 	function run(code: string) {
 		const logService = store.add(new NullLogService());
-		const child = spawn('node', ['-e', code], {
+		const child = spawn(process.execPath, ['-e', code], {
 			stdio: 'pipe',
 			env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }
 		});
@@ -27,9 +28,6 @@ suite('McpStdioStateHandler', () => {
 		return {
 			child,
 			handler: store.add(new McpStdioStateHandler(child, message => logService.debug(message), GRACE_TIME)),
-			processId: new Promise<number>(resolve => {
-				child.on('spawn', () => resolve(child.pid!));
-			}),
 			output: new Promise<string>((resolve, reject) => {
 				let output = '';
 				child.stderr.setEncoding('utf-8').on('data', data => {
@@ -84,23 +82,25 @@ suite('McpStdioStateHandler', () => {
 	test('sigkill after grace', async function () {
 		this.timeout(GRACE_TIME * 10);
 
-		const { handler, output } = run(`
+		const { child, handler, output } = run(`
 			setInterval(() => {}, 1000);
 			process.stdin.on('end', () => process.stdout.write('stdin ended\\n'));
 			process.stdin.resume();
 			process.on('SIGTERM', () => {
 				process.stdout.write('SIGTERM received');
 			});
+			process.stdout.write('ready\\n');
 		`);
 
+		await Promise.race([once(child.stdout, 'data'), output]);
 		const before = Date.now();
 		handler.stop();
 		const result = await output;
 		const delay = Date.now() - before;
 		if (!isWindows) {
-			assert.strictEqual(result.trim(), 'stdin ended\nSIGTERM received');
+			assert.strictEqual(result.trim(), 'ready\nstdin ended\nSIGTERM received');
 		} else {
-			assert.strictEqual(result.trim(), 'stdin ended');
+			assert.strictEqual(result.trim(), 'ready\nstdin ended');
 		}
 		assert.ok(delay >= GRACE_TIME * 2, `Expected at least ${GRACE_TIME * 2}ms delay, got ${delay}ms`);
 	});

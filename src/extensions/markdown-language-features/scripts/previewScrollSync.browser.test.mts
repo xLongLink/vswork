@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 // Runs the Markdown preview with the Mermaid extension's markdown-it plugin and preview script, the way a preview of a
-// document with a diagram does. Run with `node --test scripts/previewScrollSync.browser.test.mts` from this
+// document with a diagram does. Run with `bun test --timeout 60000 ./scripts/previewScrollSync.browser.test.mts` from this
 // extension's directory.
 
 import assert from 'node:assert/strict';

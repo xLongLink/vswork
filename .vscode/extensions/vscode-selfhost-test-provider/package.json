@@ -74,7 +74,7 @@
   "scripts": {
     "compile": "bun run --cwd ../../.. task compile-extension:vscode-selfhost-test-provider",
     "watch": "bun run --cwd ../../.. task watch-extension:vscode-selfhost-test-provider",
-    "test": "bun run mocha --ui tdd 'out/*.test.js'"
+    "test": "bun run --bun mocha --ui tdd 'out/*.test.js'"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.6",

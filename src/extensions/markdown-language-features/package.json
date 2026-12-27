@@ -2292,6 +2292,7 @@
     "watch-markdown-editor": "bun ./esbuild.markdownEditor.mts --watch",
     "update-markdown-editor-package-json": "bun ./scripts/updateMarkdownEditorPackageJson.mts --write",
     "check-markdown-editor-package-json": "bun ./scripts/updateMarkdownEditorPackageJson.mts --check",
+    "test-scripts": "bun test --timeout 60000 ./scripts/",
     "test-markdown-editor-package-json": "bun test ./scripts/updateMarkdownEditorPackageJson.test.mts",
     "test-editor-title": "bun test ./scripts/editorTitle.test.mts",
     "test-markdown-editor-clipboard": "bun test ./scripts/clipboardMedia.test.mts ./scripts/markdownEditorMediaTransfer.test.mts",

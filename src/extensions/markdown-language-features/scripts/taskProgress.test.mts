@@ -4,8 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'node:assert/strict';
-import { registerHooks } from 'node:module';
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'bun:test';
 import { fileURLToPath } from 'node:url';
 import { EditorModel, ListItemAstNode, StringValue, type AstNode } from '@vscode/markdown-editor';
 import { isTaskProgressMessage } from '../markdown-editor-src/taskProgress/taskProgressProtocol.ts';
@@ -15,23 +14,8 @@ const labels = { title: 'Task Progress', summary: '{0} of {1} tasks completed', 
 const fence = '```widget:task-progress\n```\n';
 const taskProgressDir = new URL('../markdown-editor-src/taskProgress/', import.meta.url);
 const html = await buildTaskProgressHtml(fileURLToPath(taskProgressDir));
-const { countTasks, createTaskProgressProvider, isTaskProgressLabels } = await loadTaskProgressProvider();
-
-async function loadTaskProgressProvider() {
-	const htmlUrl = new URL('taskProgress.html', taskProgressDir).href;
-	const hooks = registerHooks({
-		load(url, context, nextLoad) {
-			return url === htmlUrl
-				? { format: 'module', source: `export default ${JSON.stringify(html)};`, shortCircuit: true }
-				: nextLoad(url, context);
-		},
-	});
-	try {
-		return await import('../markdown-editor-src/taskProgress/taskProgressProvider.ts');
-	} finally {
-		hooks.deregister();
-	}
-}
+mock.module('../markdown-editor-src/taskProgress/taskProgress.html', () => ({ default: html }));
+const { countTasks, createTaskProgressProvider, isTaskProgressLabels } = await import('../markdown-editor-src/taskProgress/taskProgressProvider.ts');
 
 function setSource(model: EditorModel, source: string): void {
 	model.replaceSourceText(new StringValue(source));
