@@ -19,6 +19,21 @@ const start = '{"type":"vscode.build","version":1,"event":"start"}';
 const success = '{"type":"vscode.build","version":1,"event":"finish","success":true}';
 const failure = '{"type":"vscode.build","version":1,"event":"finish","success":false}';
 
+test('packaged extensions can parse JSONC without loading relative dependencies at runtime', async t => {
+	const buildDir = join(import.meta.dirname, '../../.build');
+	await mkdir(buildDir, { recursive: true });
+	const root = await mkdtemp(join(buildDir, 'jsonc-bundle-'));
+	t.after(() => rm(root, { recursive: true, force: true }));
+	const entry = join(root, 'entry.ts');
+	await writeFile(entry, `import { parse } from 'jsonc-parser'; export const result = parse('/* config */ {"value":42}');`);
+	const { run } = await import('./esbuild-extension-common.mts');
+	for (const platform of ['node', 'browser'] as const) {
+		const outdir = join(root, platform);
+		await run({ platform, srcDir: root, outdir, entryPoints: { extension: entry } }, []);
+		assert.deepStrictEqual(require(join(outdir, 'extension.js')).result, { value: 42 });
+	}
+});
+
 test('a missing namespace export fails the webview build without replacing the last good bundle', async t => {
 	const root = await mkdtemp(join(tmpdir(), 'webview-test-'));
 	t.after(() => rm(root, { recursive: true, force: true }));

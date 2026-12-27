@@ -60,9 +60,13 @@ run({
 	srcDir,
 	outdir: outDir,
 	additionalOptions: {
-		external: ['vscode', 'electron', './msal-node-runtime'],
-		alias: {
-			'keytar': path.resolve(import.meta.dirname, 'packageMocks', 'keytar', 'index.js'),
-		},
+		external: ['vscode', 'electron'],
+		plugins: [{
+			name: 'native-modules',
+			setup(build) {
+				build.onResolve({ filter: /^\.\/msal-node-runtime$/ }, args => ({ path: args.path, external: true }));
+				build.onResolve({ filter: /^keytar$/ }, () => ({ path: path.resolve(import.meta.dirname, 'packageMocks', 'keytar', 'index.js') }));
+			},
+		}],
 	},
 }, process.argv, copyNativeMsalFiles);

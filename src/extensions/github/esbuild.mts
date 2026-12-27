@@ -16,10 +16,4 @@ run({
 	},
 	srcDir,
 	outdir: outDir,
-	additionalOptions: {
-		banner: {
-			// CommonJS dependencies need this shim in the ESM bundle.
-			js: `import { createRequire } from 'module'; const require = createRequire(import.meta.url);`,
-		},
-	},
 }, process.argv);

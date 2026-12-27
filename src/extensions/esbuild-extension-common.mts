@@ -5,7 +5,8 @@
 /**
  * @fileoverview Common build script for extensions.
  */
-import esbuild from 'esbuild';
+import type { BuildConfig } from 'bun';
+import path from 'node:path';
 import { runBuild, type RunConfig } from './esbuild-common.mts';
 
 interface ExtensionRunConfig extends RunConfig {
@@ -13,29 +14,38 @@ interface ExtensionRunConfig extends RunConfig {
 	readonly format?: 'cjs' | 'esm';
 }
 
-function resolveBaseOptions(config: ExtensionRunConfig): esbuild.BuildOptions {
-	const options: esbuild.BuildOptions = {
-		platform: config.platform,
-		bundle: true,
+function resolveBaseOptions(config: ExtensionRunConfig): Omit<BuildConfig, 'entrypoints'> {
+	const options: Omit<BuildConfig, 'entrypoints'> = {
+		target: config.platform,
 		minify: true,
-		treeShaking: true,
-		sourcemap: true,
-		target: ['es2024'],
+		sourcemap: 'linked',
 		external: ['vscode', '@vscode/internal-github'],
 		format: config.format ?? 'cjs',
-		logOverride: {
-			'import-is-undefined': 'error',
-		},
+		banner: config.format === 'esm' ? undefined : `'use strict';`,
+		plugins: [{
+			name: 'extension-dependencies',
+			setup(build) {
+				// The UMD entry passes require through a factory, hiding its relative imports.
+				build.onResolve({ filter: /^jsonc-parser$/ }, args => {
+					const entry = Bun.resolveSync(args.path, path.dirname(args.importer));
+					return { path: entry.replace(/[/\\]umd[/\\]main\.js$/, `${path.sep}esm${path.sep}main.js`) };
+				});
+				if (config.platform === 'browser') {
+					build.onResolve({ filter: /^path$/ }, () => ({ path: require.resolve('path-browserify') }));
+				}
+			},
+		}],
 	};
 
 	if (config.platform === 'node') {
-		options.mainFields = ['module', 'main'];
-	} else if (config.platform === 'browser') {
-		options.mainFields = ['browser', 'module', 'main'];
-		options.alias = {
-			'path': 'path-browserify',
-		};
+		options.define = config.format === 'esm'
+			? { __dirname: 'import.meta.dirname', __filename: 'import.meta.filename' }
+			: { __dirname: 'module.path', __filename: 'module.filename' };
+	} else {
 		options.define = {
+			__dirname: 'globalThis.__dirname',
+			__filename: 'globalThis.__filename',
+			'import.meta.url': 'self.location.href',
 			'process.platform': JSON.stringify('web'),
 			'process.env': JSON.stringify({}),
 			'process.env.BROWSER_ENV': JSON.stringify('true'),

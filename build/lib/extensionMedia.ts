@@ -25,7 +25,7 @@ export async function buildWebExtensions(watch: boolean) {
 		.sort().map(file => ({ script: path.join(extensionsPath, file) }));
 	const roots = scripts.flatMap(({ script }) => getBuildRootsForExtension(path.dirname(script)));
 	await Promise.all([
-		esbuildExtensions('packaging web extension (esbuild)', watch, scripts),
+		bundleExtensions('packaging web extension', watch, scripts),
 		...roots.map(dir => runTypeScript(path.join(dir, 'tsconfig.browser.json'), 'typechecking extension'))
 	]);
 }
@@ -37,7 +37,7 @@ if (import.meta.main) {
 	});
 }
 
-export async function esbuildExtensions(taskName: string, isWatch: boolean, scripts: { script: string; outputRoot?: string; cwd?: string }[]): Promise<void> {
+export async function bundleExtensions(taskName: string, isWatch: boolean, scripts: { script: string; outputRoot?: string; cwd?: string }[]): Promise<void> {
 	let slowest = '';
 	let elapsed = -1;
 	const tasks = scripts.map(async ({ script, outputRoot, cwd }) => {
@@ -73,8 +73,7 @@ export async function esbuildExtensions(taskName: string, isWatch: boolean, scri
 }
 
 
-// Additional projects to run esbuild on. These typically build code for webviews
-const esbuildMediaScripts: { script: string; tsconfig: string }[] = [
+const mediaScripts: { script: string; tsconfig: string }[] = [
 	{ script: 'ipynb/esbuild.notebook.mts', tsconfig: 'ipynb/notebook-src/tsconfig.json' },
 	{ script: 'markdown-language-features/esbuild.notebook.mts', tsconfig: 'markdown-language-features/notebook/tsconfig.json' },
 	{ script: 'markdown-language-features/esbuild.webview.mts', tsconfig: 'markdown-language-features/preview-src/tsconfig.json' },
@@ -87,12 +86,12 @@ const esbuildMediaScripts: { script: string; tsconfig: string }[] = [
 ];
 
 export function buildExtensionMedia(isWatch: boolean, outputRoot?: string): Promise<void> {
-	const esbuildTask = esbuildExtensions('extension media', isWatch, esbuildMediaScripts.map(({ script }) => ({
+	const bundleTask = bundleExtensions('extension media', isWatch, mediaScripts.map(({ script }) => ({
 		script: path.join(extensionsPath, script),
 		outputRoot: outputRoot ? path.join(root, outputRoot, path.dirname(script)) : undefined
 	})));
 
-	const typeCheckTasks = esbuildMediaScripts.map(({ tsconfig }) => {
+	const typeCheckTasks = mediaScripts.map(({ tsconfig }) => {
 		const tsconfigPath = path.join(extensionsPath, tsconfig);
 		const check = () => runTypeScript(tsconfigPath, 'typechecking extension media', { quiet: !isWatch });
 		if (!isWatch) {
@@ -103,5 +102,5 @@ export function buildExtensionMedia(isWatch: boolean, outputRoot?: string): Prom
 		}
 	});
 
-	return Promise.all([esbuildTask, ...typeCheckTasks]).then(() => undefined);
+	return Promise.all([bundleTask, ...typeCheckTasks]).then(() => undefined);
 }
