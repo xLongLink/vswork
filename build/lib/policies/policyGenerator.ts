@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import minimist from 'minimist';
 import * as fs from 'fs';
 import path from 'path';
 import { type CategoryDto, type ExportedPolicyDataDto } from './policyDto.ts';
@@ -214,25 +213,22 @@ async function linuxMain(policies: Policy[]) {
 }
 
 async function main() {
-	const args = minimist(process.argv.slice(2));
-	if (args._.length !== 2) {
-		console.error(`Usage: node build/lib/policies <policy-data-file> <darwin|win32|linux>`);
+	const args = process.argv.slice(2);
+	const [policyDataFile, platform] = args;
+	if (args.length !== 2 || !['darwin', 'win32', 'linux'].includes(platform)) {
+		console.error('Usage: bun build/lib/policies/policyGenerator.ts <policy-data-file> <darwin|win32|linux>');
 		process.exit(1);
 	}
 
-	const policyDataFile = args._[0];
-	const platform = args._[1];
-	const [policies, translations] = await Promise.all([parsePolicies(policyDataFile), getTranslations()]);
+	if (platform === 'linux') {
+		return linuxMain(await parsePolicies(policyDataFile));
+	}
 
+	const [policies, translations] = await Promise.all([parsePolicies(policyDataFile), getTranslations()]);
 	if (platform === 'darwin') {
 		await darwinMain(policies, translations);
-	} else if (platform === 'win32') {
-		await windowsMain(policies, translations);
-	} else if (platform === 'linux') {
-		await linuxMain(policies);
 	} else {
-		console.error(`Usage: node build/lib/policies <policy-data-file> <darwin|win32|linux>`);
-		process.exit(1);
+		await windowsMain(policies, translations);
 	}
 }
 
