@@ -358,11 +358,12 @@ suite('DiskFileSystemProvider', function () {
 		const idleReader = await promises.open(fifoPath, constants.O_RDONLY | constants.O_NONBLOCK);
 		try {
 			const reader = spawn('cat', [fifoPath]);
+			const closed = once(reader, 'close');
 			const chunks: Buffer[] = [];
 			reader.stdout.on('data', chunk => chunks.push(chunk));
 
 			await provider.writeFile(URI.file(fifoPath), VSBuffer.fromString(content).buffer, { create: false, overwrite: true, unlock: false, atomic: false });
-			await once(reader, 'close');
+			await closed;
 
 			assert.strictEqual(Buffer.concat(chunks).toString(), content);
 		} finally {

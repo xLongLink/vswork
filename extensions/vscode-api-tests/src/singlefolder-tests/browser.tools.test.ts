@@ -21,6 +21,12 @@ function extractTextContent(result: vscode.LanguageModelToolResult): string {
 
 (vscode.env.uiKind === vscode.UIKind.Web ? suite.skip : suite)('chat - browser tools', () => {
 
+	suiteSetup(function () {
+		if (!vscode.workspace.getConfiguration('chat.tools.global').has('autoApprove')) {
+			this.skip();
+		}
+	});
+
 	let clearNotificationsInterval: ReturnType<typeof setInterval> | undefined;
 
 	setup(async () => {
