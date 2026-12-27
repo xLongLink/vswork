@@ -212,7 +212,7 @@ jobs:
           xvfb-run -a ./scripts/test-integration.sh --only-extension-host-tests
 
   desktop:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.revision != ''
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.revision)
     strategy:
       fail-fast: false
       matrix:
@@ -251,4 +251,4 @@ jobs:
     steps:
       - run: |
           test '${{ needs.tests.result }}' = success
-          test '${{ needs.desktop.result }}' = '${{ github.event_name == 'pull_request' && 'skipped' || 'success' }}'
+          test '${{ needs.desktop.result }}' = '${{ (github.event_name == 'pull_request' || inputs.revision) && 'skipped' || 'success' }}'

@@ -1,0 +1,70 @@
+name: VSWork desktop checks and packaging
+on:
+  workflow_call:
+    inputs:
+      os:
+        type: string
+        required: true
+      revision:
+        type: string
+        required: true
+      package:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    runs-on: ${{ inputs.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.revision }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: |
+          npm install -g "$(node -p 'require("./package.json").packageManager')" node-gyp
+          export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
+          GITHUB_TOKEN="${{ github.token }}" pnpm install --frozen-lockfile
+          pnpm run gulp transpile-client-esbuild
+          bash build/artcraft/install.sh .
+          pnpm run test-node --workers 4
+      - if: runner.os == 'macOS'
+        run: ./scripts/test.sh --workers 4
+      - if: runner.os == 'Windows'
+        shell: cmd
+        run: call scripts\test.bat --workers 4
+      - if: inputs.package
+        run: |
+          VSCODE_NO_SOURCEMAP=1 pnpm run gulp vscode-min
+          mkdir dist
+      - if: inputs.package && runner.os == 'Windows'
+        run: |
+          bash build/artcraft/install.sh ../VSCode-win32-x64/resources/app
+          pnpm run gulp vscode-win32-x64-inno-updater
+          pnpm run gulp vscode-win32-x64-user-setup
+          cp .build/win32-x64/user-setup/*.exe dist/VSWork-win-x64.exe
+      - if: inputs.package && runner.os == 'macOS'
+        run: |
+          mkdir dmg
+          mv ../VSCode-darwin-arm64/VSWork.app dmg/
+          bash build/artcraft/install.sh dmg/VSWork.app/Contents/Resources/app
+          codesign --force --deep --sign - dmg/VSWork.app
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname VSWork -srcfolder dmg dist/VSWork-mac-arm64.dmg
+          hdiutil verify dist/VSWork-mac-arm64.dmg
+      - if: inputs.package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.os }}
+          path: dist/*
+          compression-level: 0
+          if-no-files-found: error
