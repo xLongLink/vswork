@@ -356,10 +356,7 @@ suite('Sessions presentation entry isolation', () => {
 
 	test('entries that load the Settings editor also register the Agents mode service it injects', () => {
 		const settingsEditor = 'src/vs/workbench/contrib/preferences/browser/settingsEditor2.ts';
-		const agentsModeRegistrations = [
-			'src/vs/workbench/services/agentsMode/browser/browserAgentsModeService.ts',
-			'src/vs/workbench/electron-browser/desktop.main.ts',
-		];
+		const agentsModeRegistration = 'src/vs/workbench/services/agentsMode/browser/browserAgentsModeService.ts';
 		const entries = [
 			'src/vs/sessions/sessions.desktop.main.ts',
 			'src/vs/sessions/sessions.web.main.ts',
@@ -369,23 +366,19 @@ suite('Sessions presentation entry isolation', () => {
 		];
 		const missing = entries.filter(entry => {
 			const dependencies = collectSourceDependencies(entry);
-			return dependencies.has(settingsEditor) && !agentsModeRegistrations.some(registration => dependencies.has(registration));
+			return dependencies.has(settingsEditor) && !dependencies.has(agentsModeRegistration);
 		});
 		assert.deepStrictEqual(missing, []);
 		assert.ok(collectSourceDependencies('src/vs/sessions/sessions.desktop.main.ts').has(settingsEditor), 'the Agents window loads the Settings editor');
 	});
 
-	test('the desktop editor window gets the Agents mode service only from its main, which no registered singleton overrides', () => {
-		const desktopMain = 'src/vs/workbench/electron-browser/desktop.main.ts';
+	test('the desktop editor only loads the inactive Agents mode service', () => {
 		const dependencies = collectSourceDependencies('src/vs/workbench/workbench.desktop.main.ts');
 		const registrations = [...dependencies]
 			.filter(file => file.endsWith('.ts') && !file.endsWith('.d.ts'))
-			.filter(file => getSingletonRegistrations(file).some(([id]) => id === 'IAgentsModeService'));
-		assert.deepStrictEqual({
-			loadsMain: dependencies.has(desktopMain),
-			setsInMain: /serviceCollection\.set\(IAgentsModeService,/.test(fs.readFileSync(path.join(repositoryRoot, desktopMain), 'utf8')),
-			registrations,
-		}, { loadsMain: true, setsInMain: true, registrations: [] });
+			.flatMap(file => getSingletonRegistrations(file).filter(([id]) => id === 'IAgentsModeService'));
+		assert.deepStrictEqual(registrations, [['IAgentsModeService', 'NullAgentsModeService']]);
+		assert.ok(!dependencies.has('src/vs/workbench/services/agentsMode/browser/agentsModeService.ts'));
 	});
 
 	test('full chat imports retain the original script-widget CSS precedence', () => {
