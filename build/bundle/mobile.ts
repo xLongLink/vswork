@@ -9,7 +9,7 @@ import * as fs from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import * as path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import * as esbuild from 'esbuild';
+import type * as esbuild from 'esbuild';
 import { parse as parseJsonc, type ParseError } from 'jsonc-parser';
 import { getBundleOptions } from './bundle.ts';
 import policy from './mobilePolicy.json' with { type: 'json' };
@@ -146,7 +146,8 @@ const mobilePolicyHelp = 'The mobile web package only takes reviewed workbench c
  * `bun run bundle mobile`, but without minification, localization or output.
  */
 export async function checkMobileBoundary(root: string, entryPoint = mobileEntryPoint): Promise<string[]> {
-	const result = await esbuild.build({
+	const { build } = await import('esbuild');
+	const result = await build({
 		...getBundleOptions(false, 'neutral'),
 		absWorkingDir: root,
 		metafile: true,
