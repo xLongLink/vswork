@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
 import * as sinon from 'sinon';
-import sinonTest from 'sinon-test';
 import { mainWindow } from '../../../../base/browser/window.js';
 import * as Errors from '../../../../base/common/errors.js';
 import { Emitter } from '../../../../base/common/event.js';
@@ -18,7 +17,16 @@ import { TelemetryConfiguration, TelemetryLevel } from '../../common/telemetry.j
 import { ITelemetryServiceConfig, TelemetryService } from '../../common/telemetryService.js';
 import { ITelemetryAppender, NullAppender } from '../../common/telemetryUtils.js';
 
-const sinonTestFn = sinonTest(sinon);
+function sinonTestFn(run: (this: { clock: sinon.SinonFakeTimers }) => void) {
+	return () => {
+		const clock = sinon.useFakeTimers();
+		try {
+			run.call({ clock });
+		} finally {
+			clock.restore();
+		}
+	};
+}
 
 class TestTelemetryAppender implements ITelemetryAppender {
 	public events: any[];
