@@ -48,7 +48,7 @@ set PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 set PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
 
 echo Running sanity tests
-node "%~dp0..\out\index.js" %*
+bun "%~dp0..\src\index.ts" %*
 
 goto :eof
 
@@ -105,5 +105,5 @@ REM ============================================================================
 :run_wsl
 
 REM Runs wsl.exe with a timeout and returns errorlevel 1 on any failure, see src/runWsl.ts.
-node "%SCRIPT_DIR%..\out\runWsl.js" %*
+bun "%SCRIPT_DIR%..\src\runWsl.ts" %*
 exit /b %errorlevel%
