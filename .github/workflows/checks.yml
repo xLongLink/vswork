@@ -194,7 +194,7 @@ jobs:
       - id: keys
         if: steps.scope.outputs.lightweight != 'true'
         run: |
-          client=$(git ls-files -s -- build/client/{index,transpile}.ts build/ci/client.ts build/lib/{date,prepareClient}.ts build/npm/browserLibraries.ts build/bun.lock bun.lock product.json | sha256sum | cut -d' ' -f1)
+          client=$(git ls-files -s -- build/client/{index,transpile}.ts build/ci/client.ts build/lib/{date,prepareClient}.ts build/npm/browserLibraries.ts src/tsconfig{,.base}.json build/bun.lock bun.lock product.json | sha256sum | cut -d' ' -f1)
           echo "client=client-$client" >> "$GITHUB_OUTPUT"
       - id: client
         if: steps.scope.outputs.lightweight != 'true' && (env.CACHE_ONLY == 'true' || env.BASE_SHA != '')
@@ -285,8 +285,8 @@ jobs:
           TMPDIR: ${{ runner.temp }}
         run: |
           bun run --cwd build typecheck
+          bun run --cwd build/lint typecheck
           bun run --cwd build test
-          bun test build/client/test/{build-fast,transpile}.test.ts
       - name: Check lint, formatting, hygiene and client types
         if: matrix.suite == 'quality'
         env:

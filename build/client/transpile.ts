@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as esbuild from 'esbuild';
+import { build, write } from 'bun';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -12,54 +12,30 @@ export const UTF8_BOM = Buffer.from([0xef, 0xbb, 0xbf]);
 /** Keeps build I/O comfortably below the Windows CRT's 8192 file-handle limit. */
 export const MAX_CONCURRENT_FILE_OPERATIONS = 256;
 
-const transformOptions: esbuild.TransformOptions = {
-	loader: 'ts',
-	format: 'esm',
-	target: 'es2024',
-	sourcemap: 'inline',
-	sourcesContent: false,
-	tsconfigRaw: JSON.stringify({
-		compilerOptions: {
-			experimentalDecorators: true,
-			useDefineForClassFields: false
-		}
-	}),
-};
-
-export type TransformMode = 'development' | 'esbuild';
-let oxc: Promise<typeof import('oxc-transform')> | undefined;
-
-async function transformSource(srcPath: string, source: string, mode: TransformMode): Promise<string> {
-	if (mode === 'development' && process.versions.bun) {
-		oxc ??= import('oxc-transform');
-		const result = await (await oxc).transform(srcPath, source, {
-			sourceType: 'module',
-			target: 'es2024',
-			sourcemap: true,
-			decorator: { legacy: true },
-			assumptions: { setPublicClassFields: true },
-			typescript: { removeClassFieldsWithoutInitializer: true },
-		});
-		// Unbundled windows and workers cannot resolve Oxc's runtime helper imports.
-		if (!result.errors.length && result.map && !Object.keys(result.helpersUsed).length) {
-			delete result.map.sourcesContent;
-			const map = Buffer.from(JSON.stringify(result.map)).toString('base64');
-			return `${result.code}//# sourceMappingURL=data:application/json;base64,${map}\n`;
-		}
+export async function transpileFiles(root: string, outDir: string, entrypoints: string[]): Promise<void> {
+	if (!entrypoints.length) {
+		return;
 	}
-
-	const result = await esbuild.transform(source, {
-		...transformOptions,
-		sourcefile: srcPath,
+	const { outputs } = await build({
+		root,
+		entrypoints,
+		external: ['*'],
+		target: 'browser',
+		format: 'esm',
+		tsconfig: path.resolve(import.meta.dirname, '../../src/tsconfig.json'),
+		sourcemap: 'external',
 	});
-	return result.code;
-}
-
-export async function transpileFile(srcPath: string, destPath: string, mode: TransformMode = 'development'): Promise<void> {
-	const source = await fs.promises.readFile(srcPath, 'utf-8');
-	const code = await transformSource(srcPath, source, mode);
-	await fs.promises.mkdir(path.dirname(destPath), { recursive: true });
-	await fs.promises.writeFile(destPath, adjustEsmUrl(code));
+	await mapWithConcurrency(outputs, MAX_CONCURRENT_FILE_OPERATIONS, async output => {
+		if (output.kind !== 'entry-point') {
+			return;
+		}
+		const map = await output.sourcemap!.json();
+		delete map.sourcesContent;
+		map.sources = [path.resolve(root, output.path.replace(/\.js$/, '.ts'))];
+		const encoded = Buffer.from(JSON.stringify(map)).toString('base64');
+		const code = adjustEsmUrl(await output.text());
+		await write(path.join(outDir, output.path), `${code}//# sourceMappingURL=data:application/json;base64,${encoded}\n`);
+	});
 }
 
 export async function copyFile(srcPath: string, destPath: string): Promise<void> {
@@ -130,7 +106,7 @@ export function clientFiles(exclude: string[] = []) {
 	return { sources, resources };
 }
 
-export async function applyIncrementalClientChanges(repoRoot: string, outDir: string, changedPaths: readonly string[], mode: TransformMode = 'development'): Promise<void> {
+export async function applyIncrementalClientChanges(repoRoot: string, outDir: string, changedPaths: readonly string[]): Promise<void> {
 	const destinations = new Set<string>();
 	for (const changedPath of changedPaths) {
 		if (!isClientSource(changedPath)) {
@@ -172,11 +148,11 @@ export async function applyIncrementalClientChanges(repoRoot: string, outDir: st
 		}
 	}
 
+	const sources = operations.flatMap(operation => operation.kind === 'transpile' ? [operation.sourcePath] : []);
+	await transpileFiles(path.join(repoRoot, 'src'), path.join(repoRoot, outDir), sources);
 	await mapWithConcurrency(operations, MAX_CONCURRENT_FILE_OPERATIONS, async operation => {
 		if (operation.kind === 'copy') {
 			await copyFile(operation.sourcePath, operation.destinationPath);
-		} else if (operation.kind === 'transpile') {
-			await transpileFile(operation.sourcePath, operation.destinationPath, mode);
 		}
 	});
 }

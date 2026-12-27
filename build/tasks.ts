@@ -29,7 +29,6 @@ task.task(compilation.compileApiProposalNamesTask);
 task.task(compilation.watchApiProposalNamesTask);
 
 // Client Transpile
-task.task('transpile-client-esbuild', task.series(compilation.copyCodiconsTask, () => transpileClient('out', 'esbuild')));
 task.task('transpile-client', task.series(compilation.copyCodiconsTask, () => transpileClient('out')));
 
 // Fast compile for development time

@@ -17,7 +17,7 @@ import { SourceMapConsumer, type RawSourceMap } from 'source-map';
 import { type BuildFile, readFiles, writeFiles } from '../../lib/buildFiles.ts';
 import { filter } from '../../lib/fileTransforms.ts';
 import { compileStandaloneFiles } from '../standalone.ts';
-import { transpileFile } from '../../client/transpile.ts';
+import { transpileFiles } from '../../client/transpile.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..');
 const srcDir = path.join(repoRoot, 'src');
@@ -113,10 +113,9 @@ suite('standalone preloads', () => {
 
 	test('development transpilation keeps inline maps without embedded sources', async t => {
 		const outDir = path.join(await temporaryDirectory(t), 'out');
+		await transpileFiles(srcDir, outDir, preloads.map(({ file }) => path.join(srcDir, file)));
 		const maps = await Promise.all(preloads.map(async ({ file }) => {
-			const entryPath = path.join(srcDir, file);
 			const outPath = path.join(outDir, file.replace(/\.ts$/, '.js'));
-			await transpileFile(entryPath, outPath);
 			const output = await fs.promises.readFile(outPath, 'utf8');
 			const encodedMap = output.match(/^\/\/# sourceMappingURL=data:application\/json;base64,(?<map>.+)$/m)?.groups?.map;
 			assert.ok(encodedMap);
