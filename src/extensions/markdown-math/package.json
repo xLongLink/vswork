@@ -108,7 +108,7 @@
   "scripts": {
     "compile": "bun run build-notebook",
     "watch": "bun run build-notebook",
-    "build-notebook": "node ./esbuild.notebook.mts"
+    "build-notebook": "bun ./esbuild.notebook.mts"
   },
   "devDependencies": {
     "@types/markdown-it": "^0.0.0",

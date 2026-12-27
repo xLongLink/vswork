@@ -395,14 +395,14 @@
     ]
   },
   "scripts": {
-    "compile": "bun run --cwd ../.. task compile-extension:references-view",
-    "watch": "bun run --cwd ../.. task watch-extension:references-view",
+    "compile": "bun run --cwd ../../.. task compile-extension:references-view",
+    "watch": "bun run --cwd ../../.. task watch-extension:references-view",
     "compile-web": "bun run --parallel bundle-web typecheck-web",
-    "bundle-web": "node ./esbuild.browser.mts",
-    "typecheck-web": "node ../../../node_modules/@typescript/native/lib/tsc.js --project ./tsconfig.json --noEmit",
+    "bundle-web": "bun ./esbuild.browser.mts",
+    "typecheck-web": "bun check --no-script -p tsconfig.json --incremental",
     "watch-web": "bun run --parallel watch-bundle-web watch-typecheck-web",
-    "watch-bundle-web": "node ./esbuild.browser.mts --watch",
-    "watch-typecheck-web": "node ../../../node_modules/@typescript/native/lib/tsc.js --project ./tsconfig.json --noEmit --watch"
+    "watch-bundle-web": "bun ./esbuild.browser.mts --watch",
+    "watch-typecheck-web": "bun ../../../build/watch.ts tsconfig.json"
   },
   "devDependencies": {
     "@types/node": "24.x"

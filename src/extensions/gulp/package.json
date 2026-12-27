@@ -13,8 +13,8 @@
     "Other"
   ],
   "scripts": {
-    "compile": "bun run --cwd ../.. task compile-extension:gulp",
-    "watch": "bun run --cwd ../.. task watch-extension:gulp"
+    "compile": "bun run --cwd ../../.. task compile-extension:gulp",
+    "watch": "bun run --cwd ../../.. task watch-extension:gulp"
   },
   "dependencies": {},
   "devDependencies": {

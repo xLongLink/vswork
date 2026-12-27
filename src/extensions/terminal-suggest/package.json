@@ -34,10 +34,10 @@
     }
   },
   "scripts": {
-    "compile": "bun run --cwd ../.. task compile-extension:terminal-suggest",
-    "watch": "bun run --cwd ../.. task watch-extension:terminal-suggest",
-    "pull-zshbuiltins": "node ./scripts/pullZshBuiltins.ts",
-    "pull-fishbuiltins": "node ./scripts/pullFishBuiltins.ts"
+    "compile": "bun run --cwd ../../.. task compile-extension:terminal-suggest",
+    "watch": "bun run --cwd ../../.. task watch-extension:terminal-suggest",
+    "pull-zshbuiltins": "bun ./scripts/pullZshBuiltins.ts",
+    "pull-fishbuiltins": "bun ./scripts/pullFishBuiltins.ts"
   },
   "main": "./out/terminalSuggestMain",
   "activationEvents": [

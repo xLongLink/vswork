@@ -10,7 +10,7 @@
   },
   "main": "./dist/extension.js",
   "scripts": {
-    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js && esbuild editor/main.ts --bundle --format=esm --splitting --outdir=editor/dist --entry-names=[name] --chunk-names=chunks/[name]-[hash]"
+    "build": "bun build src/extension.ts --target=node --format=cjs --external=vscode --outfile=dist/extension.js && bun build editor/main.ts --splitting --outdir=editor/dist --chunk-naming=chunks/[name]-[hash].[ext]"
   },
   "activationEvents": [
     "onStartupFinished"
@@ -40,8 +40,5 @@
   "dependencies": {
     "@vscode/web-editors": "^0.0.2-41",
     "zod": "^4.4.3"
-  },
-  "devDependencies": {
-    "esbuild": "0.27.2"
   }
 }

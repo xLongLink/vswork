@@ -6,6 +6,7 @@
 import { $ } from 'bun';
 import { watchBuild } from './lib/watchBuild.ts';
 
-await watchBuild(import.meta.dirname, async () => {
-	await $`bun check --no-script -p ${import.meta.dirname} --incremental`.nothrow();
+const project = process.argv[2] ?? 'tsconfig.json';
+await watchBuild(process.cwd(), async () => {
+	await $`bun check --no-script -p ${project} --incremental`.nothrow();
 }, file => /\.(?:[mc]?ts|json)$/.test(file));

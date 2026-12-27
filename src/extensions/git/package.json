@@ -60,10 +60,10 @@
   "main": "./out/main",
   "icon": "resources/icons/git.png",
   "scripts": {
-    "compile": "bun run --cwd ../.. task compile-extension:git",
-    "watch": "bun run --cwd ../.. task watch-extension:git",
-    "update-emoji": "node ./build/update-emoji.mts",
-    "test": "node ../../../node_modules/mocha/bin/mocha"
+    "compile": "bun run --cwd ../../.. task compile-extension:git",
+    "watch": "bun run --cwd ../../.. task watch-extension:git",
+    "update-emoji": "bun ./build/update-emoji.mts",
+    "test": "bun run --cwd ../../.. test-extension -l git"
   },
   "capabilities": {
     "virtualWorkspaces": true,

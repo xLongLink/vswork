@@ -14,9 +14,9 @@
   },
   "icon": "media/icon.png",
   "scripts": {
-    "vscode:prepublish": "bun run --cwd ../.. task compile-extension:vscode-colorize-perf-tests",
-    "watch": "bun run --cwd ../.. task watch-extension:vscode-colorize-perf-tests",
-    "compile": "bun run --cwd ../.. task compile-extension:vscode-colorize-perf-tests"
+    "vscode:prepublish": "bun run --cwd ../../.. task compile-extension:vscode-colorize-perf-tests",
+    "watch": "bun run --cwd ../../.. task watch-extension:vscode-colorize-perf-tests",
+    "compile": "bun run --cwd ../../.. task compile-extension:vscode-colorize-perf-tests"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",

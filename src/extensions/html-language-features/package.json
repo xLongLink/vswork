@@ -26,8 +26,8 @@
     }
   },
   "scripts": {
-    "compile": "bun run --cwd ../.. task compile-extension:html-language-features-client compile-extension:html-language-features-server",
-    "watch": "bun run --cwd ../.. task watch-extension:html-language-features-client watch-extension:html-language-features-server",
+    "compile": "bun run --cwd ../../.. task compile-extension:html-language-features-client compile-extension:html-language-features-server",
+    "watch": "bun run --cwd ../../.. task watch-extension:html-language-features-client watch-extension:html-language-features-server",
     "update-dependencies": "bun install vscode-languageclient@latest"
   },
   "categories": [
