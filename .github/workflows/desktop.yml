@@ -5,7 +5,7 @@ on:
       os:
         description: Platform to test and package
         type: choice
-        options: [windows-2025, macos-26]
+        options: [windows-2025, macos-15, macos-26]
         required: true
       publish_tag:
         description: Attach to an existing release (leave empty for a dry run)
@@ -51,7 +51,7 @@ jobs:
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           gh release download "$TAG" -p SHA256SUMS
           cd dist
-          file=${{ inputs.os == 'macos-26' && 'VSWork-mac-arm64.dmg' || 'VSWork-win-x64.exe' }}
+          file=${{ startsWith(inputs.os, 'macos-') && 'VSWork-mac-arm64.dmg' || 'VSWork-win-x64.exe' }}
           test -s "$file"
           awk -v file="$file" '$2 != file' ../SHA256SUMS > SHA256SUMS
           sha256sum "$file" >> SHA256SUMS
