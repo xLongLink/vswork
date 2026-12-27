@@ -238,11 +238,14 @@ export function setup(logger: Logger): void {
 				root.innerHTML = '<inner-app></inner-app>';
 				root.querySelector('inner-app')!.attachShadow({ mode: 'open' }).innerHTML = '<button>Pick target</button>';
 			});
+			const target = browserPage.locator('button');
+			await target.click();
+			await browserPage.mouse.move(200, 200);
 			const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';
 			await browserPage.keyboard.press(`${modifier}+Shift+c`);
 			const picker = browserPage.locator('[data-vscode-pick-host]');
 			await picker.waitFor({ state: 'attached' });
-			await browserPage.locator('button').hover({ force: true });
+			await target.hover({ force: true });
 			await browserPage.keyboard.press('Escape');
 			await picker.waitFor({ state: 'detached' });
 			assert.strictEqual(await browserPage.locator('body').getAttribute('data-violation'), null);
