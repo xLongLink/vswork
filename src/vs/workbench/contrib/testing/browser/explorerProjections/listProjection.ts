@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { hasKey } from '../../../../../base/common/types.js';
 import { ObjectTree } from '../../../../../base/browser/ui/tree/objectTree.js';
 import { Emitter } from '../../../../../base/common/event.js';
 import { FuzzyScore } from '../../../../../base/common/filters.js';
@@ -91,7 +92,7 @@ export class ListProjection extends Disposable implements ITestTreeProjection {
 
 		// when test results are cleared, recalculate all state
 		this._register(results.onResultsChanged((evt) => {
-			if (!('removed' in evt)) {
+			if (!hasKey(evt, { removed: true })) {
 				return;
 			}
 

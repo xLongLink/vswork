@@ -71,13 +71,13 @@ function parseSessionOptions(args: readonly string[], serverMode: ts.LanguageSer
 }
 
 let hasInitialized = false;
-const listener = async (e: any) => {
+const listener = async (e: MessageEvent<{ args: readonly string[]; extensionUri: Parameters<typeof URI.from>[0] }>) => {
 	if (!hasInitialized) {
 		hasInitialized = true;
-		if ('args' in e.data) {
+		if (Object.hasOwn(e.data, 'args')) {
 			const args = e.data.args;
 			const extensionUri = URI.from(e.data.extensionUri);
-			const [sync, tsserver, watcher] = e.ports as MessagePort[];
+			const [sync, tsserver, watcher] = e.ports;
 			await initializeSession(args, extensionUri, { sync, tsserver, watcher });
 		} else {
 			console.error('unexpected message in place of initial message: ' + JSON.stringify(e.data));

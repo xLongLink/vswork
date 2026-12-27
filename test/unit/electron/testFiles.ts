@@ -32,4 +32,23 @@ async function findTestFiles(opts: { runGlob?: string; excludeRunGlob?: string; 
 	return { files: files.filter(file => runList.has(file)), listed: runList.size };
 }
 
-module.exports = { findTestFiles };
+function selectShard(files: string[], shard: string, timings: Record<string, number>): Set<string> {
+	const [index, count] = shard.split('/').map(Number);
+	if (!/^\d+\/[124]$/.test(shard) || index < 1 || index > count || count > files.length) {
+		throw new Error(`Invalid Electron file shard ${shard} for ${files.length} files`);
+	}
+	const weights = files.map(file => ({ file, weight: Math.max(1, timings[file] ?? 250) }));
+	weights.sort((a, b) => b.weight - a.weight || (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
+	const loads = Array<number>(count).fill(0);
+	const selected = new Set<string>();
+	for (const { file, weight } of weights) {
+		const target = loads.indexOf(Math.min(...loads));
+		loads[target] += weight;
+		if (target === index - 1) {
+			selected.add(file);
+		}
+	}
+	return selected;
+}
+
+module.exports = { findTestFiles, selectShard };

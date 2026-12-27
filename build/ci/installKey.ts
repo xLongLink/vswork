@@ -3,18 +3,27 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { workspaceMembers } from '../npm/dirs.ts';
+import { workspaceMembers, separateRoots } from '../npm/dirs.ts';
+import { getElectronVersion } from '../lib/electronVersion.ts';
 
 const inputs = execFileSync('git', ['ls-files', '-s', '-z', '--',
 	'*package.json', '*pnpm-lock.yaml', '*pnpm-workspace.yaml', '*.npmrc', '*.pnpmfile.mjs',
-	'*.patch', 'build/npm', 'build/checksums', 'build/lib/electron*',
+	'*.patch', 'build/npm', 'build/checksums', 'build/lib/electron*', 'build/lib/pnpm.ts',
 	'.github/actions/prepare-linux', 'build/ci/installKey.ts'
 ], { encoding: 'utf8' });
 
-const hash = createHash('sha256').update(process.version);
+const { packageManager } = JSON.parse(readFileSync('package.json', 'utf8'));
+const hashes = new Map(['root', ...separateRoots].map(name => [name, createHash('sha256').update(`${process.version}:${packageManager}:${name}\0`)]));
 const manifests = new Set(workspaceMembers.map(dir => dir ? `${dir}/package.json` : 'package.json'));
 for (const entry of inputs.split('\0').filter(Boolean)) {
 	const file = entry.slice(entry.indexOf('\t') + 1);
+	if (file.startsWith('build/artcraft/patches/')) {
+		continue;
+	}
+	const shared = file.startsWith('build/npm/') || file.startsWith('build/lib/') || file.startsWith('build/checksums/') ||
+		file.startsWith('.github/') || file === 'build/ci/installKey.ts' || file === '.npmrc' || file.endsWith('.patch');
+	const owner = separateRoots.find(dir => file.startsWith(`${dir}/`)) ?? 'root';
+	let value = entry;
 	if (entry.startsWith('100644 ') && manifests.has(file)) {
 		const manifest = JSON.parse(readFileSync(file, 'utf8'));
 		const scripts = Object.keys(manifest.scripts ?? {});
@@ -29,10 +38,16 @@ for (const entry of inputs.split('\0').filter(Boolean)) {
 		} else if (file !== 'package.json' && hooks.length === 0) {
 			delete manifest.scripts;
 		}
-		hash.update(file).update('\0').update(JSON.stringify(manifest));
-	} else {
-		hash.update(entry);
+		value = `${file}\0${JSON.stringify(manifest)}`;
 	}
-	hash.update('\0');
+	for (const [name, hash] of hashes) {
+		if (shared || name === owner) {
+			hash.update(value).update('\0');
+		}
+	}
 }
-console.log(hash.digest('hex'));
+for (const [name, hash] of hashes) {
+	console.log(`${name}=installed-v2-ubuntu24-${process.arch}-${name}-${hash.digest('hex')}`);
+}
+const { electronVersion, msBuildId } = getElectronVersion();
+console.log(`electron=${electronVersion}-${msBuildId}`);

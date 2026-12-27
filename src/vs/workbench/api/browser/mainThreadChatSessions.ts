@@ -88,7 +88,7 @@ export class ObservableChatSession extends Disposable implements IChatSession {
 	requestHandler?: (
 		request: IChatAgentRequest,
 		progress: (progress: IChatProgress[]) => void,
-		history: any[],
+		history: unknown[],
 		token: CancellationToken
 	) => Promise<void>;
 	forkSession?: (request: IChatSessionRequestHistoryItem | undefined, token: CancellationToken) => Promise<IChatSessionItem>;
@@ -219,7 +219,7 @@ export class ObservableChatSession extends Disposable implements IChatSession {
 				this.requestHandler = async (
 					request: IChatAgentRequest,
 					progress: (progress: IChatProgress[]) => void,
-					history: any[],
+					history: unknown[],
 					token: CancellationToken
 				) => {
 					this._inFlightRequestCount++;
@@ -1006,7 +1006,7 @@ function reviveMarkdownString(value: string | IMarkdownString | undefined): stri
 	}
 
 	// If it's a serialized IMarkdownString, revive it to MarkdownString
-	if (typeof value === 'object' && 'value' in value) {
+	if (typeof value === 'object' && Reflect.has(value, 'value')) {
 		return MarkdownString.lift(value);
 	}
 

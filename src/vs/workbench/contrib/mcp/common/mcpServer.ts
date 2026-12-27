@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { hasKey } from '../../../../base/common/types.js';
 import { AsyncIterableProducer, raceCancellationError, Sequencer } from '../../../../base/common/async.js';
 import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
 import { Iterable } from '../../../../base/common/iterator.js';
@@ -1091,7 +1092,7 @@ export class McpServer extends Disposable implements IMcpServer {
 		const validations = await Promise.all(tools.map(t => this._normalizeTool(t)));
 		const validated: ValidatedMcpTool[] = [];
 		for (const [i, result] of validations.entries()) {
-			if ('error' in result) {
+			if (hasKey(result, { error: true })) {
 				error += localize('mcpBadSchema.tool', 'Tool `{0}` has invalid JSON parameters:', tools[i].name) + '\n';
 				for (const message of result.error) {
 					error += `\t- ${message}\n`;

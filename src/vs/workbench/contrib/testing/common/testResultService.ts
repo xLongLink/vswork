@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { hasKey } from '../../../../base/common/types.js';
 import { findFirstIdxMonotonousOrArrLen } from '../../../../base/common/arraysFind.js';
 import { RunOnceScheduler } from '../../../../base/common/async.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
@@ -137,7 +138,7 @@ export class TestResultService extends Disposable implements ITestResultService 
 	 * @inheritdoc
 	 */
 	public createLiveResult(req: ResolvedTestRunRequest | ExtensionRunTestsRequest) {
-		if ('targets' in req) {
+		if (hasKey(req, { targets: true })) {
 			const id = generateUuid();
 			return this.push(new LiveTestResult(id, true, req, this.insertOrderCounter++, this.telemetryService));
 		}

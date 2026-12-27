@@ -499,7 +499,7 @@ export function createExtHostQuickOpen(mainContext: IMainContext, workspace: IEx
 				this._pendingUpdate[key] = value === undefined ? null : value;
 			}
 
-			if ('visible' in this._pendingUpdate) {
+			if (Object.hasOwn(this._pendingUpdate, 'visible')) {
 				if (this._updateTimeout) {
 					clearTimeout(this._updateTimeout);
 					this._updateTimeout = undefined;

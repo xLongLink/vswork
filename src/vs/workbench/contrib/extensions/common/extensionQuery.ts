@@ -60,7 +60,7 @@ export class Query {
 			if (hasSort && command === 'sort' || hasCategory && command === 'category') {
 				return [];
 			}
-			if (command in subcommands) {
+			if (Object.hasOwn(subcommands, command)) {
 				return (subcommands as Record<string, readonly string[]>)[command]
 					.map(subcommand => `@${command}:${subcommand}${subcommand === '' ? '' : ' '}`);
 			}

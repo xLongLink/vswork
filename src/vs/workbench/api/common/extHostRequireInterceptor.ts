@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { hasKey } from '../../../base/common/types.js';
 import * as performance from '../../../base/common/performance.js';
 import { URI } from '../../../base/common/uri.js';
 import { MainThreadTelemetryShape, MainContext } from './extHost.protocol.js';
@@ -72,7 +73,7 @@ export abstract class RequireInterceptor {
 	protected abstract _installInterceptor(): void;
 
 	public register(interceptor: INodeModuleFactory | IAlternativeModuleProvider): void {
-		if ('nodeModuleName' in interceptor) {
+		if (hasKey(interceptor, { nodeModuleName: true })) {
 			if (Array.isArray(interceptor.nodeModuleName)) {
 				for (const moduleName of interceptor.nodeModuleName) {
 					this._factories.set(moduleName, interceptor);

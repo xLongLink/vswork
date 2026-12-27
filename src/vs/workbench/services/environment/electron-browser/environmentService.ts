@@ -139,7 +139,7 @@ export class NativeWorkbenchEnvironmentService extends AbstractNativeEnvironment
 			return this.args['enable-proposed-api'];
 		}
 
-		if ('enable-proposed-api' in this.args) {
+		if (Reflect.has(this.args, 'enable-proposed-api')) {
 			return [];
 		}
 

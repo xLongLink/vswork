@@ -99,7 +99,7 @@ export class DebugEditContext {
 			}
 			if (typeof listener === 'function') {
 				listener.call(this, event);
-			} else if (typeof listener === 'object' && 'handleEvent' in listener) {
+			} else {
 				listener.handleEvent(event);
 			}
 		};

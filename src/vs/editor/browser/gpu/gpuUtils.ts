@@ -35,7 +35,7 @@ export function observeDevicePixelDimensions(element: HTMLElement, parentWindow:
 		}
 
 		// Disconnect if devicePixelContentBoxSize isn't supported by the browser
-		if (!('devicePixelContentBoxSize' in entry)) {
+		if (!Reflect.has(entry, 'devicePixelContentBoxSize')) {
 			observer?.disconnect();
 			observer = undefined;
 			return;

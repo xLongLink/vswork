@@ -94,7 +94,7 @@ export function mixin(destination: any, source: any, overwrite: boolean = true):
 
 	if (isObject(source)) {
 		Object.keys(source).forEach(key => {
-			if (key in destination) {
+			if (Reflect.has(destination, key)) {
 				if (overwrite) {
 					if (isObject(destination[key]) && isObject(source[key])) {
 						mixin(destination[key], source[key], overwrite);

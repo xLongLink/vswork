@@ -193,8 +193,12 @@ async function main() {
 
 	const nativeTasks: (() => Promise<void>)[] = [];
 	const parallelTasks: (() => Promise<void>)[] = [];
+	const cached = new Set(process.env.VSWORK_CACHED_ROOTS?.split(','));
 
 	for (const dir of [...separateRoots, ...distroRoots]) {
+		if (cached.has(dir)) {
+			continue;
+		}
 		const install = (env: NodeJS.ProcessEnv) => () => pnpmInstallAsync(dir, env);
 
 		if (dir === 'build') {
@@ -248,7 +252,10 @@ async function main() {
 	log('.', `Running ${parallelTasks.length} pnpm installs with concurrency ${concurrency}...`);
 	await runWithConcurrency(parallelTasks, concurrency);
 
-	child_process.execFileSync(process.execPath, [path.join(import.meta.dirname, 'browserLibraries.ts')], { stdio: 'inherit' });
+	// CI generates these after unpacking all three installations on the test runner.
+	if (!process.env.VSWORK_CACHED_ROOTS) {
+		child_process.execFileSync(process.execPath, [path.join(import.meta.dirname, 'browserLibraries.ts')], { stdio: 'inherit' });
+	}
 	finishCloudSandbox();
 }
 

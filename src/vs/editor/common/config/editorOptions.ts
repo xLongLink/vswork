@@ -1411,7 +1411,7 @@ export function stringSet<T extends string>(value: unknown, defaultValue: T, all
 	if (typeof value !== 'string') {
 		return defaultValue;
 	}
-	if (renamedValues && value in renamedValues) {
+	if (renamedValues && Reflect.has(renamedValues, value)) {
 		return renamedValues[value];
 	}
 	if (allowedValues.indexOf(value as T) === -1) {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { hasKey } from '../../../../base/common/types.js';
 import { Event } from '../../../../base/common/event.js';
 import { IReference } from '../../../../base/common/lifecycle.js';
 import * as paths from '../../../../base/common/path.js';
@@ -210,7 +211,7 @@ export class InteractiveEditorInput extends EditorInput implements ICompositeNot
 		}
 
 		const saved = await this._editorModelReference.saveAs(target);
-		if (saved && 'resource' in saved && saved.resource) {
+		if (saved && hasKey(saved, { resource: true }) && saved.resource) {
 			this._notebookService.getNotebookTextModel(saved.resource)?.dispose();
 		}
 		return saved;

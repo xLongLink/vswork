@@ -12,7 +12,7 @@ import { MarkdownString } from '../../../../base/common/htmlContent.js';
 import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
 import { Schemas } from '../../../../base/common/network.js';
 import { basename, isAbsolute } from '../../../../base/common/path.js';
-import { Mutable } from '../../../../base/common/types.js';
+import { Mutable, hasKey } from '../../../../base/common/types.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
 import { FileOperationResult, IFileService, toFileOperationResult } from '../../../../platform/files/common/files.js';
@@ -387,7 +387,7 @@ export class RunTestTool implements IToolImpl {
 				finish(undefined);
 			}));
 			store.add(this._testResultService.onResultsChanged(ev => {
-				if ('started' in ev) {
+				if (hasKey(ev, { started: true })) {
 					startedResult = ev.started;
 					observe(ev.started);
 				}

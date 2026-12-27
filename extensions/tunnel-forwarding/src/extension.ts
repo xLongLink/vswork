@@ -325,7 +325,7 @@ class TunnelProvider implements vscode.TunnelProvider {
 						this.state = {
 							state: State.Active,
 							portFormat: l.port_format, process: child,
-							cleanupTimeout: 'cleanupTimeout' in this.state ? this.state.cleanupTimeout : undefined,
+							cleanupTimeout: this.state.state === State.Starting || this.state.state === State.Active ? this.state.cleanupTimeout : undefined,
 						};
 						progressP.complete();
 					}

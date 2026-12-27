@@ -11,7 +11,7 @@ import { IRelativePattern } from '../../../base/common/glob.js';
 import { MarshalledId } from '../../../base/common/marshallingIds.js';
 import { Mimes } from '../../../base/common/mime.js';
 import { nextCharLength } from '../../../base/common/strings.js';
-import { isNumber, isObject, isString, isStringArray } from '../../../base/common/types.js';
+import { hasKey, isNumber, isObject, isString, isStringArray } from '../../../base/common/types.js';
 import { isUriComponents, URI } from '../../../base/common/uri.js';
 import { generateUuid } from '../../../base/common/uuid.js';
 import { TextEditorSelectionSource } from '../../../platform/editor/common/editor.js';
@@ -2907,7 +2907,7 @@ export class FileCoverage implements vscode.FileCoverage {
 		const decl = new TestCoverageCount(0, 0);
 
 		for (const detail of details) {
-			if ('branches' in detail) {
+			if (hasKey(detail, { branches: true })) {
 				statements.total += 1;
 				statements.covered += detail.executed ? 1 : 0;
 

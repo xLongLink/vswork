@@ -21,7 +21,7 @@ import { URI, UriComponents } from '../../../base/common/uri.js';
 import { ToggleCompositePinnedAction, ICompositeBarColors, IActivityHoverOptions, ToggleCompositeBadgeAction, CompositeBarAction, ICompositeBar, ICompositeBarActionItem } from './compositeBarActions.js';
 import { IViewDescriptorService, ViewContainer, IViewContainerModel, ViewContainerLocation } from '../../common/views.js';
 import { IContextKeyService, ContextKeyExpr } from '../../../platform/contextkey/common/contextkey.js';
-import { isString } from '../../../base/common/types.js';
+import { hasKey, isString } from '../../../base/common/types.js';
 import { IWorkbenchEnvironmentService } from '../../services/environment/common/environmentService.js';
 import { isNative } from '../../../base/common/platform.js';
 import { Before2D, ICompositeDragAndDrop } from '../dnd.js';
@@ -919,7 +919,7 @@ class ViewContainerActivityAction extends CompositeBarAction {
 		}
 		this.lastRun = now;
 
-		const focus = (event && 'preserveFocus' in event) ? !event.preserveFocus : true;
+		const focus = (event && hasKey(event, { preserveFocus: true })) ? !event.preserveFocus : true;
 
 		if (this.part === Parts.ACTIVITYBAR_PART) {
 			const sideBarVisible = this.layoutService.isVisible(Parts.SIDEBAR_PART);

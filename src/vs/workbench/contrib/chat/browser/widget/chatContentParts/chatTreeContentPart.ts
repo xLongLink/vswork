@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { hasKey } from '../../../../../../base/common/types.js';
 import * as dom from '../../../../../../base/browser/dom.js';
 import { IListVirtualDelegate } from '../../../../../../base/browser/ui/list/list.js';
 import { ITreeCompressionDelegate } from '../../../../../../base/browser/ui/tree/asyncDataTree.js';
@@ -47,7 +48,7 @@ export class ChatTreeContentPart extends Disposable implements IChatContentPart 
 		this.onDidFocus = this.tree.onDidFocus;
 
 		this._register(this.tree.onDidOpen((e) => {
-			if (e.element && !('children' in e.element)) {
+			if (e.element && !hasKey(e.element, { children: true })) {
 				this.openerService.open(e.element.uri);
 			}
 		}));

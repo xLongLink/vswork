@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { hasKey } from '../../base/common/types.js';
 import * as dom from '../../base/browser/dom.js';
 import { FastDomNode, createFastDomNode } from '../../base/browser/fastDomNode.js';
 import { IMouseWheelEvent } from '../../base/browser/mouseEvent.js';
@@ -406,7 +407,7 @@ export class View extends ViewEventHandler {
 		if (contentViewOverlays) {
 			this._mountRendererNode(linesContent, contentViewOverlays.getDomNode().domNode, this._viewZones.domNode.domNode);
 		}
-		if (rulers && 'domNode' in rulers) {
+		if (rulers && hasKey(rulers, { domNode: true })) {
 			this._mountRendererNode(linesContent, rulers.domNode.domNode, this._viewZones.domNode.domNode);
 		}
 		if (this._viewCursors) {

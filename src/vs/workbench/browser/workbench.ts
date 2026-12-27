@@ -196,10 +196,10 @@ export class Workbench extends Layout {
 			const lifecycleService = accessor.get(ILifecycleService);
 
 			// TODO@Sandeep debt around cyclic dependencies
-			const configurationService = accessor.get(IConfigurationService);
-			if (configurationService && 'acquireInstantiationService' in configurationService) {
-				(configurationService as { acquireInstantiationService: (instantiationService: unknown) => void }).acquireInstantiationService(instantiationService);
-			}
+			const configurationService = accessor.get(IConfigurationService) as IConfigurationService & {
+				acquireInstantiationService?(service: IInstantiationService): void;
+			};
+			configurationService.acquireInstantiationService?.(instantiationService);
 
 			// Signal to lifecycle that services are set
 			lifecycleService.phase = LifecyclePhase.Ready;
