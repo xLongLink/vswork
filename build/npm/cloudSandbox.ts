@@ -87,6 +87,10 @@ export function prepareCloudSandbox(overrides: Partial<SandboxSetupOptions> = {}
 		run(command, [...apt, 'install', '-y', '--no-install-recommends', ...missing]);
 	}
 
+	if (process.versions.bun && process.versions.bun === getPinnedBunVersion(root) && currentBunVersion(options) === process.versions.bun) {
+		return process.execPath;
+	}
+
 	const directory = path.join(home, '.local', 'share', 'vscode-cloud-sandbox');
 	const nodeDirectory = path.join(directory, `node-v${requiredVersion}-linux-${arch}`);
 	const node = path.join(nodeDirectory, 'bin', 'node');
@@ -168,6 +172,14 @@ export function prepareCloudSandbox(overrides: Partial<SandboxSetupOptions> = {}
 	return node;
 }
 
+function currentBunVersion(options: SandboxSetupOptions): string | undefined {
+	try {
+		return options.run('bun', ['--version'], true).trim();
+	} catch {
+		return undefined;
+	}
+}
+
 /**
  * Provide the Bun version pinned in the root `package.json` on PATH, next to the selected Node.js
  * executable. Bun is installed into the sandbox's own folder, not into a global npm prefix.
@@ -181,14 +193,7 @@ export function prepareCloudSandboxBun(overrides: Partial<SandboxSetupOptions> =
 	if (!version) {
 		throw new Error('Cloud Sandbox setup: package.json must pin bun in its packageManager field.');
 	}
-	const currentVersion = () => {
-		try {
-			return options.run('bun', ['--version'], true).trim();
-		} catch {
-			return undefined;
-		}
-	};
-	if (currentVersion() === version) {
+	if (currentBunVersion(options) === version) {
 		return;
 	}
 	const directory = path.join(options.home, '.local', 'share', 'vscode-cloud-sandbox', `bun-${version}`);
@@ -208,7 +213,7 @@ export function prepareCloudSandboxBun(overrides: Partial<SandboxSetupOptions> =
 	} finally {
 		fs.rmSync(temporaryLink, { force: true });
 	}
-	if (currentVersion() !== version) {
+	if (currentBunVersion(options) !== version) {
 		throw new Error(`Cloud Sandbox setup: bun ${version} is not selected on PATH.`);
 	}
 	console.log(`Cloud Sandbox: selected bun ${version} on PATH.`);
@@ -271,7 +276,7 @@ export function finishCloudSandbox(overrides: Partial<SandboxSetupOptions> = {})
 		.update(fs.readFileSync(path.join(options.root, 'node_modules', '@playwright', 'test', 'package.json')))
 		.digest('hex');
 	const installed = fs.existsSync(stateFile) && fs.readFileSync(stateFile, 'utf8') === state;
-	options.run('bun', ['run', 'playwright', 'install', ...(installed ? [] : ['--with-deps'])]);
+	options.run('bun', ['run', 'playwright-install', ...(installed ? [] : ['--with-deps'])]);
 	fs.mkdirSync(path.dirname(stateFile), { recursive: true });
 	fs.writeFileSync(stateFile, state);
 }

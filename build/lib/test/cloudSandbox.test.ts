@@ -460,6 +460,22 @@ suite('Cloud Sandbox install setup', () => {
 		assert.throws(() => prepareCloudSandbox({ ...options, arch: 'x64' }), /complete Node.js version/);
 	});
 
+	test('reuses pinned Bun for native setup without downloading Node', { skip: !process.versions.bun }, t => {
+		const root = fixture(t);
+		fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({
+			engines: { node: '^24.999.0' }, packageManager: `bun@${process.versions.bun}`,
+		}));
+		const executable = prepareCloudSandbox({
+			root, home: root, platform: 'linux', arch: 'x64', env: { GITHUB_ENVIRONMENT_ID: 'environment' },
+			run(command) {
+				if (command === 'dpkg-query') { return installedPackages; }
+				if (command === 'bun') { return process.versions.bun!; }
+				throw new Error(`Unexpected prerequisite: ${command}`);
+			},
+		});
+		assert.equal(executable, process.execPath);
+	});
+
 	test('provides the pinned bun next to Node only when PATH selects another version', t => {
 		if (process.platform === 'win32') {
 			t.skip('The sandbox links bun with POSIX symlinks.');
@@ -539,7 +555,7 @@ suite('Cloud Sandbox install setup', () => {
 		finishCloudSandbox({ ...options, env: { GITHUB_ENVIRONMENT_ID: 'replacement' } });
 		assert.deepStrictEqual(calls, [true, false, true, true].flatMap(withDeps => [
 			{ command: 'bun', args: ['run', 'electron', 'x64'] },
-			{ command: 'bun', args: ['run', 'playwright', 'install', ...(withDeps ? ['--with-deps'] : [])] },
+			{ command: 'bun', args: ['run', 'playwright-install', ...(withDeps ? ['--with-deps'] : [])] },
 		]));
 	});
 
@@ -579,10 +595,10 @@ suite('Cloud Sandbox install setup', () => {
 			results.push({ expectedInstalled: isExpectedElectronInstalled(root), calls });
 		}
 		assert.deepStrictEqual(results, [
-			{ expectedInstalled: true, calls: [['run', 'playwright', 'install', '--with-deps']] },
-			{ expectedInstalled: true, calls: [['run', 'playwright', 'install']] },
-			{ expectedInstalled: false, calls: [['run', 'electron', 'x64'], ['run', 'playwright', 'install']] },
-			{ expectedInstalled: false, calls: [['run', 'electron', 'x64'], ['run', 'playwright', 'install']] },
+			{ expectedInstalled: true, calls: [['run', 'playwright-install', '--with-deps']] },
+			{ expectedInstalled: true, calls: [['run', 'playwright-install']] },
+			{ expectedInstalled: false, calls: [['run', 'electron', 'x64'], ['run', 'playwright-install']] },
+			{ expectedInstalled: false, calls: [['run', 'electron', 'x64'], ['run', 'playwright-install']] },
 		]);
 	});
 
@@ -594,7 +610,7 @@ suite('Cloud Sandbox install setup', () => {
 		const options = {
 			root, platform: 'linux' as const, env: { GITHUB_ENVIRONMENT_ID: 'environment' },
 			run: (command: string, args: readonly string[]) => {
-				if (args.includes('playwright')) {
+				if (args.includes('playwright-install')) {
 					calls.push([...args]);
 					throw new Error('Playwright prerequisites failed');
 				}
@@ -609,7 +625,7 @@ suite('Cloud Sandbox install setup', () => {
 			calls,
 			saved: fs.existsSync(path.join(root, '.build', 'cloud-sandbox-playwright-deps')),
 		}, {
-			calls: Array.from({ length: 2 }, () => ['run', 'playwright', 'install', '--with-deps']),
+			calls: Array.from({ length: 2 }, () => ['run', 'playwright-install', '--with-deps']),
 			saved: false,
 		});
 	});

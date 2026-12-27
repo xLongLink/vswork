@@ -104,23 +104,24 @@ if (isCloudSandbox()) {
 	const release = await acquireSetupLock(path.join(directory, 'setup.lock'));
 	try {
 		const stateFile = path.join(root, '.build/cloud-sandbox-setup');
-		let node = process.execPath;
 		let fingerprint = setupFingerprint(process.versions.bun ?? process.versions.node);
 		const completed = fs.existsSync(stateFile)
 			&& fs.readFileSync(stateFile, 'utf8') === fingerprint
 			&& hasElectronHeaders();
+		const runtime = completed ? process.execPath : prepareCloudSandbox()!;
+		const env = { ...process.env, PATH: `${path.dirname(runtime)}${path.delimiter}${process.env.PATH ?? ''}` };
 		if (!completed) {
-			node = prepareCloudSandbox()!;
-			prepareCloudSandboxBun({ env: { ...process.env, PATH: `${path.dirname(node)}${path.delimiter}${process.env.PATH ?? ''}` } });
-			fingerprint = setupFingerprint(execFileSync(node, ['--version'], { encoding: 'utf8' }).trim().replace(/^v/, ''));
+			prepareCloudSandboxBun({ env });
+			if (runtime !== process.execPath) {
+				fingerprint = setupFingerprint(execFileSync(runtime, ['--version'], { encoding: 'utf8' }).trim().replace(/^v/, ''));
+			}
 		}
 		// These limits belong to processes, not the cached checkout setup.
 		const agentPid = process.argv[2] === '--agent-pid' ? Number(process.argv[3]) : process.ppid;
 		raiseCloudSandboxFileLimit(agentPid);
 		raiseCloudSandboxFileLimit(process.pid);
 		if (!completed) {
-			const env = { ...process.env, PATH: `${path.dirname(node)}${path.delimiter}${process.env.PATH ?? ''}` };
-			execFileSync(node, ['build/npm/preinstall.ts'], { cwd: root, stdio: 'inherit', env });
+			execFileSync(runtime, ['build/npm/preinstall.ts'], { cwd: root, stdio: 'inherit', env });
 			fs.mkdirSync(path.dirname(stateFile), { recursive: true });
 			fs.writeFileSync(stateFile, fingerprint);
 		}
