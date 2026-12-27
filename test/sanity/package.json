@@ -5,19 +5,16 @@
   "type": "module",
   "main": "./out/index.js",
   "scripts": {
-    "compile": "bun run --bun tsc",
+    "compile": "bun check --no-script -p tsconfig.json && bun build ./src/*.ts --root ./src --target=node --no-bundle --outdir out --sourcemap=linked",
     "start": "bun ./src/index.ts"
   },
   "dependencies": {
-    "minimist": "^1.2.8",
     "mocha": "^11.7.5",
     "mocha-junit-reporter": "^2.2.1",
     "playwright": "^1.57.0"
   },
   "devDependencies": {
-    "@types/minimist": "^1.2.5",
     "@types/mocha": "^10.0.10",
-    "@types/node": "24.x",
-    "typescript": "^6.0.0-dev.20251110"
+    "@types/node": "24.x"
   }
 }

@@ -7,12 +7,11 @@ import * as path from 'path';
 import * as cp from 'child_process';
 import * as playwright from '@playwright/test';
 import * as url from 'url';
-import * as tmp from 'tmp';
+import { tmpdir } from 'node:os';
 import { URI } from 'vscode-uri';
 import kill from 'tree-kill';
-import minimist from 'minimist';
-import { promisify } from 'util';
-import { promises, rmSync } from 'fs';
+import { parseArgs, promisify } from 'node:util';
+import { mkdtempSync, promises, rmSync } from 'node:fs';
 
 const root = path.join(__dirname, '..', '..', '..', '..');
 const logsPath = path.join(root, '.build', 'logs', 'integration-tests-browser');
@@ -20,31 +19,27 @@ const logsPath = path.join(root, '.build', 'logs', 'integration-tests-browser');
 // Set once the tests finished and the runner stops the server itself; any other server exit fails the run.
 let serverStopRequested = false;
 
-const args = minimist(process.argv.slice(2), {
-	string: [
-		// path to the workspace (folder or *.code-workspace file) to open in the test
-		'workspacePath',
-		// path to the extension to test
-		'extensionDevelopmentPath',
-		// path to the extension tests
-		'extensionTestsPath',
-		// browser in which integration tests should run
-		'browser'
-	],
-	boolean: [
-		'help',
-		// do not run browsers headless
-		'debug'
-	],
-	alias: {
-		h: 'help'
-	},
-	default: {
-		'browser': 'chromium'
+const { values: args } = parseArgs({
+	strict: false,
+	options: {
+		workspacePath: { type: 'string' },
+		extensionDevelopmentPath: { type: 'string' },
+		extensionTestsPath: { type: 'string' },
+		browser: { type: 'string', default: 'chromium' },
+		help: { type: 'boolean', short: 'h' },
+		debug: { type: 'boolean' }
 	}
 });
 
-if (args.help) {
+const { workspacePath, extensionDevelopmentPath, extensionTestsPath, browser } = args;
+if (
+	args.help === true ||
+	args.help === 'true' ||
+	typeof workspacePath !== 'string' ||
+	typeof extensionDevelopmentPath !== 'string' ||
+	typeof extensionTestsPath !== 'string' ||
+	typeof browser !== 'string'
+) {
 	console.error(`Integration test runner for VS Code in the browser
 	Usage: bun test/integration/browser/src/index.ts [options]
 
@@ -59,15 +54,18 @@ if (args.help) {
 	process.exit(1);
 }
 
+const debug = args.debug === true || args.debug === 'true';
+const testWorkspacePath = URI.file(path.resolve(workspacePath)).path;
+const extensionPath = URI.file(path.resolve(extensionDevelopmentPath)).path;
+const testsPath = URI.file(path.resolve(extensionTestsPath)).path;
 const width = 1440;
 const height = 900;
 
 type BrowserType = 'chromium' | 'firefox' | 'webkit';
-type BrowserChannel = 'msedge' | 'chrome';
 
 async function runTestsInBrowser(
 	browserType: BrowserType,
-	browserChannel: BrowserChannel,
+	browserChannel: string | undefined,
 	endpoint: URL,
 	server: cp.ChildProcess,
 	serverFamily: string | undefined
@@ -76,7 +74,7 @@ async function runTestsInBrowser(
 	// first. Each new connection then waits for a refused IPv4 attempt (about 2 s on Windows) and can fail outright
 	// with NS_ERROR_CONNECTION_REFUSED, so make Firefox try the family the server bound first.
 	const firefoxUserPrefs = browserType === 'firefox' && serverFamily ? { 'network.dns.preferIPv6': serverFamily === 'IPv6' } : undefined;
-	const browser = await playwright[browserType].launch({ headless: !Boolean(args.debug), channel: browserChannel, firefoxUserPrefs });
+	const browser = await playwright[browserType].launch({ headless: !debug, channel: browserChannel, firefoxUserPrefs });
 	const context = await browser.newContext();
 
 	const page = await context.newPage();
@@ -118,7 +116,7 @@ async function runTestsInBrowser(
 			console.error(`Error saving web client logs (${error})`);
 		}
 
-		if (args.debug) {
+		if (debug) {
 			return;
 		}
 
@@ -141,9 +139,8 @@ async function runTestsInBrowser(
 	const host = endpoint.host;
 	const protocol = 'vscode-remote';
 
-	const testWorkspacePath = URI.file(path.resolve(args.workspacePath)).path;
-	const testExtensionUri = url.format({ pathname: URI.file(path.resolve(args.extensionDevelopmentPath)).path, protocol, host, slashes: true });
-	const testFilesUri = url.format({ pathname: URI.file(path.resolve(args.extensionTestsPath)).path, protocol, host, slashes: true });
+	const testExtensionUri = url.format({ pathname: extensionPath, protocol, host, slashes: true });
+	const testFilesUri = url.format({ pathname: testsPath, protocol, host, slashes: true });
 
 	const payloadParam = `[["extensionDevelopmentPath","${testExtensionUri}"],["extensionTestsPath","${testFilesUri}"],["enableProposedApi",""],["webviewExternalEndpointCommit","ef65ac1ba57f57f2a3961bfe94aa20481caca4c6"],["skipWelcome","true"]]`;
 
@@ -193,11 +190,10 @@ function consoleLogFn(msg: playwright.ConsoleMessage) {
 
 async function launchServer(
 	browserType: BrowserType,
-	browserChannel: BrowserChannel
+	browserChannel: string | undefined
 ): Promise<{ endpoint: URL; server: cp.ChildProcess; serverFamily: string | undefined }> {
 	// Ensure a tmp user-data-dir is used for the tests
-	const tmpDir = tmp.dirSync({ prefix: 't' });
-	const testDataPath = tmpDir.name;
+	const testDataPath = mkdtempSync(path.join(tmpdir(), 't'));
 	process.once('exit', () => rmSync(testDataPath, { recursive: true, force: true, maxRetries: 3 }));
 
 	const userDataDir = path.join(testDataPath, 'd');
@@ -226,14 +222,14 @@ async function launchServer(
 		const { serverApplicationName } = require(path.join(process.env.VSCODE_REMOTE_SERVER_PATH, 'product.json'));
 		serverLocation = path.join(process.env.VSCODE_REMOTE_SERVER_PATH, 'bin', `${serverApplicationName}${process.platform === 'win32' ? '.cmd' : ''}`);
 
-		if (args.debug) {
+		if (debug) {
 			console.log(`Starting built server from '${serverLocation}'`);
 		}
 	} else {
 		serverLocation = path.join(root, `build/scripts/code-server.${process.platform === 'win32' ? 'bat' : 'sh'}`);
 		process.env.VSCODE_DEV = '1';
 
-		if (args.debug) {
+		if (debug) {
 			console.log(`Starting server out of sources from '${serverLocation}'`);
 		}
 	}
@@ -245,11 +241,11 @@ async function launchServer(
 	const maxServerStderr = 8 * 1024;
 	let serverStderr = '';
 
-	const stdio: cp.StdioOptions = args.debug ? 'pipe' : ['ignore', 'pipe', 'pipe'];
+	const stdio: cp.StdioOptions = debug ? 'pipe' : ['ignore', 'pipe', 'pipe'];
 	const shell: boolean = process.platform === 'win32';
 	const serverProcess = cp.spawn(serverLocation, serverArgs, { env, stdio, shell });
 
-	if (args.debug) {
+	if (debug) {
 		serverProcess.stderr!.on('data', error => console.log(`Server stderr: ${error}`));
 		serverProcess.stdout!.on('data', data => console.log(`Server stdout: ${data}`));
 	} else {
@@ -310,7 +306,10 @@ async function launchServer(
 	});
 }
 
-const [browserType, browserChannel] = args.browser.split('-');
+const [browserType, browserChannel] = browser.split('-');
+if (browserType !== 'chromium' && browserType !== 'firefox' && browserType !== 'webkit') {
+	throw new Error(`Unknown browser: ${browserType}`);
+}
 launchServer(browserType, browserChannel).then(
 	async ({ endpoint, server, serverFamily }) => {
 		return runTestsInBrowser(browserType, browserChannel, endpoint, server, serverFamily);
