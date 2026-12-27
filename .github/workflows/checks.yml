@@ -366,9 +366,9 @@ jobs:
           fi | tee "$RUNNER_TEMP/unit.log"
           grep -Eq '([2-9]|[1-9][0-9]+) passing' "$RUNNER_TEMP/unit.log"
       - uses: actions/upload-artifact@v4
-        if: "!cancelled() && startsWith(matrix.suite, 'electron-') && (failure() || github.event_name == 'schedule')"
+        if: "!cancelled() && startsWith(matrix.suite, 'electron-') && (failure() || needs.prepare.outputs.selected != 'true')"
         with:
-          name: report-${{ matrix.suite }}-attempt-${{ github.event_name == 'schedule' && 'nightly' || github.run_attempt }}
+          name: report-${{ matrix.suite }}-attempt-${{ needs.prepare.outputs.selected == 'true' && github.run_attempt || 'full' }}
           path: ${{ runner.temp }}/reports/*.json
           retention-days: 7
           overwrite: true
@@ -430,7 +430,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [api, other]
+        group: [api, git, colorize]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -479,17 +479,18 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
-        if: github.event_name == 'schedule' || needs.tests.result == 'failure'
+        if: needs.tests.result == 'failure' || (needs.tests.result == 'success' && needs.prepare.outputs.selected != 'true')
         with:
-          pattern: report-electron-*-attempt-${{ github.event_name == 'schedule' && 'nightly' || github.run_attempt }}
+          pattern: report-electron-*-attempt-${{ needs.prepare.outputs.selected == 'true' && github.run_attempt || 'full' }}
           path: reports
       - name: Collect Electron timings
-        if: github.event_name == 'schedule' && needs.tests.result == 'success'
+        id: timings
+        if: needs.prepare.outputs.selected != 'true' && needs.tests.result == 'success'
         run: |
           mkdir -p .build/test-plan
           jq -se 'map(.durations) | add | select(length > 0)' reports/*/*.json > .build/test-plan/timings.json
       - uses: actions/cache/save@v4
-        if: github.event_name == 'schedule' && needs.tests.result == 'success'
+        if: steps.timings.outcome == 'success'
         with:
           key: electron-timings-${{ github.run_id }}
           path: .build/test-plan/timings.json

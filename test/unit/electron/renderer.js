@@ -555,7 +555,7 @@ async function runTests(opts) {
 
 	// a worker process of a parallel run (see parallel.ts) only runs the test files it claims
 	const shard = process.env.VSWORK_ELECTRON_SHARD;
-	const testFiles = opts.workerDir || shard ? trackTestFiles(mocha.suite) : undefined;
+	let testFiles = opts.workerDir || shard ? trackTestFiles(mocha.suite) : undefined;
 
 	await loadTests(opts);
 
@@ -578,6 +578,11 @@ async function runTests(opts) {
 		}
 		mocha.suite.suites = mocha.suite.suites.filter(suite => !excluded.has(suite));
 		mocha.suite.tests = mocha.suite.tests.filter(test => !excluded.has(test));
+		if (timings) {
+			// selectShard yields the slowest files first. Only reorder the worker queue after registration.
+			const registered = testFiles;
+			testFiles = new Map(Array.from(selected, file => [file, registered.get(file)]));
+		}
 	}
 
 	if (opts.workerDir && testFiles) {
@@ -600,11 +605,14 @@ async function runTests(opts) {
 
 	runner.on('test', test => currentTest = test);
 	if (report) {
-		runner.on('test end', test => {
-			if (test.file) {
-				durations.set(test.file, (durations.get(test.file) ?? 0) + (test.duration ?? 0));
+		/** @param {Mocha.Runnable} runnable */
+		const recordDuration = runnable => {
+			if (runnable.file) {
+				durations.set(runnable.file, (durations.get(runnable.file) ?? 0) + (runnable.duration ?? 0));
 			}
-		});
+		};
+		runner.on('test end', recordDuration);
+		runner.on('hook end', recordDuration);
 		runner.on('fail', test => failures.push({ file: test.file ?? '', title: test.fullTitle() }));
 	}
 

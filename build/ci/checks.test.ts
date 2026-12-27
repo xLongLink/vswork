@@ -45,5 +45,7 @@ test('each lockfile invalidates only its own install while shared native build c
 	assert.deepEqual(changed('bun.lock'), ['root']);
 	assert.deepEqual(changed('build/bun.lock'), ['build']);
 	assert.deepEqual(changed('runtimes/bun.lock'), ['runtimes']);
+	mkdirSync(join(cwd, '.github/actions/prepare-linux'), { recursive: true });
+	assert.deepEqual(changed('.github/actions/prepare-linux/action.yml'), []);
 	assert.deepEqual(changed('build/npm/postinstall.ts'), ['build', 'root', 'runtimes']);
 });

@@ -166,9 +166,15 @@ fi
 # Check whether a given suite name matches the --suite filter.
 # Supports comma-separated patterns with shell globbing (e.g. "git*,api*").
 should_run_suite() {
+	local group
+	case "$1" in
+		api-*) group=api ;;
+		git|git-base|github-authentication|emmet|markdown|html) group=git ;;
+		*) group=colorize ;;
+	esac
 	case "${INTEGRATION_TEST_GROUP:-}" in
-		api) [[ "$1" == api-* ]] || return 1 ;;
-		other) [[ "$1" != api-* ]] || return 1 ;;
+		api|git|colorize) [[ "$INTEGRATION_TEST_GROUP" == "$group" ]] || return 1 ;;
+		other) [[ "$group" != api ]] || return 1 ;;
 		'') ;;
 		*) echo "Invalid INTEGRATION_TEST_GROUP" >&2; exit 1 ;;
 	esac
