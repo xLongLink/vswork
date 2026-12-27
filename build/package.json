@@ -30,7 +30,6 @@
     "@types/xml2js": "0.0.33",
     "@vscode/vsce": "4.1.1",
     "ansi-colors": "^3.2.3",
-    "chokidar": "^6.0.1",
     "debug": "^4.3.2",
     "esbuild": "0.27.2",
     "extract-zip": "^2.0.1",
@@ -50,7 +49,7 @@
     "copy-policy-dto": "bun lib/policies/copyPolicyDto.ts",
     "pretypecheck": "bun run copy-policy-dto",
     "typecheck": "bun check --no-script -p tsconfig.json --incremental",
-    "watch": "bun run copy-policy-dto && cd .. && bun run tsc --project build/tsconfig.json --watch",
+    "watch": "bun run copy-policy-dto && bun watch.ts",
     "test": "bun test --parallel=4 --timeout 30000 ./ci/ ./lib/ ./client/ ./bundle/ ./npm/ ./tools/oss/ && node --test 'lint/tests/*.test.ts'"
   },
   "workspaces": [
