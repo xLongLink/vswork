@@ -448,6 +448,8 @@ const overrides: OxlintOverride[] = [
 		rules: {
 			'jsdoc-js/tag-lines': 'off',
 			'jsdoc-js/valid-types': 'off',
+			'jsdoc-js/check-tag-names': 'warn',
+			'jsdoc-js/require-returns': 'warn',
 			'jsdoc-js/no-multi-asterisks': [
 				'warn',
 				{
@@ -867,18 +869,6 @@ const overrides: OxlintOverride[] = [
 		}
 	},
 ];
-
-// Bun lacks the native JSDoc plugin. Oxlint checks the API declaration separately.
-if (!process.env.VSWORK_BUN_LINT) {
-	overrides.push({
-		files: ['**/vscode.d.ts'],
-		plugins: ['jsdoc'],
-		rules: {
-			'jsdoc/check-tag-names': ['warn', { definedTags: ['return', 'hidden', 'reference', 'note'] }],
-			'jsdoc/require-returns': 'warn'
-		}
-	});
-}
 
 export default {
 	options: { reportUnusedDisableDirectives: 'warn' },

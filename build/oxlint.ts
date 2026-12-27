@@ -10,8 +10,6 @@ import { checkNoNewJavaScriptFiles, getChangedFilesScope, getLintScope, splitFil
 import { typeAwareLintFolders } from './lint/config/typeAware.ts';
 
 const root = path.dirname(import.meta.dirname);
-const api = 'src/vscode-dts/vscode.d.ts';
-const bunEnv = { ...process.env, VSWORK_BUN_LINT: '1' };
 
 interface Diagnostic {
 	readonly message: string;
@@ -45,10 +43,9 @@ export function formatCompact(diagnostics: readonly Diagnostic[], cwd: string): 
 	return lines.map(line => `${line.file}: ${line.text}`).join('\n');
 }
 
-async function lint(args: string[], jsdoc = false): Promise<{ diagnostics: Diagnostic[]; number_of_files: number }> {
-	const command = jsdoc ? ['run', '--bun', 'oxlint'] : ['lint', '--no-script'];
-	const result = await $`${process.execPath} ${command} --format json --max-warnings 0 --no-error-on-unmatched-pattern ${args}`
-		.cwd(root).env(jsdoc ? process.env : bunEnv).quiet().nothrow();
+async function lint(args: string[]): Promise<{ diagnostics: Diagnostic[]; number_of_files: number }> {
+	const result = await $`${process.execPath} lint --no-script --format json --max-warnings 0 --no-error-on-unmatched-pattern ${args}`
+		.cwd(root).quiet().nothrow();
 	const report = result.stdout.length && result.exitCode <= 1 ? result.json() : undefined;
 	if (!report || (result.exitCode && !report.diagnostics?.length)) {
 		throw new Error(result.stderr.toString() || result.text() || `Lint failed with exit code ${result.exitCode}`);
@@ -78,19 +75,15 @@ export async function oxlint(args: readonly string[]): Promise<number> {
 	const files = new Set<string>();
 	if (!full) {
 		for (const batch of splitFiles(targets)) {
-			const stdout = await $`${process.execPath} lint --no-script --list-files --no-error-on-unmatched-pattern ${batch}`.cwd(root).env(bunEnv).text();
+			const stdout = await $`${process.execPath} lint --no-script --list-files --no-error-on-unmatched-pattern ${batch}`.cwd(root).text();
 			for (const file of stdout.split(/\r?\n/).filter(Boolean)) {
 				files.add(path.relative(root, file).replaceAll('\\', '/'));
 			}
 		}
 	}
 	const typed = (file: string) => typeAwareLintFolders.some(folder => file.startsWith(folder));
-	const ordinary = full ? [...typeAwareLintFolders.map(folder => `--ignore-pattern=${folder}**`), `--ignore-pattern=${api}`, '.'] : [...files].filter(file => !typed(file) && file !== api);
+	const ordinary = full ? [...typeAwareLintFolders.map(folder => `--ignore-pattern=${folder}**`), '.'] : [...files].filter(file => !typed(file));
 	const extensions = full ? typeAwareLintFolders : [...files].filter(typed);
-	const jobs = [];
-	if (full || files.has(api)) {
-		jobs.push(lint([api], true));
-	}
 	const runGroup = async (files: readonly string[], flags: string[]) => {
 		const results = [];
 		for (const batch of splitFiles(files)) {
@@ -98,7 +91,7 @@ export async function oxlint(args: readonly string[]): Promise<number> {
 		}
 		return results;
 	};
-	const results = (await Promise.all([...jobs, runGroup(ordinary, []), runGroup(extensions, ['--type-aware'])])).flat();
+	const results = (await Promise.all([runGroup(ordinary, []), runGroup(extensions, ['--type-aware'])])).flat();
 	const diagnostics = results.flatMap(result => result.diagnostics);
 	if (diagnostics.length) {
 		console.log(formatCompact(diagnostics, root));

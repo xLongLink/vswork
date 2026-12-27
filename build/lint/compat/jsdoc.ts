@@ -5,6 +5,7 @@
 
 import type { Plugin } from '@oxlint/plugins';
 import checkParamNames from './jsdoc/check-param-names.ts';
+import { checkTagNames, requireReturns } from './jsdoc/declarations.ts';
 import noMultiAsterisks from './jsdoc/no-multi-asterisks.ts';
 import noTypes from './jsdoc/no-types.ts';
 import requireJsdoc from './jsdoc/require-jsdoc.ts';
@@ -20,9 +21,11 @@ export default {
 	meta: { name: 'jsdoc-js' },
 	rules: {
 		'check-param-names': checkParamNames,
+		'check-tag-names': checkTagNames,
 		'no-multi-asterisks': noMultiAsterisks,
 		'no-types': noTypes,
 		'require-jsdoc': requireJsdoc,
+		'require-returns': requireReturns,
 		'tag-lines': tagLines,
 		'valid-types': validTypes,
 	},
