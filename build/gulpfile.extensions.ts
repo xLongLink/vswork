@@ -10,7 +10,6 @@ EventEmitter.defaultMaxListeners = 100;
 
 import { buildWebExtensions } from './lib/extensionMedia.ts';
 import * as path from 'path';
-import { gulp } from './lib/gulp/facade.ts';
 import * as ext from './lib/extensions.ts';
 import * as task from './lib/gulp/task.ts';
 import * as util from './lib/util.ts';
@@ -65,11 +64,6 @@ task.task(compileExtensionMediaBuildTask);
 export const cleanExtensionsBuildTask = task.define('clean-extensions-build', util.rimraf('.build/extensions'));
 
 /**
- * brings in the marketplace extensions for the build
- */
-const bundleMarketplaceExtensionsBuildTask = task.define('bundle-marketplace-extensions-build', () => ext.packageMarketplaceExtensionsStream(false).pipe(gulp.dest('.build')));
-
-/**
  * Compiles the non-native extensions for the build
  * @note this does not clean the directory ahead of it. See {@link cleanExtensionsBuildTask} for that.
  */
@@ -80,18 +74,10 @@ task.task(compileNonNativeExtensionsBuildTask);
  * Compiles the native extensions for the build
  * @note this does not clean the directory ahead of it. See {@link cleanExtensionsBuildTask} for that.
  */
-export const compileNativeExtensionsBuildTask = task.define('compile-native-extensions-build', () => ext.packageNativeLocalExtensionsStream(false).pipe(gulp.dest('.build')));
+export const compileNativeExtensionsBuildTask = task.define('compile-native-extensions-build', () => ext.packageLocalExtensions(false, 'native'));
 task.task(compileNativeExtensionsBuildTask);
 
-/**
- * Compiles the extensions for the build.
- * This is essentially a helper task that combines {@link cleanExtensionsBuildTask}, {@link compileNonNativeExtensionsBuildTask} and {@link compileNativeExtensionsBuildTask}
- */
-export const compileAllExtensionsBuildTask = task.define('compile-extensions-build', task.series(
-	cleanExtensionsBuildTask,
-	bundleMarketplaceExtensionsBuildTask,
-	task.define('bundle-extensions-build', () => ext.packageAllLocalExtensionsStream(false).pipe(gulp.dest('.build'))),
-));
+export const compileAllExtensionsBuildTask = task.define('compile-extensions-build', async () => (await import('./ci/extensions.ts')).packageDesktopExtensions());
 task.task(compileAllExtensionsBuildTask);
 
 

@@ -3,137 +3,53 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { through, merge, mapStreamSync } from './streams.ts';
 import fs from 'fs';
-import cp from 'child_process';
 import glob from 'glob';
-import { gulp, filter, rename, buffer, vinylZip, jsonEditor } from './gulp/facade.ts';
 import path from 'path';
-import crypto from 'crypto';
-import { Readable, Stream } from 'stream';
-import { pipeline } from 'node:stream/promises';
-import File from 'vinyl';
-import { createStatsStream } from './stats.ts';
-import { licenseSections } from './licenses.ts';
-import * as util2 from './util.ts';
-import fancyLog from 'fancy-log';
-import ansiColors from 'ansi-colors';
 import * as jsoncParser from 'jsonc-parser';
-import { getProductionDependencies } from './dependencies.ts';
-import { type IExtensionDefinition, getExtensionStream } from './builtInExtensions.ts';
-import { fetchUrls, fetchGithub } from './fetch.ts';
 import minimatch from 'minimatch';
-import { createTsgoStream } from './tsgo.ts';
-import { getBuildRootsForExtension } from './extensionMedia.ts';
+import { licenseSections } from './licenses.ts';
+import { getProductionDependencies, moduleIgnorePatterns } from './dependencies.ts';
+import { type IExtensionDefinition, ensureBuiltInExtension } from './builtInExtensions.ts';
+import { createGlobFilter } from './changedFiles.ts';
+import { spawnTsgo } from './tsgo.ts';
+import { esbuildExtensions, getBuildRootsForExtension } from './extensionMedia.ts';
 export { esbuildExtensions, buildExtensionMedia } from './extensionMedia.ts';
 
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
 
 const root = path.dirname(path.dirname(import.meta.dirname));
-// const commit = getVersion(root);
-// const sourceMappingURLBase = `https://main.vscode-cdn.net/sourcemaps/${commit}`;
 
-function minifyExtensionResources(input: Stream, patterns: string[] = ['**/*.json', '**/*.code-snippets']): Stream {
-	const jsonFilter = filter(patterns, { restore: true });
-	return input
-		.pipe(jsonFilter)
-		.pipe(buffer())
-		.pipe(mapStreamSync((f: File) => {
-			const errors: jsoncParser.ParseError[] = [];
-			const value = jsoncParser.parse(f.contents!.toString('utf8'), errors, { allowTrailingComma: true });
-			if (errors.length === 0) {
-				// file parsed OK => just stringify to drop whitespace and comments
-				f.contents = Buffer.from(JSON.stringify(value));
+const minifyResource = createGlobFilter(['**/*.json', '**/*.code-snippets'], false);
+const executable = createGlobFilter(['**/*.sh'], false);
+
+function copyExtensionFile(source: string, output: string, relative: string, kind: 'bundled' | 'marketplace' | 'plain' | 'dependency') {
+	const destination = path.join(output, relative);
+	fs.mkdirSync(path.dirname(destination), { recursive: true });
+	if (kind !== 'dependency' && minifyResource(relative)) {
+		const contents = fs.readFileSync(source);
+		const errors: jsoncParser.ParseError[] = [];
+		const data = jsoncParser.parse(contents.toString(), errors, { allowTrailingComma: true });
+		if (relative === 'package.json' && kind !== 'plain') {
+			if (errors.length) {
+				throw new Error(`Invalid extension manifest: ${source}`);
 			}
-			return f;
-		}))
-		.pipe(jsonFilter.restore);
-}
-
-function updateExtensionPackageJSON(input: Stream, update: (data: any) => any): Stream {
-	const packageJsonFilter = filter('extensions/*/package.json', { restore: true });
-	return input
-		.pipe(packageJsonFilter)
-		.pipe(buffer())
-		.pipe(mapStreamSync((f: File) => {
-			const data = JSON.parse(f.contents!.toString('utf8'));
-			f.contents = Buffer.from(JSON.stringify(update(data)));
-			return f;
-		}))
-		.pipe(packageJsonFilter.restore);
-}
-
-function fromLocal(extensionPath: string, forWeb: boolean): Stream {
-
-	const esbuildConfigFileName = forWeb ? 'esbuild.browser.mts' : 'esbuild.mts';
-
-	const hasEsbuild = fs.existsSync(path.join(extensionPath, esbuildConfigFileName));
-
-	let input: Stream;
-	let isBundled = false;
-
-	if (hasEsbuild) {
-		const typeCheckRoots = getBuildRootsForExtension(extensionPath);
-		input = merge(
-			fromLocalEsbuild(extensionPath, esbuildConfigFileName),
-			...typeCheckRoots.map(root => typeCheckExtensionStream(root, forWeb)),
-		);
-		isBundled = true;
-	} else {
-		input = fromLocalNormal(extensionPath);
-	}
-
-	if (isBundled) {
-		input = updateExtensionPackageJSON(input, (data: any) => {
 			delete data.scripts;
 			delete data.dependencies;
 			delete data.devDependencies;
-			if (data.main) {
+			if (kind === 'bundled' && data.main) {
 				data.main = data.main.replace('/out/', '/dist/');
 			}
-			return data;
-		});
-	}
-
-	return input;
-}
-
-export function typeCheckExtensionStream(extensionPath: string, forWeb: boolean): Stream {
-	const tsconfigFileName = forWeb ? 'tsconfig.browser.json' : 'tsconfig.json';
-	const tsconfigPath = path.join(extensionPath, tsconfigFileName);
-	return createTsgoStream(tsconfigPath, { taskName: 'typechecking extension (tsgo)', noEmit: true });
-}
-
-
-/**
- * A file of a packaged extension: `path` inside the extension and `localPath`, the file on disk
- * (different for a dependency that Bun hoisted out of the extension's `node_modules`).
- */
-interface IExtensionFile {
-	readonly path: string;
-	readonly localPath: string;
-}
-
-function toVinylFiles(extensionPath: string, entries: readonly IExtensionFile[]): File[] {
-	const files: File[] = entries.map(entry => new File({
-		path: path.join(extensionPath, entry.path),
-		stat: fs.statSync(entry.localPath),
-		base: extensionPath,
-		contents: fs.createReadStream(entry.localPath)
-	}));
-	const prefix = `extensions/${path.basename(extensionPath)}/`;
-	for (const [name, text] of licenseSections()) {
-		if (!name.startsWith(prefix) || name.endsWith('.json')) {
-			continue;
 		}
-		const relative = name.slice(prefix.length);
-		if (relative.startsWith('test/') || relative.startsWith('chat-lib/') || entries.some(entry => entry.path === relative)) {
-			continue;
+		fs.writeFileSync(destination, errors.length ? contents : JSON.stringify(data));
+		fs.chmodSync(destination, fs.statSync(source).mode & 0o777);
+	} else {
+		fs.copyFileSync(source, destination);
+		if (executable(relative)) {
+			fs.chmodSync(destination, 0o755);
 		}
-		files.push(new File({ base: extensionPath, path: path.join(extensionPath, relative), contents: Buffer.from(text) }));
 	}
-	return files;
 }
 
 /**
@@ -150,25 +66,6 @@ function findPackageFolder(fromFolder: string, packageName: string): string {
 			throw new Error(`Cannot find package ${packageName} from ${fromFolder}`);
 		}
 	}
-}
-
-function fromLocalNormal(extensionPath: string): Stream {
-	const vsce = require('@vscode/vsce') as typeof import('@vscode/vsce');
-	const result = through();
-
-	// The extension is packaged as is, without its dependencies: Bun can hoist them out of the
-	// extension's folder, where vsce doesn't look for them.
-	const packageJson = JSON.parse(fs.readFileSync(path.join(extensionPath, 'package.json'), 'utf8'));
-	const dependencies = [...Object.keys(packageJson.dependencies ?? {}), ...Object.keys(packageJson.optionalDependencies ?? {})];
-	if (dependencies.length > 0) {
-		throw new Error(`Extension ${path.basename(extensionPath)} has production dependencies (${dependencies.join(', ')}) but is packaged without bundling, so they would be missing. Bundle it with esbuild.mts (and esbuild.browser.mts for the web), or package its dependencies explicitly (packagedDependenciesByExtension in build/lib/extensions.ts).`);
-	}
-
-	vsce.listFiles({ cwd: extensionPath, packageManager: vsce.PackageManager.None })
-		.then(fileNames => Readable.from(toVinylFiles(extensionPath, fileNames.map(fileName => ({ path: fileName, localPath: path.join(extensionPath, fileName) })))).pipe(result))
-		.catch(err => result.emit('error', err));
-
-	return result.pipe(createStatsStream(path.basename(extensionPath)));
 }
 
 /**
@@ -192,147 +89,66 @@ export function createVscodeignoreFilter(extensionPath: string): (filePath: stri
 	return filePath => !ignored.some(pattern => matches(filePath, pattern)) || negated.some(pattern => matches(filePath, pattern));
 }
 
-function fromLocalEsbuild(extensionPath: string, esbuildConfigFileName: string): Stream {
-	const vsce = require('@vscode/vsce') as typeof import('@vscode/vsce');
-	const result = through();
-	const extensionName = path.basename(extensionPath);
-
-	// Extensions built with esbuild can still externalize runtime dependencies.
-	// Ensure those externals are included in the packaged built-in extension.
-	const packagedDependencies = extensionName === 'git' ? ['@vscode/fs-copyfile'] : [];
-
-	const esbuildScript = path.join(extensionPath, esbuildConfigFileName);
-
-	// Run esbuild, then collect the files
-	new Promise<void>((resolve, reject) => {
-		const proc = cp.execFile(process.argv[0], [esbuildScript], { cwd: extensionPath }, (error, _stdout, stderr) => {
-			if (error) {
-				return reject(error);
-			}
-
-			const matches = (stderr || '').match(/\> (.+): error: (.+)?/g);
-			fancyLog(`Bundled extension: ${ansiColors.yellow(path.join(path.basename(extensionPath), esbuildConfigFileName))} with ${matches ? matches.length : 0} errors.`);
-			for (const match of matches || []) {
-				fancyLog.error(match);
-			}
-			return resolve();
-		});
-
-		proc.stdout!.on('data', (data) => {
-			fancyLog(`${ansiColors.green('esbuilding')}: ${data.toString('utf8')}`);
-		});
-	}).then(() => {
-		// After esbuild completes, collect all files using vsce
-		return vsce.listFiles({ cwd: extensionPath, packageManager: vsce.PackageManager.None });
-	}).then(fileNames => {
-		const entries = new Map<string, IExtensionFile>(fileNames.map(fileName => [fileName, { path: fileName, localPath: path.join(extensionPath, fileName) }]));
-		// Like `vsce package`, which packages the files of the dependencies that the `.vscodeignore` selects.
-		const isPackaged = createVscodeignoreFilter(extensionPath);
-		for (const dependency of packagedDependencies) {
-			// The package can be hoisted out of the extension's node_modules; it is packaged at
-			// node_modules/<dependency> inside the extension. Only the package's own files are
-			// packaged: its dependencies (e.g. build-time node-addon-api) can be nested in it.
-			const dependencyFolder = findPackageFolder(extensionPath, dependency);
-			for (const localPath of glob.sync(path.join(dependencyFolder, '**'), { nodir: true, dot: true, ignore: path.join(dependencyFolder, 'node_modules', '**') })) {
-				const filePath = path.join('node_modules', dependency, path.relative(dependencyFolder, localPath));
-				// Exclude non-.node files from build directories to avoid timestamp-sensitive
-				// artifacts (e.g. Makefile) that break macOS universal builds due to SHA mismatches.
-				const parts = filePath.split(path.sep);
-				if (parts.indexOf('build') !== -1 && !filePath.endsWith('.node')) {
-					continue;
-				}
-				if (!isPackaged(parts.join('/'))) {
-					continue;
-				}
-				entries.set(filePath, { path: filePath, localPath });
-			}
+function addGitDependency(extensionPath: string, entries: Map<string, string>) {
+	const dependency = '@vscode/fs-copyfile';
+	const isPackaged = createVscodeignoreFilter(extensionPath);
+	// The package can be hoisted out of the extension's node_modules; it is packaged at
+	// node_modules/<dependency> inside the extension. Only the package's own files are
+	// packaged: its dependencies (e.g. build-time node-addon-api) can be nested in it.
+	const dependencyFolder = findPackageFolder(extensionPath, dependency);
+	for (const localPath of glob.sync(path.join(dependencyFolder, '**'), { nodir: true, dot: true, ignore: path.join(dependencyFolder, 'node_modules', '**') })) {
+		const filePath = path.join('node_modules', dependency, path.relative(dependencyFolder, localPath));
+		// Exclude non-.node files from build directories to avoid timestamp-sensitive
+		// artifacts (e.g. Makefile) that break macOS universal builds due to SHA mismatches.
+		const parts = filePath.split(path.sep);
+		if (parts.indexOf('build') !== -1 && !filePath.endsWith('.node')) {
+			continue;
 		}
-
-		Readable.from(toVinylFiles(extensionPath, [...entries.values()])).pipe(result);
-	}).catch(err => {
-		console.error(extensionPath);
-		console.error(packagedDependencies);
-		result.emit('error', err);
-	});
-
-	return result.pipe(createStatsStream(path.basename(extensionPath)));
+		if (!isPackaged(parts.join('/'))) {
+			continue;
+		}
+		entries.set(parts.join('/'), localPath);
+	}
 }
 
-const userAgent = 'VSCode Build';
-const baseHeaders = {
-	'X-Market-Client-Id': 'VSCode Build',
-	'User-Agent': userAgent,
-	'X-Market-User-Id': '291C1CD0-051A-4123-9B4B-30D60EF52EE2',
-};
-
-export function fromMarketplace(serviceUrl: string, { name: extensionName, version, sha256, metadata }: IExtensionDefinition): Stream {
-	const [publisher, name] = extensionName.split('.');
-	const url = `${serviceUrl}/publishers/${publisher}/vsextensions/${name}/${version}/vspackage`;
-
-	fancyLog('Downloading extension:', ansiColors.yellow(`${extensionName}@${version}`), '...');
-
-	const packageJsonFilter = filter('package.json', { restore: true });
-
-	return fetchUrls('', {
-		base: url,
-		nodeFetchOptions: {
-			headers: baseHeaders
-		},
-		checksumSha256: sha256
-	})
-		.pipe(vinylZip.src())
-		.pipe(filter('extension/**'))
-		.pipe(rename(p => p.dirname = p.dirname!.replace(/^extension\/?/, '')))
-		.pipe(packageJsonFilter)
-		.pipe(buffer())
-		.pipe(jsonEditor({ __metadata: metadata }))
-		.pipe(packageJsonFilter.restore);
-}
-
-export function fromVsix(vsixPath: string, { name: extensionName, version, sha256, metadata }: IExtensionDefinition): Stream {
-	fancyLog('Using local VSIX for extension:', ansiColors.yellow(`${extensionName}@${version}`), '...');
-
-	const packageJsonFilter = filter('package.json', { restore: true });
-
-	return gulp.src(vsixPath)
-		.pipe(buffer())
-		.pipe(mapStreamSync((f: File) => {
-			const hash = crypto.createHash('sha256');
-			hash.update(f.contents as Buffer);
-			const checksum = hash.digest('hex');
-			if (checksum !== sha256) {
-				throw new Error(`Checksum mismatch for ${vsixPath} (expected ${sha256}, actual ${checksum}))`);
-			}
-			return f;
-		}))
-		.pipe(vinylZip.src())
-		.pipe(filter('extension/**'))
-		.pipe(rename(p => p.dirname = p.dirname!.replace(/^extension\/?/, '')))
-		.pipe(packageJsonFilter)
-		.pipe(buffer())
-		.pipe(jsonEditor({ __metadata: metadata }))
-		.pipe(packageJsonFilter.restore);
-}
-
-export function fromGithub({ name, version, repo, sha256, metadata }: IExtensionDefinition, options?: { asset?: { assetName: string; sha256: string } }): Stream {
-	const asset = options?.asset;
-	fancyLog('Downloading extension from GH:', ansiColors.yellow(`${name}@${version}`), asset ? ansiColors.gray(`(${asset.assetName})`) : '', '...');
-
-	const packageJsonFilter = filter('package.json', { restore: true });
-
-	return fetchGithub(new URL(repo).pathname, {
-		version,
-		name: asset ? asset.assetName : name => name.endsWith('.vsix'),
-		checksumSha256: asset ? asset.sha256 : sha256,
-	})
-		.pipe(buffer())
-		.pipe(vinylZip.src())
-		.pipe(filter('extension/**'))
-		.pipe(rename(p => p.dirname = p.dirname!.replace(/^extension\/?/, '')))
-		.pipe(packageJsonFilter)
-		.pipe(buffer())
-		.pipe(jsonEditor({ __metadata: metadata }))
-		.pipe(packageJsonFilter.restore);
+async function packageLocalExtension(folder: string, output: string, forWeb: boolean) {
+	const name = path.basename(folder);
+	const script = path.join(folder, forWeb ? 'esbuild.browser.mts' : 'esbuild.mts');
+	const bundled = fs.existsSync(script);
+	if (bundled) {
+		const config = forWeb ? 'tsconfig.browser.json' : 'tsconfig.json';
+		await Promise.all([
+			esbuildExtensions('bundling extension', false, [{ script, cwd: folder }]),
+			...getBuildRootsForExtension(folder).map(dir => spawnTsgo(path.join(dir, config), { taskName: 'typechecking extension (tsgo)', noEmit: true }))
+		]);
+	} else {
+		const manifest = require(path.join(folder, 'package.json'));
+		const dependencies = [...Object.keys(manifest.dependencies ?? {}), ...Object.keys(manifest.optionalDependencies ?? {})];
+		if (dependencies.length) {
+			throw new Error(`Extension ${name} must bundle its production dependencies: ${dependencies.join(', ')}`);
+		}
+	}
+	const vsce = require('@vscode/vsce') as typeof import('@vscode/vsce');
+	const files = await vsce.listFiles({ cwd: folder, packageManager: vsce.PackageManager.None });
+	const entries = new Map(files.map(file => [file.split(path.sep).join('/'), path.join(folder, file)]));
+	if (bundled && name === 'git') {
+		addGitDependency(folder, entries);
+	}
+	for (const [relative, source] of entries) {
+		copyExtensionFile(source, path.join(output, name), relative, bundled ? 'bundled' : 'plain');
+	}
+	const prefix = `extensions/${name}/`;
+	for (const [file, text] of licenseSections()) {
+		if (!file.startsWith(prefix) || file.endsWith('.json')) {
+			continue;
+		}
+		const relative = file.slice(prefix.length);
+		if (!relative.startsWith('test/') && !relative.startsWith('chat-lib/') && !entries.has(relative)) {
+			const destination = path.join(output, name, relative);
+			fs.mkdirSync(path.dirname(destination), { recursive: true });
+			fs.writeFileSync(destination, text);
+		}
+	}
 }
 
 /**
@@ -401,95 +217,34 @@ export function isWebExtension(manifest: IExtensionManifest): boolean {
 	return true;
 }
 
-/**
- * Package local extensions that are known to not have native dependencies. Mutually exclusive to {@link packageNativeLocalExtensionsStream}.
- * @param forWeb build the extensions that have web targets
- * @returns a stream
- */
-export function packageNonNativeLocalExtensionsStream(forWeb: boolean) {
-	return doPackageLocalExtensionsStream(forWeb, false);
-}
-
 export async function packageNonNativeExtensions() {
-	await pipeline(packageMarketplaceExtensionsStream(false), gulp.dest('.build').resume());
-	await pipeline(packageNonNativeLocalExtensionsStream(false), gulp.dest('.build').resume());
+	await packageMarketplaceExtensions(false);
+	await packageLocalExtensions(false, 'non-native');
 }
 
-/**
- * Package local extensions that are known to have native dependencies. Mutually exclusive to {@link packageNonNativeLocalExtensionsStream}.
- * @note it's possible that the extension does not have native dependencies for the current platform, especially if building for the web,
- * but we simplify the logic here by having a flat list of extensions (See {@link nativeExtensions}) that are known to have native
- * dependencies on some platform and thus should be packaged on the platform that they are building for.
- * @param forWeb build the extensions that have web targets
- * @returns a stream
- */
-export function packageNativeLocalExtensionsStream(forWeb: boolean): Stream {
-	return doPackageLocalExtensionsStream(forWeb, true);
-}
-
-/**
- * Package all the local extensions... both those that are known to have native dependencies and those that are not.
- * @param forWeb build the extensions that have web targets
- * @returns a stream
- */
-export function packageAllLocalExtensionsStream(forWeb: boolean): Stream {
-	return merge([
-		packageNonNativeLocalExtensionsStream(forWeb),
-		packageNativeLocalExtensionsStream(forWeb)
-	]);
-}
-
-/**
- * @param forWeb build the extensions that have web targets
- * @param native build the extensions that are marked as having native dependencies
- */
-function doPackageLocalExtensionsStream(forWeb: boolean, native: boolean) {
-	const nativeExtensionsSet = new Set(nativeExtensions);
-	const localExtensionsDescriptions = (
-		(glob.sync('extensions/*/package.json') as string[])
-			.map(manifestPath => {
-				const absoluteManifestPath = path.join(root, manifestPath);
-				const extensionPath = path.dirname(path.join(root, manifestPath));
-				const extensionName = path.basename(extensionPath);
-				return { name: extensionName, path: extensionPath, manifestPath: absoluteManifestPath };
-			})
-			.filter(({ name }) => native ? nativeExtensionsSet.has(name) : !nativeExtensionsSet.has(name))
-			.filter(({ name }) => excludedExtensions.indexOf(name) === -1)
-			.filter(({ name }) => builtInExtensions.every(b => b.name !== name))
-			.filter(({ manifestPath }) => (forWeb ? isWebExtension(require(manifestPath)) : true))
-	);
-
-	const localExtensionsStream = minifyExtensionResources(
-		merge(
-			...localExtensionsDescriptions.map(extension => {
-				return fromLocal(extension.path, forWeb)
-					.pipe(rename(p => p.dirname = `extensions/${extension.name}/${p.dirname}`));
-			})
-		)
-	);
-
-	let result: Stream;
-	if (forWeb) {
-		result = localExtensionsStream;
-	} else {
-		// also include shared production node modules
-		const dependenciesStreams = getSharedExtensionDependencyFolders().map(({ folder, destination }) => getSharedExtensionDependencyStream(folder, destination));
-
-		if (dependenciesStreams.length) {
-			result = merge(
-				localExtensionsStream,
-				merge(...dependenciesStreams)
-					.pipe(util2.cleanNodeModules(path.join(root, 'build', '.moduleignore')))
-					.pipe(util2.cleanNodeModules(path.join(root, 'build', `.moduleignore.${process.platform}`))));
-		} else {
-			result = localExtensionsStream;
+export async function packageLocalExtensions(forWeb: boolean, group: 'native' | 'non-native' | 'all' = 'all') {
+	const output = path.join(root, forWeb ? '.build/web/extensions' : '.build/extensions');
+	const tasks: Promise<void>[] = [];
+	for (const manifest of fs.globSync('extensions/*/package.json', { cwd: root })) {
+		const folder = path.dirname(path.join(root, manifest));
+		const name = path.basename(folder);
+		if (group !== 'all' && nativeExtensions.includes(name) !== (group === 'native')) {
+			continue;
+		}
+		if (excludedExtensions.includes(name) || builtInExtensions.some(extension => extension.name === name)) {
+			continue;
+		}
+		if (!forWeb || isWebExtension(require(path.join(root, manifest)))) {
+			tasks.push(packageLocalExtension(folder, output, forWeb));
 		}
 	}
-
-	return (
-		result
-			.pipe(util2.setExecutableBit(['**/*.sh']))
-	);
+	if (!forWeb) {
+		const rules = ['.moduleignore', `.moduleignore.${process.platform}`].map(file => path.join(root, 'build', file));
+		for (const { folder, destination } of getSharedExtensionDependencyFolders()) {
+			copySharedDependency(folder, destination, path.join(root, '.build'), rules);
+		}
+	}
+	await Promise.all(tasks);
 }
 
 const sharedTypeScriptDestination = 'extensions/node_modules/typescript';
@@ -547,49 +302,46 @@ function getSharedExtensionDependencyFolders(): { folder: string; destination: s
 		}
 		result.set(destination, source);
 	}
-	return [...result].map(([destination, folder]) => ({ folder: path.relative(root, folder).split(path.sep).join('/'), destination }));
+	return [...result].map(([destination, folder]) => ({ folder, destination }));
 }
 
-/**
- * Returns the files of a shared extension dependency, read from `folder` and placed at
- * `destination`. The files are moved rather than renamed, so that the filters that follow match
- * their packaged path, and not the folder of the package in Bun's virtual store (`.bun`).
- */
-export function getSharedExtensionDependencyStream(folder: string, destination: string): Stream {
-	return gulp.src([`${folder}/**`, `!${folder}/**/{test,tests}/**`], { base: folder })
-		.pipe(filter(file => destination !== sharedTypeScriptDestination || isPackagedTypeScriptFile(file.relative.split(path.sep).join('/'))))
-		.pipe(mapStreamSync((file: File) => {
-			const relative = file.relative;
-			file.base = file.cwd;
-			file.path = path.join(file.cwd, destination, relative);
-			return file;
-		}));
+export function copySharedDependency(folder: string, destination: string, output: string, rules: string[]) {
+	const filters = rules.map(rule => {
+		const { excludes, includes } = moduleIgnorePatterns(rule);
+		return createGlobFilter(['**', ...excludes, ...includes], false);
+	});
+	for (const file of fs.globSync('**/*', { cwd: folder, exclude: ['**/{test,tests}/**'], withFileTypes: true })) {
+		if (!file.isFile()) {
+			continue;
+		}
+		const source = path.join(file.parentPath, file.name);
+		const relative = path.relative(folder, source).split(path.sep).join('/');
+		if (destination === sharedTypeScriptDestination && !isPackagedTypeScriptFile(relative)) {
+			continue;
+		}
+		const packaged = `${destination}/${relative}`;
+		if (filters.every(matches => matches(packaged))) {
+			copyExtensionFile(source, output, packaged, 'dependency');
+		}
+	}
 }
 
-export function packageMarketplaceExtensionsStream(forWeb: boolean) {
-	const marketplaceExtensionsDescriptions = [
-		...builtInExtensions.filter(({ name }) => (forWeb ? !marketplaceWebExtensionsExclude.has(name) : true)),
-		...(forWeb ? webBuiltInExtensions : [])
-	];
-	const marketplaceExtensionsStream = minifyExtensionResources(
-		merge(
-			...marketplaceExtensionsDescriptions
-				.map(extension => {
-					const src = getExtensionStream(extension).pipe(rename(p => p.dirname = `extensions/${p.dirname}`));
-					return updateExtensionPackageJSON(src, (data: any) => {
-						delete data.scripts;
-						delete data.dependencies;
-						delete data.devDependencies;
-						return data;
-					});
-				})
-		)
-	);
-
-	return (
-		marketplaceExtensionsStream
-			.pipe(util2.setExecutableBit(['**/*.sh']))
-	);
+export async function packageMarketplaceExtensions(forWeb: boolean) {
+	const extensions = forWeb ? [...builtInExtensions.filter(e => !marketplaceWebExtensionsExclude.has(e.name)), ...webBuiltInExtensions] : builtInExtensions;
+	await Promise.all(extensions.map(async extension => {
+		const folder = await ensureBuiltInExtension(extension);
+		if (!folder) {
+			return;
+		}
+		const output = path.join(root, forWeb ? '.build/web/extensions' : '.build/extensions', extension.name);
+		for (const file of fs.readdirSync(folder, { recursive: true, withFileTypes: true })) {
+			if (file.isFile()) {
+				const source = path.join(file.parentPath, file.name);
+				const relative = path.relative(folder, source).split(path.sep).join('/');
+				copyExtensionFile(source, output, relative, 'marketplace');
+			}
+		}
+	}));
 }
 
 export interface IScannedBuiltinExtension {

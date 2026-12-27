@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { moduleIgnorePatterns } from './dependencies.ts';
 import duplexer from 'duplexer';
 import { through, type ThroughStream, merge, mapStreamSync, mapStream } from './streams.ts';
 import { filter as _filter } from './gulp/facade.ts';
@@ -77,14 +78,7 @@ export function skipDirectories(): NodeJS.ReadWriteStream {
 }
 
 export function cleanNodeModules(rulePath: string): NodeJS.ReadWriteStream {
-	const rules = fs.readFileSync(rulePath, 'utf8')
-		.split(/\r?\n/g)
-		.map(line => line.trim())
-		.filter(line => line && !/^#/.test(line));
-
-	const excludes = rules.filter(line => !/^!/.test(line)).map(line => `!**/node_modules/${line}`);
-	const includes = rules.filter(line => /^!/.test(line)).map(line => `**/node_modules/${line.substr(1)}`);
-
+	const { excludes, includes } = moduleIgnorePatterns(rulePath);
 	const input = through();
 	const output = merge(
 		input.pipe(_filter(['**', ...excludes])),

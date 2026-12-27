@@ -38,7 +38,7 @@ if (import.meta.main) {
 	});
 }
 
-export async function esbuildExtensions(taskName: string, isWatch: boolean, scripts: { script: string; outputRoot?: string }[]): Promise<void> {
+export async function esbuildExtensions(taskName: string, isWatch: boolean, scripts: { script: string; outputRoot?: string; cwd?: string }[]): Promise<void> {
 	function reporter(stdError: string, script: string) {
 		const matches = (stdError || '').match(/\> (.+): error: (.+)?/g);
 		fancyLog(`Finished ${ansiColors.green(taskName)} ${script} with ${matches ? matches.length : 0} errors.`);
@@ -47,7 +47,7 @@ export async function esbuildExtensions(taskName: string, isWatch: boolean, scri
 		}
 	}
 
-	const tasks = scripts.map(({ script, outputRoot }) => {
+	const tasks = scripts.map(({ script, outputRoot, cwd }) => {
 		return new Promise<void>((resolve, reject) => {
 			const args = [script];
 			if (isWatch) {
@@ -56,7 +56,7 @@ export async function esbuildExtensions(taskName: string, isWatch: boolean, scri
 			if (outputRoot) {
 				args.push('--outputRoot', outputRoot);
 			}
-			const proc = cp.execFile(process.argv[0], args, {}, (error, _stdout, stderr) => {
+			const proc = cp.execFile(process.argv[0], args, { cwd }, (error, _stdout, stderr) => {
 				if (error) {
 					return reject(error);
 				}
