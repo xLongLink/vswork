@@ -50,15 +50,9 @@ import { CreateAndRunTaskTool, CreateAndRunTaskToolData } from './tools/task/cre
 import { GetTaskOutputTool, GetTaskOutputToolData } from './tools/task/getTaskOutputTool.js';
 import { RunTaskTool, RunTaskToolData } from './tools/task/runTaskTool.js';
 import { registerTerminalCompressors } from './tools/terminalOutputCompressor.js';
-import { InstantiationType, registerSingleton } from '../../../../../platform/instantiation/common/extensions.js';
-import { ITerminalSandboxService, TerminalSandboxService } from '../common/terminalSandboxService.js';
 import { isNumber } from '../../../../../base/common/types.js';
 
-// #region Services
-
-registerSingleton(ITerminalSandboxService, TerminalSandboxService, InstantiationType.Delayed);
-
-// #endregion Services
+import './terminal.chatAgentToolsServices.js';
 
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
 	EditorPaneDescriptor.create(SandboxProfilesEditor, SandboxProfilesEditor.ID, localize('sandboxProfiles', "Sandbox Profiles")),
