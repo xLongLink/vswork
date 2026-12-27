@@ -43,7 +43,6 @@ import { IChatHarnessSwitchFeedbackSurveyService } from '../../../../browser/fee
 import { ChatInputPart } from '../../../../browser/widget/input/chatInputPart.js';
 import { DelegationSessionPickerActionItem } from '../../../../browser/widget/input/delegationSessionPickerActionItem.js';
 import { ChatContextKeys } from '../../../../common/actions/chatContextKeys.js';
-import { CopilotHarnessIntroductionMode } from '../../../../common/constants.js';
 import { IChatSessionsService, ResolvedChatSessionsExtensionPoint } from '../../../../common/chatSessionsService.js';
 import { ILanguageModelsService } from '../../../../common/languageModels.js';
 import { ILocalChatAvailabilityService } from '../../../../common/localChatAvailability.js';
@@ -75,9 +74,7 @@ suite('DelegationSessionPickerActionItem', () => {
 	function createPicker(sessionType: AgentSessionTarget, isSessionsWindow = false, initialContributions = contributions) {
 		const instantiationService = store.add(new TestInstantiationService());
 		instantiationService.stub(IManagedSettingsService, new NullManagedSettingsService());
-		const configurationService = new TestConfigurationService({
-			'chat.copilotHarnessIntroduction.mode': CopilotHarnessIntroductionMode.AfterRequest,
-		});
+		const configurationService = new TestConfigurationService();
 		const contextKeyService = store.add(new ContextKeyService(configurationService));
 		const availabilityChanged = store.add(new Emitter<void>());
 		const activeProviderChanged = store.add(new Emitter<AgentSessionTarget>());
@@ -85,7 +82,7 @@ suite('DelegationSessionPickerActionItem', () => {
 		let activeProvider = sessionType;
 		let pendingTarget: AgentSessionTarget | undefined;
 		let showCount = 0;
-		const telemetryEvents: { readonly name: string; readonly data: unknown }[] = [];
+		let labels: (string | undefined)[] = [];
 		let selectItem: (label: string) => void = () => assert.fail('Picker has not opened');
 
 		const chatSessionsService = new class extends mock<IChatSessionsService>() {
@@ -100,6 +97,7 @@ suite('DelegationSessionPickerActionItem', () => {
 		const actionWidgetService = new class extends mock<IActionWidgetService>() {
 			override show<T>(_user: string, _supportsPreview: boolean, items: readonly IActionListItem<T>[], delegate: IActionListDelegate<T>): void {
 				showCount++;
+				labels = items.map(item => item.label);
 				selectItem = label => {
 					const item = items.find(item => item.label === label);
 					assert.ok(item?.item);
@@ -123,14 +121,7 @@ suite('DelegationSessionPickerActionItem', () => {
 		instantiationService.stub(IKeybindingService, new MockKeybindingService());
 		instantiationService.stub(ICommandService, new class extends mock<ICommandService>() { }());
 		instantiationService.stub(IOpenerService, new class extends mock<IOpenerService>() { }());
-		instantiationService.stub(ITelemetryService, {
-			...NullTelemetryService,
-			publicLog2: (name?: string, data?: unknown) => {
-				if (name) {
-					telemetryEvents.push({ name, data });
-				}
-			},
-		});
+		instantiationService.stub(ITelemetryService, NullTelemetryService);
 		instantiationService.stub(IStorageService, store.add(new InMemoryStorageService()));
 		instantiationService.stub(IWorkspaceContextService, new TestContextService());
 		instantiationService.stub(IChatEntitlementService, new TestChatEntitlementService());
@@ -169,7 +160,7 @@ suite('DelegationSessionPickerActionItem', () => {
 			picker, element, container, compact, instantiationService,
 			getShowCount: () => showCount,
 			getPendingTarget: () => pendingTarget,
-			telemetryEvents,
+			getLabels: () => labels,
 			selectItem: (label: string) => selectItem(label),
 			setActiveProvider: (provider: AgentSessionTarget) => {
 				activeProvider = provider;
@@ -268,10 +259,13 @@ suite('DelegationSessionPickerActionItem', () => {
 		assert.strictEqual(getShowCount(), 0);
 	});
 
-	test('preserves delegation from Local to an Agent Host harness', () => {
-		const { picker, element, selectItem, getPendingTarget } = createPicker(AgentSessionProviders.Local);
+	test('preserves delegation from Local to Cloud', () => {
+		const { picker, element, selectItem, getPendingTarget } = createPicker(AgentSessionProviders.Local, false, [
+			...contributions,
+			{ type: AgentSessionProviders.Cloud, name: 'cloud', displayName: 'Cloud', description: '', icon: Codicon.cloud, canDelegate: true },
+		]);
 		picker.show();
-		selectItem('Claude');
+		selectItem('Cloud');
 		assert.deepStrictEqual({
 			enabled: picker.isEnabled(),
 			label: element.textContent,
@@ -280,29 +274,18 @@ suite('DelegationSessionPickerActionItem', () => {
 			pendingTarget: getPendingTarget(),
 		}, {
 			enabled: true,
-			label: 'Claude',
+			label: 'Cloud',
 			ariaDisabled: 'false',
 			tooltip: 'Delegate Session',
-			pendingTarget: AgentSessionProviders.AgentHostClaude,
+			pendingTarget: AgentSessionProviders.Cloud,
 		});
 	});
 
-	test('reports post-request delegation into the Copilot harness', () => {
-		const { picker, selectItem, telemetryEvents } = createPicker(AgentSessionProviders.Local);
+	test('excludes Agent Host targets when delegating from Local', () => {
+		const { picker, getLabels } = createPicker(AgentSessionProviders.Local);
 		picker.show();
-		selectItem('Copilot');
-
-		assert.deepStrictEqual(telemetryEvents, [{
-			name: 'copilotHarnessTargetChanged',
-			data: {
-				mode: CopilotHarnessIntroductionMode.AfterRequest,
-				fromHarness: 'local',
-				toHarness: 'copilot',
-				surface: 'editor',
-				chatSessionId: undefined,
-				sessionType: undefined,
-				harness: undefined,
-			},
-		}]);
+		const labels = getLabels();
+		assert.ok(labels.includes('Local'));
+		assert.deepStrictEqual(harnesses.filter(harness => labels.includes(harness.label)), []);
 	});
 });

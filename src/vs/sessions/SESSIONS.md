@@ -268,8 +268,6 @@ Backend state, transport, URI formats, recovery, and authentication remain insid
 Provider-specific contracts are documented in:
 
 - [Copilot Chat provider](../workbench/contrib/sessions/providers/copilotChatSessions/COPILOT_CHAT_SESSIONS_PROVIDER.md)
-- [Agent Host provider](../workbench/contrib/sessions/providers/agentHost/AGENT_HOST_SESSIONS_PROVIDER.md)
-- [Remote Agent Host provider](../workbench/contrib/sessions/providers/remoteAgentHost/REMOTE_AGENT_HOST_SESSIONS_PROVIDER.md)
 
 ## Principal lifecycle
 

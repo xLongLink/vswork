@@ -4,23 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Event } from '../../../base/common/event.js';
-import { Disposable, IDisposable } from '../../../base/common/lifecycle.js';
-import type { IObservable } from '../../../base/common/observable.js';
+
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { ConfigurationTarget, type IConfigurationService } from '../../configuration/common/configuration.js';
-import { StorageScope, StorageTarget, type IStorageService } from '../../storage/common/storage.js';
+import { StorageScope, type IStorageService } from '../../storage/common/storage.js';
 import type { IAgentConnection } from './agentService.js';
 import type { UnsupportedProtocolVersionErrorData } from './state/protocol/errors.js';
 import { AHP_UNSUPPORTED_PROTOCOL_VERSION, ProtocolError } from './state/sessionProtocol.js';
 import { AgentHostTransportFailureReason } from './state/sessionTransport.js';
-import { readUnsupportedProtocolVersionErrorMeta, type IVscodeUpgradeResult } from './state/protocolUpgrade.js';
+import { readUnsupportedProtocolVersionErrorMeta } from './state/protocolUpgrade.js';
 import { DEFAULT_RECONNECT_POLICY, type IRemoteAgentHostReconnectPolicy } from './reconnectPolicy.js';
-import { normalizeRemoteAgentHostAddress } from './agentHostUri.js';
 import { getGlobalConfigurationValue } from '../../configuration/common/globalConfigurationValue.js';
 import type { AgentHostServerType } from './agentHostEndpointRegistry.js';
 import type { IDevContainerRepository } from './devContainerSamples.js';
 import type { IDevContainerVolumeFolder } from './devContainerEnvironments.js';
-import type { ConnectionDiagnosticObserver, IConnectionDiagnosticEvent, IRemoteConnectionDiagnosticEvent } from './connectionDiagnostics.js';
+
 import type { PathStyle } from './state/protocol/common/commands.js';
 
 /**
@@ -130,18 +128,8 @@ export namespace RemoteAgentHostConnectionStatus {
 /** Configuration key for the list of WebSocket remote agent host addresses. */
 export const RemoteAgentHostsSettingId = 'chat.remoteAgentHosts';
 
-/**
- * Configuration key for the WebSocket remote agent hosts an editor window connects to
- * while its workspace is open. Editor windows use it instead of {@link RemoteAgentHostsSettingId},
- * which belongs to the Agents window. Only honored in trusted workspaces.
- */
-export const WorkspaceRemoteAgentHostsSettingId = 'chat.workspaceRemoteAgentHosts';
-
 /** Configuration key to enable remote agent host connections. */
 export const RemoteAgentHostsEnabledSettingId = 'chat.remoteAgentHostsEnabled';
-
-/** Configuration key that controls whether online dev tunnels, configured SSH remote agent hosts, and WSL remote agent hosts are auto-connected at startup. */
-export const RemoteAgentHostAutoConnectSettingId = 'chat.remoteAgentHostsAutoConnect';
 
 export const enum RemoteAgentHostEntryType {
 	WebSocket = 'websocket',
@@ -284,127 +272,6 @@ export interface IRemoteAgentHostEntry {
 	readonly connection: RemoteAgentHostConnection;
 }
 
-/**
- * Connection states surfaced by a protocol client while the service owns it.
- * Mirrors the browser client's states without making this common API depend on
- * a browser implementation.
- */
-export type RemoteAgentHostProtocolClientState = 'connecting' | 'incompatible' | 'connected' | 'reconnecting' | 'closed';
-
-/**
- * The service-owned protocol-client surface needed to establish and manage a
- * remote connection. Browser implementations provide this with
- * `AgentHostProtocolClient`.
- */
-export interface IRemoteAgentHostProtocolClient extends IAgentConnection, IDisposable {
-	readonly defaultDirectory: string | undefined;
-	/** Original terminal handshake error, including host-advertised protocol upgrade metadata. */
-	readonly connectionError?: ProtocolError;
-	/** Deadline for the next scheduled reconnect attempt, if one is pending. */
-	readonly nextReconnectAt: number | undefined;
-	readonly onDidClose: Event<AgentHostTransportFailureReason | undefined>;
-	readonly onDidChangeConnectionState: Event<RemoteAgentHostProtocolClientState>;
-	/**
-	 * Fires whenever the pending reconnect schedule changes — a backoff being
-	 * armed, or cleared by an immediate retry. Separate from
-	 * {@link onDidChangeConnectionState} because the client state is still
-	 * `reconnecting` throughout, and consumers of that event do real work on
-	 * each transition that must not be repeated per backoff round.
-	 */
-	readonly onDidScheduleReconnect: Event<void>;
-	readonly onDidConnectionDiagnostic: Event<IConnectionDiagnosticEvent>;
-	connect(): Promise<void>;
-	reconnectNow(): boolean;
-	notifyTransportClosed(): void;
-	triggerVscodeUpgrade(method: string): Promise<IVscodeUpgradeResult>;
-	/** Updates equivalent `vscode-remote` authorities whose persisted trust applies to this host. */
-	setRemoteTrustAuthorities?(authorities: readonly string[]): void;
-}
-
-/** Options describing why a connection is being built. */
-export interface IRemoteAgentHostConnectOptions {
-	/**
-	 * Whether an explicit user action triggered this attempt. Background attempts
-	 * must never open prompts, pickers or modals.
-	 */
-	readonly userInitiated: boolean;
-	/**
-	 * Whether an explicit user action has since joined this automatic attempt. A factory can check
-	 * this after awaiting a precondition that only automatic attempts must meet, so the attempt
-	 * doesn't reject the user's request.
-	 */
-	readonly hasUserJoined?: () => boolean;
-	/** Optional client-local observation of transport-specific setup phases. */
-	readonly onDiagnostic?: ConnectionDiagnosticObserver;
-}
-
-/** A built, not-yet-handshaken connection and its owned resources. */
-export interface IRemoteAgentHostCreatedConnection {
-	/** The client the service will handshake and own. */
-	readonly connection: IRemoteAgentHostProtocolClient;
-	/**
-	 * Teardown for resources the factory established alongside the client
-	 * (e.g. a shared-process relay channel). Disposed with the connection entry.
-	 */
-	readonly transportDisposable?: IDisposable;
-	/**
-	 * Whether a redial transfers transport teardown ownership to the new connection.
-	 * Defaults to `false`.
-	 */
-	readonly reconnectTransfersTransportOwnership?: boolean;
-	/** The client owns automatic recovery; its terminal close must not start an outer retry cycle. */
-	readonly reconnectManagedByClient?: boolean;
-}
-
-/** Observes readiness across inner and outer retries; disposal is intentional, failure is terminal. */
-export type RemoteAgentHostConnectionObserver = (state: 'connecting' | 'connected' | 'reconnecting' | 'failed' | 'disposed') => void;
-
-/** The outcome of one dial whose connection the factory started to build. */
-export interface IRemoteAgentHostConnectionAttempt {
-	readonly userInitiated: boolean;
-	/** Dial number within the current retry cycle, starting at one. */
-	readonly attempt: number;
-	readonly durationMs: number;
-	/** Why the dial failed, or `undefined` when the protocol handshake completed. */
-	readonly failure?: {
-		readonly error: unknown;
-		/** Whether the factory built the connection and the protocol handshake then failed. */
-		readonly duringHandshake: boolean;
-		/** Whether another automatic dial was scheduled, or the client is restoring the connection itself. */
-		readonly willRetry: boolean;
-	};
-}
-
-/** Builds agent host connections of one {@link RemoteAgentHostEntryType}. */
-export interface IRemoteAgentHostConnectionFactory {
-	/** The entry type this factory builds. */
-	readonly kind: RemoteAgentHostEntryType;
-	/** Entries owned by this factory. */
-	readonly entries: IObservable<readonly IRemoteAgentHostEntry[]>;
-	/**
-	 * All entries known to this factory, including disconnected or auto-connect-suppressed
-	 * hosts omitted from {@link entries}. Defaults to {@link entries} when omitted.
-	 */
-	readonly knownEntries?: IObservable<readonly IRemoteAgentHostEntry[]>;
-	/** Effective initiation mode staged by the factory for the next dial, before createConnection consumes it. */
-	getPendingConnectionInitiation?(entry: IRemoteAgentHostEntry): boolean | undefined;
-	/** Captured once per dial so callbacks from a replaced entry cannot observe its replacement. */
-	getConnectionObserver?(entry: IRemoteAgentHostEntry): RemoteAgentHostConnectionObserver;
-	/**
-	 * Build a client bound to a transport for `entry`.
-	 *
-	 * Must NOT perform the protocol handshake — the service calls `connect()`
-	 * itself so handshake outcome classification lives in exactly one place.
-	 */
-	createConnection(entry: IRemoteAgentHostEntry, options: IRemoteAgentHostConnectOptions): Promise<IRemoteAgentHostCreatedConnection>;
-	/**
-	 * Reports the outcome of a dial after {@link createConnection} was called,
-	 * once the service has decided whether to retry. Not called for dials
-	 * discarded because the entry was removed or replaced.
-	 */
-	reportConnectionAttempt?(entry: IRemoteAgentHostEntry, attempt: IRemoteAgentHostConnectionAttempt): void;
-}
-
 /** Raw shape of persisted remote agent host entries. */
 export interface IRawRemoteAgentHostEntry {
 	readonly address: string;
@@ -450,9 +317,6 @@ export function isLegacySshRawEntry(entry: IRawRemoteAgentHostEntry): boolean {
 		|| entry.sshUser !== undefined
 		|| entry.sshPort !== undefined;
 }
-
-/** Where durable copies of a remote agent host entry live. */
-export type RemoteAgentHostEntryStore = 'settings' | 'storage' | 'runtime';
 
 /**
  * Static, per-connection-type description of how an entry is addressed,
@@ -552,36 +416,6 @@ export interface IRemoteAgentHostSettings {
 	readonly entries: readonly IRawRemoteAgentHostEntry[];
 }
 
-function entryAddressKey(entry: IRemoteAgentHostEntry): string {
-	const config = getEntryTypeConfig(entry.connection.type);
-	const address = config.address(entry.connection);
-	return config.normalizedAddress ? normalizeRemoteAgentHostAddress(address) : address;
-}
-
-/** Replaces the entry sharing an address, or appends it. */
-export function upsertRemoteAgentHostEntry(entries: readonly IRemoteAgentHostEntry[], entry: IRemoteAgentHostEntry): IRemoteAgentHostEntry[] {
-	const address = entryAddressKey(entry);
-	const existingIndex = entries.findIndex(candidate => entryAddressKey(candidate) === address);
-	return existingIndex === -1
-		? [...entries, entry]
-		: entries.map((candidate, index) => index === existingIndex ? entry : candidate);
-}
-
-/**
- * Serializes the entries belonging to one kind, skipping the rest. Written as a
- * loop rather than `filter().map()` because a `filter` predicate does not narrow
- * the {@link RemoteAgentHostConnection} union for the following `toRaw` call.
- */
-export function toRawEntriesOfKind(entries: readonly IRemoteAgentHostEntry[], config: IPersistedEntryTypeConfig): IRawRemoteAgentHostEntry[] {
-	const raw: IRawRemoteAgentHostEntry[] = [];
-	for (const entry of entries) {
-		if (entry.connection.type === config.type) {
-			raw.push(config.toRaw(entry, entry.connection));
-		}
-	}
-	return raw;
-}
-
 /** Reads raw remote agent host settings from the configuration target that owns them. */
 export function readRemoteAgentHostSettings(configurationService: IConfigurationService): IRemoteAgentHostSettings {
 	const inspected = configurationService.inspect<IRawRemoteAgentHostEntry[]>(RemoteAgentHostsSettingId);
@@ -611,39 +445,6 @@ export function readWebSocketRemoteAgentHostEntries(configurationService: IConfi
 		.map(entry => WEBSOCKET_ENTRY_TYPE_CONFIG.fromRaw(entry));
 }
 
-async function storeWebSocketRemoteAgentHostEntries(configurationService: IConfigurationService, entries: readonly IRemoteAgentHostEntry[]): Promise<void> {
-	const settings = readRemoteAgentHostSettings(configurationService);
-	const preservedEntries = settings.entries.filter(entry => !isRawRemoteAgentHostEntry(entry) || isLegacySshRawEntry(entry));
-	const rawEntries = [
-		...preservedEntries,
-		...toRawEntriesOfKind(entries, WEBSOCKET_ENTRY_TYPE_CONFIG),
-	];
-	if (JSON.stringify(settings.entries) !== JSON.stringify(rawEntries)) {
-		await configurationService.updateValue(RemoteAgentHostsSettingId, rawEntries, settings.target);
-	}
-}
-
-/** Adds or replaces a WebSocket entry in its configuration store. */
-export async function addWebSocketRemoteAgentHostEntry(configurationService: IConfigurationService, entry: IRemoteAgentHostEntry): Promise<void> {
-	if (entry.connection.type !== RemoteAgentHostEntryType.WebSocket) {
-		throw new Error(`Expected a WebSocket remote agent host entry, got ${entry.connection.type}.`);
-	}
-	const normalizedEntry: IRemoteAgentHostEntry = {
-		...entry,
-		connection: { ...entry.connection, address: normalizeRemoteAgentHostAddress(entry.connection.address) },
-	};
-	await storeWebSocketRemoteAgentHostEntries(configurationService, upsertRemoteAgentHostEntry(readWebSocketRemoteAgentHostEntries(configurationService, true), normalizedEntry));
-}
-
-/** Removes a WebSocket entry from its configuration store. */
-export async function removeWebSocketRemoteAgentHostEntry(configurationService: IConfigurationService, address: string): Promise<void> {
-	const normalizedAddress = normalizeRemoteAgentHostAddress(address);
-	await storeWebSocketRemoteAgentHostEntries(
-		configurationService,
-		readWebSocketRemoteAgentHostEntries(configurationService, true).filter(entry => entryAddressKey(entry) !== normalizedAddress),
-	);
-}
-
 /** Reads SSH entries from their application storage store. */
 export function readSSHRemoteAgentHostEntries(storageService: IStorageService): IRemoteAgentHostEntry[] {
 	const raw = storageService.get(SSH_REMOTE_AGENT_HOSTS_STORAGE_KEY, StorageScope.APPLICATION);
@@ -657,77 +458,6 @@ export function readSSHRemoteAgentHostEntries(storageService: IStorageService): 
 			: [];
 	} catch {
 		return [];
-	}
-}
-
-/** Replaces the SSH entries in their application storage store. */
-export function storeSSHRemoteAgentHostEntries(storageService: IStorageService, entries: readonly IRemoteAgentHostEntry[]): void {
-	const rawEntries = toRawEntriesOfKind(entries, SSH_ENTRY_TYPE_CONFIG);
-	const raw = JSON.stringify(rawEntries);
-	const stored = storageService.get(SSH_REMOTE_AGENT_HOSTS_STORAGE_KEY, StorageScope.APPLICATION);
-	if (stored === raw) {
-		return;
-	}
-	if (rawEntries.length === 0) {
-		if (stored !== undefined) {
-			storageService.remove(SSH_REMOTE_AGENT_HOSTS_STORAGE_KEY, StorageScope.APPLICATION);
-		}
-		return;
-	}
-	storageService.store(SSH_REMOTE_AGENT_HOSTS_STORAGE_KEY, raw, StorageScope.APPLICATION, StorageTarget.USER);
-}
-
-/** Adds or replaces an SSH entry in its application storage store. */
-export function addSSHRemoteAgentHostEntry(storageService: IStorageService, entry: IRemoteAgentHostEntry): void {
-	if (entry.connection.type !== RemoteAgentHostEntryType.SSH) {
-		throw new Error(`Expected an SSH remote agent host entry, got ${entry.connection.type}.`);
-	}
-	storeSSHRemoteAgentHostEntries(storageService, upsertRemoteAgentHostEntry(readSSHRemoteAgentHostEntries(storageService), entry));
-}
-
-/** Removes an SSH entry from its application storage store, along with its disconnected flag. */
-export function removeSSHRemoteAgentHostEntry(storageService: IStorageService, address: string): void {
-	const normalizedAddress = normalizeRemoteAgentHostAddress(address);
-	storeSSHRemoteAgentHostEntries(
-		storageService,
-		readSSHRemoteAgentHostEntries(storageService).filter(entry => entryAddressKey(entry) !== normalizedAddress),
-	);
-	setRemoteAgentHostDisconnected(storageService, normalizedAddress, false);
-}
-
-/**
- * Storage key for the addresses of SSH, WSL, and Agents window WebSocket remotes the user disconnected.
- * Their entries stay known so the remote remains listed, but they are not
- * dialed until the user connects again.
- */
-export const DISCONNECTED_REMOTE_AGENT_HOSTS_STORAGE_KEY = 'remoteAgentHost.disconnectedHosts';
-
-/** Reads the addresses of remotes the user disconnected. */
-export function readDisconnectedRemoteAgentHostAddresses(storageService: IStorageService): ReadonlySet<string> {
-	try {
-		const parsed: unknown = JSON.parse(storageService.get(DISCONNECTED_REMOTE_AGENT_HOSTS_STORAGE_KEY, StorageScope.APPLICATION) ?? '[]');
-		return new Set(Array.isArray(parsed) ? parsed.filter((address): address is string => typeof address === 'string').map(normalizeRemoteAgentHostAddress) : []);
-	} catch {
-		return new Set();
-	}
-}
-
-/** Marks or clears a remote as disconnected by the user. */
-export function setRemoteAgentHostDisconnected(storageService: IStorageService, address: string, disconnected: boolean): void {
-	const normalizedAddress = normalizeRemoteAgentHostAddress(address);
-	const addresses = new Set(readDisconnectedRemoteAgentHostAddresses(storageService));
-	if (addresses.has(normalizedAddress) === disconnected) {
-		return;
-	}
-	if (disconnected) {
-		addresses.add(normalizedAddress);
-	} else {
-		addresses.delete(normalizedAddress);
-	}
-	if (addresses.size) {
-		storageService.store(DISCONNECTED_REMOTE_AGENT_HOSTS_STORAGE_KEY, JSON.stringify([...addresses].sort()), StorageScope.APPLICATION, StorageTarget.MACHINE);
-	} else {
-		storageService.remove(DISCONNECTED_REMOTE_AGENT_HOSTS_STORAGE_KEY, StorageScope.APPLICATION);
 	}
 }
 
@@ -789,23 +519,6 @@ export function parseWebSocketRemoteAgentHostEntries(raw: unknown): IRemoteAgent
 		.map(entry => WEBSOCKET_ENTRY_TYPE_CONFIG.fromRaw(entry));
 }
 
-/** Normalized addresses of the hosts configured in {@link WorkspaceRemoteAgentHostsSettingId}. */
-export function getWorkspaceRemoteAgentHostAddresses(configurationService: IConfigurationService): ReadonlySet<string> {
-	const entries = parseWebSocketRemoteAgentHostEntries(configurationService.getValue(WorkspaceRemoteAgentHostsSettingId));
-	return new Set(entries.map(entry => normalizeRemoteAgentHostAddress(getEntryAddress(entry))));
-}
-
-export function remoteAgentHostLogOutputChannelId(address: string): string {
-	return `agentHost.otlp.${address}`;
-}
-
-/**
- * Output channel id for the local agent host process logger (forwarded
- * from the utility process via `RemoteLoggerChannelClient`). Matches the
- * logger id registered in `agentHostMain.ts`.
- */
-export const AGENT_HOST_LOG_OUTPUT_CHANNEL_ID = 'agenthost';
-
 export const IRemoteAgentHostService = createDecorator<IRemoteAgentHostService>('remoteAgentHostService');
 
 /**
@@ -814,27 +527,12 @@ export const IRemoteAgentHostService = createDecorator<IRemoteAgentHostService>(
  */
 export interface IRemoteAgentHostService {
 	readonly _serviceBrand: undefined;
-	getConnectionDiagnostics(): readonly IRemoteConnectionDiagnosticEvent[];
-
-	/** In-flight setup and protocol connection attempts for enabled, configured hosts; excludes removed or disposed hosts even if setup has not settled. */
-	readonly pendingConnections: readonly IRemoteAgentHostPendingConnection[];
-	/** Signals that consumers should re-read pendingConnections, including after configuration reconciliation; the catalog may be unchanged. */
-	readonly onDidChangePendingConnections: Event<void>;
 
 	/** Fires when remote connections change; client-local renames only fire {@link onDidChangeDisplayName}. */
 	readonly onDidChangeConnections: Event<void>;
 
-	/** Fires with the normalized address when its client-local display name changes. */
-	readonly onDidChangeDisplayName: Event<string>;
-
 	/** Gets the client-local display-name override, or undefined to use the configured or discovered name. */
 	getDisplayNameOverride(address: string): string | undefined;
-
-	/** Sets a machine-local display-name override. An empty or undefined name restores the default. */
-	setDisplayName(address: string, name: string | undefined): void;
-
-	/** Delegates local labels to an inventory owner with its own account/profile persistence. */
-	registerDisplayName(address: string, name: IObservable<string | undefined>, setName: (name: string | undefined) => void): IDisposable;
 
 	/**
 	 * Known remote addresses with metadata. This is a status catalog, not a
@@ -850,16 +548,6 @@ export interface IRemoteAgentHostService {
 
 	/** Fires when the configured entries change, independently of connection attempts. */
 	readonly onDidChangeConfiguredEntries: Event<void>;
-
-	/** Registers a factory for one connection kind. Throws if that kind already has one. */
-	registerConnectionFactory(factory: IRemoteAgentHostConnectionFactory): IDisposable;
-
-	/**
-	 * Keeps the entries `excludes` matches from connecting automatically, when they are configured or to retry, and stops
-	 * automatic dials of entries it starts to match. Connecting them explicitly with {@link reconnect}, and connections
-	 * already established, are not affected.
-	 */
-	registerAutoConnectExclusion(excludes: IObservable<(entry: IRemoteAgentHostEntry) => boolean>): IDisposable;
 
 	/**
 	 * Get a per-connection {@link IAgentConnection} for subscribing to
@@ -879,63 +567,18 @@ export interface IRemoteAgentHostService {
 	 */
 	getConnectionByAuthority(authority: string): IAgentConnection | undefined;
 
-	/** Waits for a configured remote host to establish a connection. */
-	waitForConnection(address: string): Promise<IRemoteAgentHostConnectionInfo>;
-
-	/**
-	 * Disconnects an active remote host connection by address.
-	 */
-	removeRemoteAgentHost(address: string): Promise<void>;
-
 	/**
 	 * Forcefully reconnect to a configured remote host.
 	 * Tears down any existing connection and starts a fresh connect attempt
 	 * with reset backoff.
 	 */
 	reconnect(address: string, userInitiated?: boolean): void;
-	/**
-	 * Skips a pending reconnect backoff for this address and retries at once.
-	 * Prefers the protocol client's in-place retry, which preserves session
-	 * state, and falls back to a fresh dial when there is no client to accelerate.
-	 */
-	reconnectNow(address: string): void;
-
-	/**
-	 * Force the protocol client at `address` (if any) to treat its
-	 * transport as closed. Used by services that learn about a
-	 * connection loss out-of-band — e.g. the SSH service receiving an
-	 * `onDidCloseConnection` IPC event from the shared process — to
-	 * make sure the renderer-side client doesn't sit in `Connected`
-	 * waiting on its watchdog. The watchdog is a `setTimeout` and
-	 * Chromium aggressively throttles those in backgrounded windows,
-	 * so we can't rely on it as the sole death-detection path.
-	 *
-	 * No-op if no active entry exists for the address, or if the
-	 * existing client has already transitioned out of `Connected`.
-	 */
-	notifyConnectionClosed(address: string): void;
 
 	/**
 	 * Look up the {@link IRemoteAgentHostEntry} for a given address.
 	 * Entries are supplied by registered connection factories.
 	 */
 	getEntryByAddress(address: string): IRemoteAgentHostEntry | undefined;
-
-	/**
-	 * Ask the remote agent host to upgrade itself via its hosting CLI.
-	 *
-	 * Sends the host-advertised JSON-RPC method (typically
-	 * `_vscodeUpgrade`) on the existing transport, on a connected host or
-	 * even when the handshake has not completed (e.g. the host was just
-	 * rejected for protocol incompatibility). The hosting CLI receives the
-	 * signal, checks for a newer build, and kills+respawns the server on
-	 * success. The caller SHOULD then reconnect to re-attempt the handshake.
-	 *
-	 * Resolves with the host's status payload describing what happened
-	 * (whether an upgrade was needed, whether it was started); rejects on
-	 * transport failure, timeout, or a JSON-RPC error response.
-	 */
-	triggerServerUpgrade(address: string, method: string): Promise<IVscodeUpgradeResult>;
 }
 
 /** Metadata about a single remote connection. */
@@ -952,58 +595,15 @@ export interface IRemoteAgentHostConnectionInfo {
 	readonly pathStyle?: PathStyle;
 }
 
-export interface IRemoteAgentHostPendingConnection {
-	/** Normalized host address, matching the connection catalog. */
-	readonly address: string;
-	readonly startedAt: number;
-	readonly userInitiated: boolean;
-}
-
 export class NullRemoteAgentHostService implements IRemoteAgentHostService {
 	declare readonly _serviceBrand: undefined;
-	getConnectionDiagnostics(): readonly IRemoteConnectionDiagnosticEvent[] { return []; }
 	readonly onDidChangeConnections = Event.None;
-	readonly onDidChangeDisplayName = Event.None;
-	readonly onDidChangePendingConnections = Event.None;
-	readonly pendingConnections: readonly IRemoteAgentHostPendingConnection[] = [];
 	readonly connections: readonly IRemoteAgentHostConnectionInfo[] = [];
 	readonly configuredEntries: readonly IRemoteAgentHostEntry[] = [];
 	readonly onDidChangeConfiguredEntries = Event.None;
 	getDisplayNameOverride(): string | undefined { return undefined; }
-	setDisplayName(): void {
-		throw new Error('Remote agent host display names are not supported in this environment.');
-	}
-	registerDisplayName(): IDisposable {
-		throw new Error('Remote agent host display names are not supported in this environment.');
-	}
-	registerConnectionFactory(): IDisposable {
-		throw new Error('Remote agent host connections are not supported in this environment.');
-	}
-	registerAutoConnectExclusion(): IDisposable { return Disposable.None; }
 	getConnection(): IAgentConnection | undefined { return undefined; }
 	getConnectionByAuthority(): IAgentConnection | undefined { return undefined; }
-	async waitForConnection(): Promise<IRemoteAgentHostConnectionInfo> {
-		throw new Error('Remote agent host connections are not supported in this environment.');
-	}
-	async removeRemoteAgentHost(_address: string): Promise<void> { }
 	reconnect(_address: string, _userInitiated?: boolean): void { }
-	reconnectNow(_address: string): void { }
-	notifyConnectionClosed(_address: string): void { }
 	getEntryByAddress(): IRemoteAgentHostEntry | undefined { return undefined; }
-	async triggerServerUpgrade(): Promise<IVscodeUpgradeResult> {
-		throw new Error('Remote agent host connections are not supported in this environment.');
-	}
-}
-
-/**
- * Parses an entry persisted before each store became type-specific, when a
- * single flat shape held both WebSocket and SSH entries and the variant had
- * to be inferred from which `ssh*` fields were present. Used only by the
- * migration path.
- */
-export function parseLegacyRawEntry(raw: IRawRemoteAgentHostEntry): IRemoteAgentHostEntry {
-	if (raw.sshConfigHost !== undefined || raw.sshHostName !== undefined || raw.sshUser !== undefined || raw.sshPort !== undefined) {
-		return SSH_ENTRY_TYPE_CONFIG.fromRaw(raw);
-	}
-	return WEBSOCKET_ENTRY_TYPE_CONFIG.fromRaw(raw);
 }

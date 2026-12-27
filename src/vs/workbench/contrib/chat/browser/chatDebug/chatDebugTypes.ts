@@ -29,7 +29,6 @@ export const enum ViewState {
 	Logs = 'logs',
 	FlowChart = 'flowchart',
 	CacheExplorer = 'cache',
-	WireLog = 'wirelog',
 }
 
 export const enum LogsViewMode {

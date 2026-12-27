@@ -18,7 +18,7 @@ import { ILanguageFeaturesService } from '../../../../editor/common/services/lan
 import { localize } from '../../../../nls.js';
 import { IAgentHostConnectionInfo, IAgentHostConnectionsService, LOCAL_AGENT_HOST_SCHEME_PREFIX } from '../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { remoteAgentHostSessionTypeId } from '../../../../platform/agentHost/common/agentHostSessionType.js';
-import { AgentSession } from '../../../../platform/agentHost/common/agentService.js';
+import { AgentSession } from '../../../../platform/agentHost/common/agent.js';
 import { isCustomizationEnabled } from '../../../../platform/agentHost/common/customizationEnablement.js';
 import { ActionType } from '../../../../platform/agentHost/common/state/protocol/actions.js';
 import { CustomizationType, McpServerStatus, type ChildCustomization, type Customization, type SessionState } from '../../../../platform/agentHost/common/state/protocol/state.js';

@@ -88,8 +88,6 @@ import { logChangesViewFileSelect, logChangesViewVersionModeChange, logChangesVi
 import { ChangesEmptyState } from './changesEmptyState.js';
 import { ChecksViewModel } from './checksViewModel.js';
 import { REVEAL_CI_CHECKS_COMMAND_ID } from '../../sessions/browser/fixCIChecks.js';
-// eslint-disable-next-line local/code-import-patterns -- TODO: move skill button constants out of providers
-import { AGENT_HOST_SKILL_BUTTON_UPDATE_PR_ID, isAgentHostSkillButtonId } from '../../sessions/providers/agentHost/browser/agentHostSkillButtons.js';
 import { AGENT_HOST_AUTO_MERGE_OPERATION_IDS, AGENT_HOST_COMMIT_CHANGESET_OPERATION_ID, AGENT_HOST_PULL_REQUEST_OPERATION_IDS } from '../../../../platform/agentHost/common/agentHostChangesetOperationService.js';
 import { getBaseBranchLabel } from '../../../../platform/agentHost/common/agentHostGitService.js';
 import { ActiveSessionContextKeys, CHANGES_VIEW_CONTAINER_ID, CHANGES_VIEW_ID, ChangesContextKeys, ChangesViewMode, IsolationMode, SESSIONS_CHANGES_OPEN_SINGLE_FILE_DIFF_SETTING } from '../../sessions/common/changes.js';
@@ -130,7 +128,6 @@ const CHAT_PET_CREATE_PULL_REQUEST_ACTION_IDS = new Set([
 	'create-pr-auto-rebase',
 	'create-pr-agent-merge',
 	'github.copilot.chat.createPullRequestCopilotCLIAgentSession.createPR',
-	'workbench.action.agentSessions.runSkill.createPR',
 ]);
 
 /** Breathing room rendered beneath the last file row when the whole list fits. */
@@ -329,12 +326,6 @@ class ChangesMenuWorkbenchButtonBarWidget extends Disposable implements IChanges
 				: `${action.label}`;
 			return { showIcon: true, showLabel: true, isSecondary: false, customLabel: labelWithCount, showSpinner: hasGitOperationInProgress };
 		}
-		if (action.id === AGENT_HOST_SKILL_BUTTON_UPDATE_PR_ID) {
-			const customLabel = outgoingChanges > 0
-				? `${action.label} ${outgoingChanges}↑`
-				: action.label;
-			return { customLabel, showIcon: true, showLabel: true, isSecondary: false };
-		}
 		if (
 			action.id === RUN_SESSION_CODE_REVIEW_ACTION_ID ||
 			action.id === 'chatEditing.viewAllSessionChanges' ||
@@ -352,8 +343,7 @@ class ChangesMenuWorkbenchButtonBarWidget extends Disposable implements IChanges
 			action.id === 'pr.checkoutFromChat' ||
 			action.id === 'github.copilot.sessions.initializeRepository' ||
 			action.id === 'agentSession.restore' ||
-			action.id === 'sessions.action.fixCIChecks' ||
-			isAgentHostSkillButtonId(action.id)
+			action.id === 'sessions.action.fixCIChecks'
 		) {
 			return { showIcon: true, showLabel: true, isSecondary: false };
 		}

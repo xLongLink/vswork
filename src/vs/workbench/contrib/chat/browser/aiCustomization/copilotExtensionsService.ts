@@ -6,7 +6,8 @@
 import { raceCancellationError } from '../../../../../base/common/async.js';
 import { CancellationToken } from '../../../../../base/common/cancellation.js';
 import { URI } from '../../../../../base/common/uri.js';
-import type { IAgentConnection, IAgentExtensionInventory } from '../../../../../platform/agentHost/common/agentService.js';
+import type { IAgentConnection } from '../../../../../platform/agentHost/common/agentService.js';
+import type { IAgentExtensionInventory } from '../../../../../platform/agentHost/common/agent.js';
 import { IAgentHostConnectionsService } from '../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { InstantiationType, registerSingleton } from '../../../../../platform/instantiation/common/extensions.js';
 import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
