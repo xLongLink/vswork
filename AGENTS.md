@@ -39,6 +39,17 @@ vswork/                # Repository root
 - DO preserve extension compatibility and native editor behavior.
 - PREFER existing platform services over new abstractions.
 
+## Preserve behavior during cleanup
+
+- DO run existing tests for affected features.
+- DO compare UI changes visually before merging.
+- DON'T trade functionality for fewer lines of code.
+- PREFER native APIs, then maintained drop-in libraries.
+- PREFER removing entire duplicate or obsolete implementations.
+- DO keep custom code when replacements need extensive compatibility layers.
+- DO get approval before making unavoidable user-visible changes during cleanup.
+- DO preserve appearance, keyboard shortcuts, focus, accessibility, and pointer behavior.
+
 ## Support multiple AI agents
 
 - DO integrate agents through the native Agent Host.
