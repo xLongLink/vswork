@@ -5,8 +5,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import log from './log.ts';
-import ansiColors from 'ansi-colors';
+import log, { style } from './log.ts';
 import * as monacodts from './monaco-api.ts';
 
 const REPO_SRC_FOLDER = path.join(import.meta.dirname, '../../src');
@@ -72,7 +71,7 @@ export class MonacoGenerator {
 	}
 
 	private _log(message: string, ...rest: unknown[]): void {
-		log(ansiColors.cyan('[monaco.d.ts]'), message, ...rest);
+		log(style('cyan', '[monaco.d.ts]'), message, ...rest);
 	}
 
 	public execute(): void {

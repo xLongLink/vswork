@@ -5,7 +5,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import ansiColors from 'ansi-colors';
+import { style } from './log.ts';
 import type { IExtensionDefinition } from './builtInExtensions.ts';
 
 const root = path.dirname(path.dirname(import.meta.dirname));
@@ -59,11 +59,11 @@ async function downloadExtensionDetails(extension: IExtensionDefinition): Promis
 			const extensionFolder = path.join(rootCG, extension.name);
 			fs.mkdirSync(extensionFolder, { recursive: true });
 			fs.writeFileSync(path.join(extensionFolder, result.fileName), result.body);
-			console.log(`  - ${result.fileName} ${ansiColors.green('✔︎')}`);
+			console.log(`  - ${result.fileName} ${style('green', '✔︎')}`);
 		} else if (result.body === undefined) {
-			console.log(`  - ${result.fileName} ${ansiColors.yellow('⚠️')}`);
+			console.log(`  - ${result.fileName} ${style('yellow', '⚠️')}`);
 		} else {
-			console.log(`  - ${result.fileName} ${ansiColors.red('🛑')}`);
+			console.log(`  - ${result.fileName} ${style('red', '🛑')}`);
 		}
 	}
 
@@ -83,10 +83,10 @@ async function main(): Promise<void> {
 }
 
 main().then(() => {
-	console.log(`Built-in extensions component data downloaded ${ansiColors.green('✔︎')}`);
+	console.log(`Built-in extensions component data downloaded ${style('green', '✔︎')}`);
 	process.exit(0);
 }, err => {
-	console.log(`Built-in extensions component data could not be downloaded ${ansiColors.red('🛑')}`);
+	console.log(`Built-in extensions component data could not be downloaded ${style('red', '🛑')}`);
 	console.error(err);
 	process.exit(1);
 });

@@ -5,8 +5,7 @@
 
 import { mapStream } from './streams.ts';
 import { BuildFile } from './buildFiles.ts';
-import log from './log.ts';
-import ansiColors from 'ansi-colors';
+import log, { style } from './log.ts';
 import crypto from 'crypto';
 import { Readable, type Duplex } from 'stream';
 
@@ -52,7 +51,7 @@ export async function fetchUrl(url: string, options: IFetchOptions, retries = 10
 	try {
 		let startTime = 0;
 		if (verbose) {
-			log(`Start fetching ${ansiColors.magenta(url)}${retries !== 10 ? ` (${10 - retries} retry)` : ''}`);
+			log(`Start fetching ${style('magenta', url)}${retries !== 10 ? ` (${10 - retries} retry)` : ''}`);
 			startTime = new Date().getTime();
 		}
 		const controller = new AbortController();
@@ -63,7 +62,7 @@ export async function fetchUrl(url: string, options: IFetchOptions, retries = 10
 				signal: controller.signal
 			});
 			if (verbose) {
-				log(`Fetch completed: Status ${response.status}. Took ${ansiColors.magenta(`${new Date().getTime() - startTime} ms`)}`);
+				log(`Fetch completed: Status ${response.status}. Took ${style('magenta', `${new Date().getTime() - startTime} ms`)}`);
 			}
 			if (response.ok && (response.status >= 200 && response.status < 300)) {
 				// Reset timeout for body download - large files need more time
@@ -73,19 +72,19 @@ export async function fetchUrl(url: string, options: IFetchOptions, retries = 10
 				if (options.checksumSha256) {
 					const actualSHA256Checksum = crypto.createHash('sha256').update(contents).digest('hex');
 					if (actualSHA256Checksum !== options.checksumSha256) {
-						throw new Error(`Checksum mismatch for ${ansiColors.cyan(url)} (expected ${options.checksumSha256}, actual ${actualSHA256Checksum}))`);
+						throw new Error(`Checksum mismatch for ${style('cyan', url)} (expected ${options.checksumSha256}, actual ${actualSHA256Checksum}))`);
 					} else if (verbose) {
-						log(`Verified SHA256 checksums match for ${ansiColors.cyan(url)}`);
+						log(`Verified SHA256 checksums match for ${style('cyan', url)}`);
 					}
 				} else if (verbose) {
-					log(`Skipping checksum verification for ${ansiColors.cyan(url)} because no expected checksum was provided`);
+					log(`Skipping checksum verification for ${style('cyan', url)} because no expected checksum was provided`);
 				}
 				if (verbose) {
-					log(`Fetched response body buffer: ${ansiColors.magenta(`${(contents as Buffer).byteLength} bytes`)}`);
+					log(`Fetched response body buffer: ${style('magenta', `${(contents as Buffer).byteLength} bytes`)}`);
 				}
 				return contents;
 			}
-			let err = `Request ${ansiColors.magenta(url)} failed with status code: ${response.status}`;
+			let err = `Request ${style('magenta', url)} failed with status code: ${response.status}`;
 			if (response.status === 403) {
 				err += ' (you may be rate limited)';
 			}
@@ -95,7 +94,7 @@ export async function fetchUrl(url: string, options: IFetchOptions, retries = 10
 		}
 	} catch (e) {
 		if (verbose) {
-			log(`Fetching ${ansiColors.cyan(url)} failed: ${e}`);
+			log(`Fetching ${style('cyan', url)} failed: ${e}`);
 		}
 		if (retries > 0) {
 			await new Promise(resolve => setTimeout(resolve, retryDelay));

@@ -10,8 +10,7 @@ import { createHash } from 'node:crypto';
 import extract from 'extract-zip';
 import { fetchGithub, fetchUrl } from './fetch.ts';
 import { getCurrentExtensionTarget, getPlatformSpecificAssetName } from './extensionTarget.ts';
-import buildLog from './log.ts';
-import ansiColors from 'ansi-colors';
+import buildLog, { style } from './log.ts';
 
 export interface IExtensionDefinition {
 	name: string;
@@ -104,7 +103,7 @@ function resolvePlatformSpecificAsset(extension: IExtensionDefinition): { assetN
 	if (!target) {
 		// Unsupported build platform (e.g. FreeBSD): no platform-specific asset can apply, so skip
 		// this extension gracefully instead of failing the whole build.
-		log(ansiColors.yellow('[skip]'), `${extension.name}: no platform-specific asset for unsupported platform '${process.platform}-${process.env['VSCODE_ARCH'] ?? process.arch}'`);
+		log(style('yellow', '[skip]'), `${extension.name}: no platform-specific asset for unsupported platform '${process.platform}-${process.env['VSCODE_ARCH'] ?? process.arch}'`);
 		return undefined;
 	}
 
@@ -166,14 +165,14 @@ async function syncExtension(extension: IExtensionDefinition, controlState: 'dis
 		const platforms = new Set(extension.platforms);
 
 		if (!platforms.has(process.platform)) {
-			log(ansiColors.gray('[skip]'), `${extension.name}@${extension.version}: Platform '${process.platform}' not supported: [${extension.platforms}]`, ansiColors.green('✔︎'));
+			log(style('gray', '[skip]'), `${extension.name}@${extension.version}: Platform '${process.platform}' not supported: [${extension.platforms}]`, style('green', '✔︎'));
 			return;
 		}
 	}
 
 	switch (controlState) {
 		case 'disabled':
-			log(ansiColors.blue('[disabled]'), ansiColors.gray(extension.name));
+			log(style('blue', '[disabled]'), style('gray', extension.name));
 			return;
 
 		case 'marketplace':
@@ -182,15 +181,15 @@ async function syncExtension(extension: IExtensionDefinition, controlState: 'dis
 
 		default:
 			if (!fs.existsSync(controlState)) {
-				log(ansiColors.red(`Error: Built-in extension '${extension.name}' is configured to run from '${controlState}' but that path does not exist.`));
+				log(style('red', `Error: Built-in extension '${extension.name}' is configured to run from '${controlState}' but that path does not exist.`));
 				return;
 
 			} else if (!fs.existsSync(path.join(controlState, 'package.json'))) {
-				log(ansiColors.red(`Error: Built-in extension '${extension.name}' is configured to run from '${controlState}' but there is no 'package.json' file in that directory.`));
+				log(style('red', `Error: Built-in extension '${extension.name}' is configured to run from '${controlState}' but there is no 'package.json' file in that directory.`));
 				return;
 			}
 
-			log(ansiColors.blue('[local]'), `${extension.name}: ${ansiColors.cyan(controlState)}`, ansiColors.green('✔︎'));
+			log(style('blue', '[local]'), `${extension.name}: ${style('cyan', controlState)}`, style('green', '✔︎'));
 			return;
 	}
 }
@@ -214,7 +213,7 @@ function writeControlFile(control: IControlFile): void {
 
 export async function getBuiltInExtensions(): Promise<void> {
 	log('Synchronizing built-in extensions...');
-	log(`You can manage built-in extensions with the ${ansiColors.cyan('--builtin')} flag`);
+	log(`You can manage built-in extensions with the ${style('cyan', '--builtin')} flag`);
 
 	const control = readControlFile();
 	const tasks: Promise<void>[] = [];

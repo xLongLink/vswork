@@ -8,13 +8,12 @@ import fs from 'fs';
 import { through, type ThroughStream, merge, mapStream } from './streams.ts';
 import { BuildFile as File, readFiles } from './buildFiles.ts';
 import xml2js from 'xml2js';
-import buildLog from './log.ts';
-import ansiColors from 'ansi-colors';
+import buildLog, { style } from './log.ts';
 import { type l10nJsonFormat, getL10nXlf, type l10nJsonDetails, getL10nFilesFromXlf, getL10nJson } from '@vscode/l10n-dev';
 import { serializeNlsData } from './nlsMessages.ts';
 
 function log(message: any, ...rest: unknown[]): void {
-	buildLog(ansiColors.green('[i18n]'), message, ...rest);
+	buildLog(style('green', '[i18n]'), message, ...rest);
 }
 
 export interface Language {
@@ -351,7 +350,7 @@ function processCoreBundleFormat(base: string, { languageDirectory, fileHeader, 
 			const content = stripComments(fs.readFileSync(i18nFile, 'utf8'));
 			allMessages = JSON.parse(content);
 		} else if (hasLanguageDirectory) {
-			buildLog.warn(ansiColors.green('[i18n]'), `No translations found for ${language.id}. Looking at ${i18nFile}`);
+			buildLog.warn(style('green', '[i18n]'), `No translations found for ${language.id}. Looking at ${i18nFile}`);
 		}
 
 		let nlsIndex = 0;

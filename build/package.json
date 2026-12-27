@@ -23,7 +23,6 @@
     "@types/svgo": "2.6.4",
     "@types/xml2js": "0.0.33",
     "@vscode/vsce": "4.1.1",
-    "ansi-colors": "^3.2.3",
     "debug": "^4.3.2",
     "esbuild": "0.27.2",
     "extract-zip": "^2.0.1",
