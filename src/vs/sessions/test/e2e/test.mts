@@ -15,19 +15,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import cp from 'node:child_process';
 import {
-	APP_ROOT,
+	withBrowser,
 	SCENARIOS_DIR,
 	runPlaywrightCli,
 	normalizeLabel,
 	resolveSemanticCommand,
 	getSnapshot,
-	startServer,
 } from './common.mts';
-
-const PORT = 9100 + Math.floor(Math.random() * 900);
-const BASE_URL = `http://localhost:${PORT}/?skip-sessions-welcome`;
 
 // ---------------------------------------------------------------------------
 // Discover compiled command files
@@ -143,54 +138,20 @@ async function main() {
 
 	console.log(`Found ${commandFiles.length} compiled scenario(s)\n`);
 
-	// Start web server
-	console.log(`Starting sessions web server on port ${PORT}…`);
-	const server = await startServer(PORT);
-	console.log('Server ready.\n');
-
-	// Open browser
-	// --headed if you want to run the test locally and verify the UI interactions
-	// const openResult = runPlaywrightCli(['open', '--headed']);
-	const openResult = runPlaywrightCli(['open', '--headed']);
-	if (!openResult.ok) {
-		console.error('Failed to open browser:', openResult.stdout, openResult.stderr);
-		cleanup(server);
-		process.exit(1);
-	}
-	const gotoResult = runPlaywrightCli(['goto', BASE_URL]);
-	if (!gotoResult.ok) {
-		console.error('Failed to navigate:', gotoResult.stdout, gotoResult.stderr);
-		cleanup(server);
-		process.exit(1);
-	}
-
-	// Wait for workbench to render
-	await Bun.sleep(5000);
-
 	let totalPassed = 0;
 	let totalFailed = 0;
 
-	for (const filePath of commandFiles) {
+	for await (const filePath of withBrowser(commandFiles)) {
 		const data = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
 		console.log(`▶ ${data.scenario}`);
 
-		// Reset state between scenarios
-		runPlaywrightCli(['press', 'Escape']);
-		runPlaywrightCli(['goto', BASE_URL]);
-		await Bun.sleep(3000);
-
-		let scenarioPassed = true;
-
 		for (const [i, step] of data.steps.entries()) {
-			// Give the UI time to settle after each step (matches generate.mts behavior)
-			await Bun.sleep(1000);
 			const label = `  step ${i + 1}: ${step.description}`;
 
 			if (step.error) {
 				console.error(`  ❌ ${label}`);
 				console.error(`     Compilation error: ${step.error}`);
 				totalFailed++;
-				scenarioPassed = false;
 				continue;
 			}
 
@@ -205,7 +166,6 @@ async function main() {
 					runPlaywrightCli(`screenshot --filename=out/failure-${basename}-step${i + 1}.png`);
 					totalFailed++;
 					stepPassed = false;
-					scenarioPassed = false;
 					break;
 				}
 			}
@@ -219,15 +179,8 @@ async function main() {
 		console.log();
 	}
 
-	cleanup(server);
-
 	console.log(`Results: ${totalPassed} passed, ${totalFailed} failed`);
-	process.exit(totalFailed > 0 ? 1 : 0);
+	process.exitCode = totalFailed > 0 ? 1 : 0;
 }
 
-function cleanup(server: cp.ChildProcess) {
-	runPlaywrightCli('close');
-	server.kill('SIGTERM');
-}
-
-main();
+await main();

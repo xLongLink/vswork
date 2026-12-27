@@ -5,14 +5,14 @@
 		{
 			"description": "Type \"explain the code\" in the chat input",
 			"commands": [
-				"focus textbox \"Chat input\"",
+				"click textbox \"Chat input\"",
 				"type \"explain the code\""
 			]
 		},
 		{
 			"description": "Press Enter to submit",
 			"commands": [
-				"focus textbox \"Chat input\"",
+				"click textbox \"Chat input\"",
 				"press Enter"
 			]
 		},

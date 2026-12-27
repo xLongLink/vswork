@@ -9,7 +9,6 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import cp from 'node:child_process';
 
 const APP_ROOT = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
 const SCENARIOS_DIR = path.join(import.meta.dirname, 'scenarios');
@@ -59,11 +58,12 @@ export function resolveSemanticCommand(cmd: string, snapshot: string) {
 	const [, action, role, label] = match;
 	const needle = normalizeLabel(label);
 	for (const line of snapshot.split('\n')) {
-		const item = line.match(/- (\w+) "([^"]+)".*?\[ref=((?:f\d+)?e\d+)\]/);
+		const item = line.match(/- '?(\w+) "([^"]+)".*?\[ref=((?:f\d+)?e\d+)\]/);
 		if (!item || item[1] !== role) { continue; }
 		const name = normalizeLabel(item[2]);
 		if (name && (name.includes(needle) || needle.includes(name))) {
-			return `${action} ${item[3]}`;
+			const command = role === 'textbox' && needle === 'chat input' ? 'focus' : action;
+			return `${command} ${item[3]}`;
 		}
 	}
 	return undefined;
@@ -74,14 +74,12 @@ function runPlaywrightCli(args: string | string[]) {
 		? args
 		: (args.match(/"[^"]*"|\S+/g) || []).map(s => s.replace(/^"|"$/g, ''));
 	const command = argList[0] === 'focus' ? ['eval', 'element => element.focus()', argList[1]] : argList;
-	const result = cp.spawnSync(process.execPath, ['run', '--silent', '--bun', 'playwright-cli', ...command], {
+	const result = Bun.spawnSync([process.execPath, 'run', '--silent', '--bun', 'playwright-cli', ...command], {
 		cwd: APP_ROOT,
 		stdio: ['ignore', 'pipe', 'pipe'],
 		timeout: 30_000,
 	});
-	const stdout = (result.stdout || '').toString();
-	const stderr = result.error?.message ?? (result.stderr || '').toString();
-	return { ok: result.status === 0, stdout, stderr };
+	return { ok: result.success, stdout: result.stdout.toString(), stderr: result.stderr.toString() };
 }
 
 function getSnapshot() {
@@ -115,11 +113,13 @@ function getSnapshot() {
 // Server management
 // ---------------------------------------------------------------------------
 
-async function startServer(port: number) {
-	const server = cp.spawn(process.execPath, ['build/scripts/code-sessions-web.mts', '--no-open', '--mock', '--port', String(port)], {
+const port = 9100 + Math.floor(Math.random() * 900);
+const url = `http://localhost:${port}/`;
+
+async function startServer() {
+	const server = Bun.spawn([process.execPath, 'build/scripts/code-sessions-web.mts', '--no-open', '--mock', '--port', String(port)], {
 		cwd: APP_ROOT, stdio: ['ignore', 'ignore', 'inherit']
 	});
-	const url = `http://localhost:${port}/`;
 	const deadline = Date.now() + 30_000;
 	while (Date.now() < deadline && server.exitCode === null) {
 		const response = await fetch(url, { signal: AbortSignal.timeout(1000) }).catch(() => undefined);
@@ -129,6 +129,27 @@ async function startServer(port: number) {
 	}
 	server.kill();
 	throw new Error(`Server at ${url} failed to start`);
+}
+
+export async function* withBrowser<T>(scenarios: T[]) {
+	const server = await startServer();
+	try {
+		for (const scenario of scenarios) {
+			try {
+				const opened = runPlaywrightCli(['open', `${url}?skip-sessions-welcome`, '--headed']);
+				if (!opened.ok) {
+					throw new Error(`Failed to open browser: ${opened.stderr || opened.stdout}`);
+				}
+				await Bun.sleep(3000);
+				yield scenario;
+			} finally {
+				runPlaywrightCli('close');
+			}
+		}
+	} finally {
+		server.kill();
+		await server.exited;
+	}
 }
 
 // ---------------------------------------------------------------------------
@@ -148,6 +169,5 @@ export {
 	discoverScenarios,
 	runPlaywrightCli,
 	getSnapshot,
-	startServer,
 	commandsPathForScenario,
 };

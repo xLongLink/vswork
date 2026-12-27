@@ -82,7 +82,7 @@
 			"agents/changes/actions/primary": [
 				{
 					"command": "github.copilot.chat.mergeCopilotCLIAgentSessionChanges.merge",
-					"when": "chatSessionType == copilotcli && isSessionsWindow && !sessions.isMergeBaseBranchProtected",
+					"when": "isSessionsWindow && sessions.hasChanges && !sessions.isMergeBaseBranchProtected",
 					"group": "merge@1"
 				},
 				{
