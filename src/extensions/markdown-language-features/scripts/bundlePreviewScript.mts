@@ -7,6 +7,6 @@ import path from 'node:path';
 import { bundleScripts } from '../../esbuild-webview-common.mts';
 
 export async function bundlePreviewScript(entry: string): Promise<string> {
-	const [script] = await bundleScripts([path.join(import.meta.dirname, '..', 'preview-src', entry)], 'iife');
+	const [script] = await bundleScripts([path.join(import.meta.dirname, '..', 'preview-src', entry)], { format: 'iife' });
 	return script.text();
 }
