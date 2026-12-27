@@ -305,8 +305,8 @@ importers:
         specifier: ^2.0.0
         version: 2.0.0
       jsonc-parser:
-        specifier: ^2.3.0
-        version: 2.3.0
+        specifier: 3.3.1
+        version: 3.3.1
       merge-stream:
         specifier: ^2.0.0
         version: 2.0.0
@@ -1858,9 +1858,6 @@ packages:
     resolution: {integrity: sha512-XmOWe7eyHYH14cLdVPoyg+GOH3rYX++KpzrylJwSW98t3Nk+U8XOl8FWKOgwtzdb8lXGf6zYwDUzeHMWfxasyg==}
     engines: {node: '>=6'}
     hasBin: true
-
-  jsonc-parser@2.3.0:
-    resolution: {integrity: sha512-b0EBt8SWFNnixVdvoR2ZtEGa9ZqLhbJnOjezn+WP+8kspFm+PFYDN8Z4Bc7pRlDjvuVcADSUkroIuTWWn/YiIA==}
 
   jsonc-parser@3.3.1:
     resolution: {integrity: sha512-HUgH65KyejrUFPvHFPbqOY0rsFip3Bo5wb4ngvdi1EpCYWUQDC5V+Y7mZws+DLkr4M//zQJoanu1SP+87Dv1oQ==}
@@ -3941,8 +3938,6 @@ snapshots:
     optional: true
 
   json5@2.2.3: {}
-
-  jsonc-parser@2.3.0: {}
 
   jsonc-parser@3.3.1: {}
 
