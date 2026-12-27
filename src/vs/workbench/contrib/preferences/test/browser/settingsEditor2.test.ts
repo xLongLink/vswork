@@ -64,7 +64,7 @@ import {
 	ManagedSettingsPresentationService
 } from '../../../../services/configuration/common/managedSettingsPresentation.js';
 import { ILayoutSettings } from '../../../../services/configuration/common/configuration.js';
-import { terminalChatAgentToolsConfiguration } from '../../../terminalContrib/chatAgentTools/common/terminalChatAgentToolsConfiguration.js';
+import { terminalChatAgentToolsConfiguration } from '../../../terminal/terminalContribExports.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';

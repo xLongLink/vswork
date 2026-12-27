@@ -43,7 +43,7 @@ import {
 	IManagedSettingsPresentationService,
 	ManagedSettingsPresentationService
 } from '../../../../services/configuration/common/managedSettingsPresentation.js';
-import { terminalChatAgentToolsConfiguration } from '../../../terminalContrib/chatAgentTools/common/terminalChatAgentToolsConfiguration.js';
+import { terminalChatAgentToolsConfiguration } from '../../../terminal/terminalContribExports.js';
 import { AgentNetworkDomainSettingId } from '../../../../../platform/networkFilter/common/settings.js';
 import { chatNetworkDomainConfigurationProperties } from '../../../chat/browser/chatNetworkConfiguration.js';
 

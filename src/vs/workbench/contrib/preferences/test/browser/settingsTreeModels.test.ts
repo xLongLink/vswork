@@ -64,7 +64,7 @@ import {
 	IManagedSettingsPresentationService,
 	ManagedSettingsPresentationService
 } from '../../../../services/configuration/common/managedSettingsPresentation.js';
-import { terminalChatAgentToolsConfiguration } from '../../../terminalContrib/chatAgentTools/common/terminalChatAgentToolsConfiguration.js';
+import { terminalChatAgentToolsConfiguration } from '../../../terminal/terminalContribExports.js';
 import { SettingMatches } from '../../browser/preferencesSearch.js';
 import { chatNetworkDomainConfigurationProperties } from '../../../chat/browser/chatNetworkConfiguration.js';
 import { getDefaultModelPolicyDescription } from '../../../chat/common/modelSelection.js';

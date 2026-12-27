@@ -1106,7 +1106,7 @@ const configuration: IConfigurationNode = {
 				'`#window.title#`',
 				'`activeEditorState`'
 			)
-		},
+		}
 	}
 };
 
@@ -1145,7 +1145,7 @@ export function registerAccessibilityConfiguration() {
 				type: 'boolean',
 				default: false,
 				tags: ['accessibility']
-			},
+			}
 		}
 	});
 }
@@ -1215,10 +1215,7 @@ export class DynamicSpeechAccessibilityConfiguration extends Disposable implemen
 						),
 						localize('accessibility.voice.autoSynthesize.off', 'Disable the feature.')
 					],
-					'markdownDescription': localize(
-						'autoSynthesize',
-						'Whether to read responses aloud automatically when speech was used as input.'
-					),
+					'markdownDescription': localize('autoSynthesize', 'Whether to read responses aloud automatically when speech was used as input.'),
 					'default': 'off',
 					'tags': ['accessibility']
 				}

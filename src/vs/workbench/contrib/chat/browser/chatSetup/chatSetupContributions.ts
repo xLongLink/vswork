@@ -552,7 +552,7 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 				if (!baseUrl) {
 					throw new Error(localize('githubUrlUnavailable', 'The GitHub Enterprise URL is unavailable. Sign in and try again.'));
 				}
-				const upgradeUrl = buildUpgradeUrlWithRedirect(baseUrl, productService.urlProtocol, productService.quality);
+				const upgradeUrl = buildUpgradeUrlWithRedirect(baseUrl, productService.urlProtocol, productService.quality, defaultChat.chatExtensionId);
 				openerService.open(upgradeUrl);
 
 				const entitlement = context.state.entitlement;
