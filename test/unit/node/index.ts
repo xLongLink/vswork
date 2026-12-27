@@ -12,7 +12,6 @@ import * as os from 'os';
 import * as path from 'path';
 import * as fs from 'fs';
 import { findFiles } from '../glob.mts';
-import minimatch from 'minimatch';
 import minimist from 'minimist';
 import * as module from 'module';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -133,7 +132,7 @@ let testModules: string[] | undefined;
 async function findTestModules(): Promise<string[]> {
 	if (!testModules) {
 		testModules = findFiles(TEST_GLOB, src)
-			.filter(file => !excludeGlobs.some(excludeGlob => minimatch(file, excludeGlob)) && (!runList || runList.has(file)))
+			.filter(file => !excludeGlobs.some(excludeGlob => path.matchesGlob(file, excludeGlob)) && (!runList || runList.has(file)))
 			.map(file => file.replace(/\.js$/, ''));
 		if (runList && !args.worker) {
 			console.log(`Running the ${testModules.length} node.js test files of the ${runList.size} files listed in ${args.runList}`);

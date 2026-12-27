@@ -4,7 +4,6 @@
 	"type": "commonjs",
 	"devDependencies": {
 		"@playwright/test": "^1.61.1",
-		"@types/minimatch": "^3.0.3",
 		"@types/minimist": "^1.2.1",
 		"@types/mocha": "^10.0.10",
 		"@types/node": "24.x",
@@ -14,7 +13,6 @@
 		"istanbul-lib-report": "^3.0.0",
 		"istanbul-lib-source-maps": "^4.0.1",
 		"istanbul-reports": "^3.1.5",
-		"minimatch": "^3.1.5",
 		"minimist": "^1.2.8",
 		"mocha": "^10.8.2",
 		"mocha-junit-reporter": "^2.2.1",
