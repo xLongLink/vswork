@@ -196,7 +196,7 @@ jobs:
             out
             !out/vs/artcraft
             .build/client-files.json
-          key: client-${{ hashFiles('build/next/*.ts', 'build/ci/client.ts', 'build/bun.lock', 'bun.lock', 'product.json', 'build/gulpfile.ts') }}
+          key: client-${{ hashFiles('build/next/*.ts', '!build/next/build-fast.ts', 'build/ci/client.ts', 'build/bun.lock', 'bun.lock', 'product.json', 'build/gulpfile.ts') }}
       - name: Prepare shared dependencies
         id: install
         if: steps.scope.outputs.lightweight != 'true'

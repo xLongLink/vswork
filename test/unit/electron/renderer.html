@@ -123,17 +123,18 @@
 		// A full run loads every test file into this one page, so each test sees the stylesheets of all the others.
 		// Load every product stylesheet up front so that a run of only some test files (a PR test plan, or one
 		// worker's share) sees the same global styles. Test fixture stylesheets are data, not workbench styles.
-		// They are imported one at a time in a fixed order, so equal-specificity rules cascade the same way in every
-		// worker, and the tests start only once every imported stylesheet has loaded.
+		// Keep the original cascade: insertRule prepends each sorted import at index zero.
 		const productCssUrls = [];
+		const loadedCss = URL.createObjectURL(new Blob([''], { type: 'application/javascript' }));
 		globalThis._VSCODE_TEST_INIT = promisify(require('glob'))('**/*.css', { cwd: basePath }).then(cssModules => {
 			for (const cssModule of cssModules) {
 				const cssUrl = new URL(cssModule, baseUrl).href;
-				const jsSrc = `globalThis._VSCODE_CSS_LOAD('${cssUrl}');\n`;
-				const blob = new Blob([jsSrc], { type: 'application/javascript' });
-				importMap.imports[cssUrl] = URL.createObjectURL(blob);
 				if (!/(^|\/)test\//.test(cssModule)) {
 					productCssUrls.push(cssUrl);
+					importMap.imports[cssUrl] = loadedCss;
+				} else {
+					const jsSrc = `globalThis._VSCODE_CSS_LOAD(${JSON.stringify(cssUrl)});\n`;
+					importMap.imports[cssUrl] = URL.createObjectURL(new Blob([jsSrc], { type: 'application/javascript' }));
 				}
 			}
 
@@ -144,10 +145,7 @@
 			importMapScript.textContent = rawImportMap;
 			document.head.append(importMapScript);
 		}).then(async () => {
-			productCssUrls.sort();
-			for (const cssUrl of productCssUrls) {
-				await import(cssUrl);
-			}
+			style.textContent = productCssUrls.sort().reverse().map(url => `@import url("${url}");`).join('\n');
 			// `@import` rules load asynchronously and an `@import` has no load event, its style sheet appears once loaded.
 			const cssUrls = new Set(productCssUrls);
 			const isPending = rule => rule instanceof CSSImportRule && cssUrls.has(rule.href) && !rule.styleSheet;
