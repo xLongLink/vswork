@@ -1,26 +1,8 @@
 {
+	"extends": "../automation/tsconfig.json",
 	"compilerOptions": {
-		"module": "commonjs",
-		"types": ["node"],
 		"noImplicitAny": false,
-		"removeComments": false,
-		"preserveConstEnums": true,
-		"target": "es2024",
-		"strict": true,
-		"noUnusedParameters": false,
-		"noUnusedLocals": true,
-		"rootDir": "./src",
-		"outDir": "out",
-		"sourceMap": true,
-		"declaration": true,
-		"skipLibCheck": true,
-		"lib": [
-			"esnext",
-			"dom"
-		]
+		"preserveConstEnums": true
 	},
-	"exclude": [
-		"node_modules",
-		"out"
-	]
+	"include": ["src/**/*.ts"]
 }

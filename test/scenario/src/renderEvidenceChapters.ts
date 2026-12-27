@@ -13,7 +13,7 @@
 // annotation costs no recorded pixels: the entire workbench stays legible, and
 // the recording keeps its original length.
 //
-// Usage: node out/renderEvidenceChapters.js <evidence-run-directory>
+// Usage: bun src/renderEvidenceChapters.ts <evidence-run-directory>
 
 import { execFileSync } from 'child_process';
 import * as fs from 'fs';

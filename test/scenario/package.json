@@ -3,17 +3,13 @@
   "version": "0.1.0",
   "description": "Runs UI validation scenarios against VS Code and records evidence",
   "license": "MIT",
-  "main": "./out/index.js",
+  "main": "./src/index.ts",
   "private": true,
   "scripts": {
-    "compile": "bun run --cwd ../automation compile && bun run --bun tsc",
+    "compile": "bun run --cwd ../automation compile && bun check --no-script -p tsconfig.json",
     "watch-automation": "cd ../automation && bun run watch",
-    "watch-scenario": "bun run --bun tsc --watch --preserveWatchOutput",
+    "watch-scenario": "bun ../../build/watch.ts",
     "watch": "bun run --parallel watch-automation watch-scenario"
-  },
-  "dependencies": {
-    "@vscode/sqlite3": "5.1.12-vscode",
-    "minimist": "^1.2.8"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1"

@@ -741,10 +741,6 @@
     "test/scenario": {
       "name": "vscode-scenario-runner",
       "version": "0.1.0",
-      "dependencies": {
-        "@vscode/sqlite3": "5.1.12-vscode",
-        "minimist": "^1.2.8",
-      },
       "devDependencies": {
         "@playwright/test": "^1.61.1",
       },
