@@ -8,7 +8,7 @@ import { gracefulify } from 'graceful-fs';
 import * as cp from 'child_process';
 import * as path from 'path';
 import * as os from 'os';
-import minimist from 'minimist';
+import { opts } from './options';
 import {
 	Quality,
 	MultiLogger,
@@ -46,27 +46,7 @@ import { setup as setupPolicyTests } from './areas/policy/policy.test';
 
 const rootPath = path.join(__dirname, '..', '..', '..');
 
-const [, , ...args] = process.argv;
-const opts = minimist(args, {
-	string: ['browser', 'build', 'stable-build', 'wait-time', 'test-repo', 'electronArgs', 'shard'],
-	boolean: ['verbose', 'remote', 'web', 'headless', 'tracing', 'skip-stable-build'],
-	default: {
-		verbose: false
-	}
-}) as {
-	verbose?: boolean;
-	remote?: boolean;
-	headless?: boolean;
-	web?: boolean;
-	tracing?: boolean;
-	'skip-stable-build'?: boolean;
-	build?: string;
-	'stable-build'?: string;
-	'test-repo'?: string;
-	browser?: 'chromium' | 'webkit' | 'firefox' | 'chromium-msedge' | 'chromium-chrome';
-	electronArgs?: string;
-	shard?: string;
-};
+let stableCodeVersion: ReturnType<typeof parseVersion> | undefined;
 
 const logsRootPath = (() => {
 	const logsParentPath = path.join(rootPath, '.build', 'logs');
@@ -378,7 +358,7 @@ async function ensureStableCode(): Promise<void> {
 			stableCodePath = path.dirname(stableCodeExecutable);
 		}
 
-		opts['stable-version'] = parseVersion(stableVersion);
+		stableCodeVersion = parseVersion(stableVersion);
 	}
 
 	if (!fs.existsSync(stableCodePath)) {
@@ -463,7 +443,7 @@ after(async function () {
 const smokeTestSuite = describe(`VSCode Smoke Tests (${opts.web ? 'Web' : 'Electron'})`, () => {
 	if (!opts.web) {
 		setupDataLossTests(() => {
-			return { stableCodePath: opts['stable-build'], stableCodeVersion: opts['stable-version'] }; /* Do not change, deferred for a reason! */
+			return { stableCodePath: opts['stable-build'], stableCodeVersion }; /* Do not change, deferred for a reason! */
 		}, logger);
 	}
 	setupPreferencesTests(logger);

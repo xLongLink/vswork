@@ -10,12 +10,10 @@
     "watch": "bun run --parallel watch-automation watch-smoke"
   },
   "dependencies": {
-    "graceful-fs": "^4.2.11",
-    "minimist": "^1.2.8"
+    "graceful-fs": "^4.2.11"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",
-    "@types/minimist": "^1.2.1",
     "@types/mocha": "^10.0.10",
     "@types/node": "24.x",
     "@vscode/test-electron": "^2.4.0",

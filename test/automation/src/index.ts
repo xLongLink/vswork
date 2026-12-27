@@ -13,6 +13,7 @@ export * from './explorer';
 export * from './extensions';
 export * from './keybindings';
 export * from './logger';
+export * from './options';
 export * from './peek';
 export * from './problems';
 export * from './quickinput';
