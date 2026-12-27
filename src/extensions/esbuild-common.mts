@@ -45,14 +45,27 @@ export function runBuild(
 		const entries = Array.isArray(config.entryPoints)
 			? config.entryPoints.map(file => [path.parse(file).name, file])
 			: Object.entries(config.entryPoints);
-		await Promise.all(entries.map(async ([name, file]) => {
-			const { logs } = await Bun.build({
+		const builds = await Promise.all(entries.map(([name, file]) =>
+			Bun.build({
 				...baseOptions, ...config.additionalOptions,
 				plugins: [...baseOptions.plugins ?? [], ...config.additionalOptions?.plugins ?? []],
-				entrypoints: [file], outdir, naming: { entry: `${name}.js` },
-			});
-			if (logs.length) {
-				throw new AggregateError(logs, 'Extension bundle diagnostics');
+				entrypoints: [file], naming: { entry: `${name}.js` }, throw: false,
+			})
+		));
+		if (builds.some(build => !build.success || build.logs.length)) {
+			throw new AggregateError(builds.flatMap(build => build.logs), 'Extension bundle diagnostics');
+		}
+		await Promise.all(builds.flatMap(build => build.outputs).map(async output => {
+			const destination = path.join(outdir, output.path);
+			if (output.kind === 'sourcemap') {
+				// In-memory builds resolve sources from the working directory.
+				const map = await output.json();
+				map.sources = map.sources.map((source: string) => !path.isAbsolute(source) && URL.canParse(source)
+					? source
+					: path.relative(path.dirname(destination), source).replaceAll('\\', '/'));
+				await Bun.write(destination, JSON.stringify(map));
+			} else {
+				await Bun.write(destination, output);
 			}
 		}));
 		await didBuild?.(outdir);
