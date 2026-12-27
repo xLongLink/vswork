@@ -20,9 +20,13 @@ outputs:
 runs:
   using: composite
   steps:
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      if: inputs.prepare != 'true'
+      with:
+        bun-version-file: package.json
     - id: inputs
       shell: bash
-      run: node build/ci/installKey.ts >> "$GITHUB_OUTPUT"
+      run: bun build/ci/installKey.ts >> "$GITHUB_OUTPUT"
     - id: root
       uses: actions/cache/restore@v4
       with:
@@ -95,8 +99,7 @@ runs:
       env:
         CACHED: ${{ (inputs.prepare != 'true' || inputs.unpack == 'true') && steps.plan.outputs.cached || '' }}
       run: |
-        npm install -g "$(node -p 'require("./package.json").packageManager')" &
-        jobs=("$!")
+        jobs=()
         for dir in ${CACHED//,/ }; do
           if [[ "$dir" == root ]]; then continue; fi
           archive=".build/$dir.tar"

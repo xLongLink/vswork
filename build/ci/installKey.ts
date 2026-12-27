@@ -13,7 +13,7 @@ const inputs = execFileSync('git', ['ls-files', '-s', '-z', '--',
 ], { encoding: 'utf8' });
 
 const { packageManager } = JSON.parse(readFileSync('package.json', 'utf8'));
-const hashes = new Map(['root', ...separateRoots].map(name => [name, createHash('sha256').update(`${process.version}:${packageManager}:${name}\0`)]));
+const hashes = new Map(['root', ...separateRoots].map(name => [name, createHash('sha256').update(`${process.versions.bun}:${packageManager}:${name}\0`)]));
 const manifests = new Set(workspaceMembers.map(dir => dir ? `${dir}/package.json` : 'package.json'));
 for (const entry of inputs.split('\0').filter(Boolean)) {
 	const file = entry.slice(entry.indexOf('\t') + 1);
