@@ -4,7 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 const path: typeof import('path') = require('path');
-const glob: typeof import('glob') = require('glob');
+const { findFiles }: typeof import('../glob.mts') = require('../glob.mts');
+const { gzipSync }: typeof import('node:zlib') = require('node:zlib');
 const events: typeof import('events') = require('events');
 const mocha = require('mocha');
 const createStatsCollector = require('mocha/lib/stats-collector');
@@ -198,46 +199,37 @@ function ensureIsArray(a: string | string[]) {
 const testModules = (async function () {
 	const excludeGlob = '**/{node,electron-browser,electron-main,electron-utility}/**/*.test.js';
 	let isDefaultModules = true;
-	let promise;
+	let files: string[];
 
 	if (args.run) {
 		// use file list (--run)
 		isDefaultModules = false;
-		promise = Promise.resolve(
-			ensureIsArray(args.run).map(file => {
-				file = file.replace(/^src/, 'out');
-				file = file.replace(/\.ts$/, '.js');
-				return path.relative(out, file);
-			})
-		);
+		files = ensureIsArray(args.run).map(file => {
+			file = file.replace(/^src/, 'out');
+			file = file.replace(/\.ts$/, '.js');
+			return path.relative(out, file);
+		});
 	} else {
 		// glob patterns (--glob)
 		const defaultGlob = '**/*.test.js';
 		const pattern = args.runGlob || defaultGlob;
 		isDefaultModules = pattern === defaultGlob;
 
-		promise = new Promise<string[]>((resolve, reject) => {
-			glob(pattern, { cwd: out }, (err, files) => {
-				if (err) {
-					reject(err);
-				} else {
-					resolve(runList ? files.filter(file => runList.has(file)) : files);
-				}
-			});
-		});
+		files = findFiles(pattern, out);
+		if (runList) {
+			files = files.filter(file => runList.has(file));
+		}
 	}
 
-	return promise.then(files => {
-		const modules = [];
-		for (const file of files) {
-			if (!minimatch(file, excludeGlob)) {
-				modules.push(file.replace(/\.js$/, ''));
-			} else if (!isDefaultModules) {
-				console.warn(`DROPPING ${file} because it cannot be run inside a browser`);
-			}
+	const modules = [];
+	for (const file of files) {
+		if (!minimatch(file, excludeGlob)) {
+			modules.push(file.replace(/\.js$/, ''));
+		} else if (!isDefaultModules) {
+			console.warn(`DROPPING ${file} because it cannot be run inside a browser`);
 		}
-		return modules;
-	});
+	}
+	return modules;
 })();
 
 function consoleLogFn(msg: import('@playwright/test').ConsoleMessage) {
@@ -416,10 +408,8 @@ async function runTestsInBrowser(
 	}
 
 	// append CSS modules as query-param
-	await promisify(glob)('**/*.css', { cwd: out }).then(async (cssModules: string[]) => {
-		const cssData = await new Response((await new Response(cssModules.join(',')).blob()).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
-		target.searchParams.set('_devCssData', Buffer.from(cssData).toString('base64'));
-	});
+	const cssData = gzipSync(findFiles('**/*.css', out).join(','));
+	target.searchParams.set('_devCssData', cssData.toString('base64'));
 
 	const emitter = new events.EventEmitter();
 	const progress = new TestProgress();
