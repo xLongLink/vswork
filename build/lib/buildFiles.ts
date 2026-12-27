@@ -9,7 +9,7 @@ import path from 'node:path';
 import { Readable, Transform } from 'node:stream';
 import { createGlobFilter } from './changedFiles.ts';
 import type { RawSourceMap } from 'source-map';
-import { UTF8_BOM } from '../next/transpile.ts';
+import { UTF8_BOM } from '../client/transpile.ts';
 
 interface FileData {
 	path: string;

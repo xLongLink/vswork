@@ -6,7 +6,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import type { OptimizeOptions } from 'svgo';
-import { mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS } from './transpile.ts';
+import { mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS } from '../client/transpile.ts';
 
 const svgOptions: OptimizeOptions = {
 	// Match the legacy SVG preset, except for externally observable SVG contracts.

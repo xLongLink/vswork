@@ -3,26 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { BuildFile as File, readFiles, writeFiles } from './lib/buildFiles.ts';
-import { filter } from './lib/fileTransforms.ts';
-import { licenseSection } from './lib/licenses.ts';
+import { BuildFile as File, readFiles, writeFiles } from '../lib/buildFiles.ts';
+import { filter } from '../lib/fileTransforms.ts';
+import { licenseSection } from '../lib/licenses.ts';
 import { Readable } from 'node:stream';
 import path from 'path';
-import * as util from './lib/util.ts';
-import { getVersion } from './lib/getVersion.ts';
-import * as task from './lib/task.ts';
-import { through, merge } from './lib/streams.ts';
-import * as i18n from './lib/i18n.ts';
-import * as standalone from './lib/standalone.ts';
-import { applyMonacoConditionals } from './lib/monacoConditionals.ts';
-import * as compilation from './lib/compilation.ts';
-import * as monacoapi from './lib/monaco-api.ts';
+import * as util from '../lib/util.ts';
+import { getVersion } from '../lib/getVersion.ts';
+import * as task from '../lib/task.ts';
+import { through, merge } from '../lib/streams.ts';
+import * as i18n from '../lib/i18n.ts';
+import * as standalone from '../lib/standalone.ts';
+import { applyMonacoConditionals } from '../lib/monacoConditionals.ts';
+import * as compilation from '../lib/compilation.ts';
+import * as monacoapi from '../lib/monaco-api.ts';
 import * as fs from 'fs';
-import { checkMonaco } from './next/compile.ts';
-import monacoPackage from './monaco/package.json' with { type: 'json' };
-import rootPackage from '../package.json' with { type: 'json' };
+import { checkMonaco } from '../client/compile.ts';
+import monacoPackage from '../monaco/package.json' with { type: 'json' };
+import rootPackage from '../../package.json' with { type: 'json' };
 
-const root = path.dirname(import.meta.dirname);
+const root = path.resolve(import.meta.dirname, '../..');
 const standaloneEnumsPath = path.join(root, 'src/vs/editor/common/standalone/standaloneEnums.ts');
 const sha1 = getVersion(root);
 const semver = monacoPackage.version;

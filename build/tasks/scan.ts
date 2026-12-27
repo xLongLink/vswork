@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { readFiles, writeFiles } from './lib/buildFiles.ts';
-import { filter } from './lib/fileTransforms.ts';
+import { readFiles, writeFiles } from '../lib/buildFiles.ts';
+import { filter } from '../lib/fileTransforms.ts';
 import * as path from 'path';
-import * as task from './lib/task.ts';
-import * as util from './lib/util.ts';
-import { extractElectron } from './lib/electron.ts';
-import * as deps from './lib/dependencies.ts';
+import * as task from '../lib/task.ts';
+import * as util from '../lib/util.ts';
+import { extractElectron } from '../lib/electron.ts';
+import * as deps from '../lib/dependencies.ts';
 import { existsSync, readdirSync } from 'fs';
 
-const root = path.dirname(import.meta.dirname);
+const root = path.resolve(import.meta.dirname, '../..');
 
 const BUILD_TARGETS = [
 	{ platform: 'win32', arch: 'x64' },

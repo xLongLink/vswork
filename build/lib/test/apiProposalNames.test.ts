@@ -213,7 +213,7 @@ suite('API proposal registry tasks', () => {
 					await Promise.resolve();
 					events.push('transpile');
 				},
-				async bundle(_out, _minify, _nls, target = 'desktop') { events.push(target); },
+				async bundle(target) { events.push(target); },
 			}));
 			assert.deepStrictEqual(events, ['prepare', 'typecheck', 'transpile', ...(pr ? [] : ['desktop', 'server', 'server-web'])]);
 			assert.deepStrictEqual(snapshot(fixture.root), before);

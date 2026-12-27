@@ -3,37 +3,38 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { rename, replace, filter, readManifest } from './lib/fileTransforms.ts';
+import { rename, replace, filter, readManifest } from '../lib/fileTransforms.ts';
 import { gunzipSync } from 'node:zlib';
 import * as path from 'path';
 import { Readable } from 'stream';
-import { through, merge, mapStreamSync } from './lib/streams.ts';
-import * as util from './lib/util.ts';
-import { getVersion } from './lib/getVersion.ts';
-import * as task from './lib/task.ts';
-import { inlineMeta } from './lib/inlineMeta.ts';
-import { computeNLSMetadataHash } from './lib/nlsMetadata.ts';
-import product from '../product.json' with { type: 'json' };
-import { getProductionDependencies, toPackagedLayout } from './lib/dependencies.ts';
-import { readISODate, writeISODate } from './lib/date.ts';
-import { BuildFile as File, readFiles, writeFiles } from './lib/buildFiles.ts';
-import packageJson from '../package.json' with { type: 'json' };
-import { untar } from './lib/util.ts';
+import { through, merge, mapStreamSync } from '../lib/streams.ts';
+import * as util from '../lib/util.ts';
+import { getVersion } from '../lib/getVersion.ts';
+import * as task from '../lib/task.ts';
+import { inlineMeta } from '../lib/inlineMeta.ts';
+import { computeNLSMetadataHash } from '../lib/nlsMetadata.ts';
+import product from '../../product.json' with { type: 'json' };
+import { getProductionDependencies, toPackagedLayout } from '../lib/dependencies.ts';
+import { readISODate, writeISODate } from '../lib/date.ts';
+import { BuildFile as File, readFiles, writeFiles } from '../lib/buildFiles.ts';
+import packageJson from '../../package.json' with { type: 'json' };
+import { untar } from '../lib/util.ts';
 import * as fs from 'fs';
-import { patchWin32Dependencies } from './lib/win32Resources.ts';
-import { compileApiProposalNamesTask, copyCodiconsTask } from './lib/compilation.ts';
-import { cleanExtensionsBuildTask, compileNonNativeExtensionsBuildTask, compileNativeExtensionsBuildTask, compileExtensionMediaBuildTask } from './tasks.extensions.ts';
+import { patchWin32Dependencies } from '../lib/win32Resources.ts';
+import { compileApiProposalNamesTask, copyCodiconsTask } from '../lib/compilation.ts';
+import { cleanExtensionsBuildTask, compileNonNativeExtensionsBuildTask, compileNativeExtensionsBuildTask, compileExtensionMediaBuildTask } from './extensions.ts';
 import * as cp from 'child_process';
 import crypto from 'crypto';
 import log from 'fancy-log';
-import { runEsbuildBundle, getBootstrapEntryPointsForTarget } from './lib/esbuild.ts';
-import { fetchUrls } from './lib/fetch.ts';
-import { downloadFeedPackage } from './lib/azureFeed.ts';
-import { getRipgrepExcludeFilter } from './lib/ripgrep.ts';
-import { getServerNodeVersion } from './lib/node.ts';
+import { runBundle } from '../bundle/run.ts';
+import { bundleDirectory, getBootstrapEntryPointsForTarget } from '../bundle/targets.ts';
+import { fetchUrls } from '../lib/fetch.ts';
+import { downloadFeedPackage } from '../lib/azureFeed.ts';
+import { getRipgrepExcludeFilter } from '../lib/ripgrep.ts';
+import { getServerNodeVersion } from '../lib/node.ts';
 
 
-const REPO_ROOT = path.dirname(import.meta.dirname);
+const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
 const commit = getVersion(REPO_ROOT);
 const BUILD_ROOT = path.dirname(REPO_ROOT);
 const REMOTE_FOLDER = path.join(REPO_ROOT, 'build/runtimes/server');
@@ -325,8 +326,8 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 			.pipe(toPackagedLayout(productionDependencies))
 			// filter out unnecessary files, no source maps in server build
 			.pipe(filter(['**', '!**/package-lock.json', '!**/*.{js,css}.map']))
-			.pipe(util.cleanNodeModules(path.join(import.meta.dirname, '.moduleignore')))
-			.pipe(util.cleanNodeModules(path.join(import.meta.dirname, `.moduleignore.${process.platform}`)));
+			.pipe(util.cleanNodeModules(path.join(import.meta.dirname, '..', '.moduleignore')))
+			.pipe(util.cleanNodeModules(path.join(import.meta.dirname, '..', `.moduleignore.${process.platform}`)));
 		const deps = cleanedDeps
 			.pipe(filter(getRipgrepExcludeFilter(platform, arch)))
 			.pipe(util.updateDependencySourceMaps());
@@ -404,8 +405,8 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 
 ['reh', 'reh-web'].forEach(type => {
 	const target = type === 'reh' ? 'server' : 'server-web';
-	const esbuildBundleTask = task.define(`esbuild-vscode-${type}`, () => runEsbuildBundle(`out-vscode-${type}`, false, true, target));
-	const esbuildBundleMinTask = task.define(`esbuild-vscode-${type}-min`, () => runEsbuildBundle(`out-vscode-${type}-min`, true, true, target, `https://main.vscode-cdn.net/sourcemaps/${commit}/core`));
+	const esbuildBundleTask = task.define(`esbuild-vscode-${type}`, () => runBundle(target, false));
+	const esbuildBundleMinTask = task.define(`esbuild-vscode-${type}-min`, () => runBundle(target, true, `https://main.vscode-cdn.net/sourcemaps/${commit}/core`));
 
 	BUILD_TARGETS.forEach(buildTarget => {
 		const dashed = (str: string) => (str ? `-${str}` : ``);
@@ -413,7 +414,7 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 		const arch = buildTarget.arch;
 
 		['', 'min'].forEach(minified => {
-			const sourceFolderName = `out-vscode-${type}${dashed(minified)}`;
+			const sourceFolderName = bundleDirectory(target, !!minified);
 			const destinationFolderName = `vscode-${type}${dashed(platform)}${dashed(arch)}`;
 
 			const packageTasks: task.Task[] = [

@@ -60,9 +60,9 @@
 		{
 			"label": "Build Fast",
 			"type": "shell",
-			"command": "bun run build-fast",
+			"command": "bun run build",
 			"windows": {
-				"command": "cmd /c \"bun run build-fast\""
+				"command": "cmd /c \"bun run build\""
 			},
 			"presentation": {
 				"reveal": "always",

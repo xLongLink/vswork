@@ -9,7 +9,7 @@ import { collectStream } from './collectStream.ts';
 import path from 'path';
 import { suite, test } from 'node:test';
 import { BuildFile as File } from '../buildFiles.ts';
-import { getBootstrapEntryPointsForTarget, type BuildTarget } from '../esbuild.ts';
+import { getBootstrapEntryPointsForTarget, type BuildTarget } from '../../bundle/targets.ts';
 import { inlineMeta } from '../inlineMeta.ts';
 
 suite('Bootstrap package metadata', () => {

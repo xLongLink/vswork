@@ -7,18 +7,18 @@ import * as cp from 'child_process';
 import { once } from 'node:events';
 import * as fs from 'fs';
 import * as path from 'path';
-import { updateExecutableIcon } from './lib/win32Resources.ts';
-import { readFiles, writeFiles } from './lib/buildFiles.ts';
-import pkg from '../package.json' with { type: 'json' };
-import product from '../product.json' with { type: 'json' };
-import { getVersion } from './lib/getVersion.ts';
-import * as task from './lib/task.ts';
-import * as util from './lib/util.ts';
+import { updateExecutableIcon } from '../lib/win32Resources.ts';
+import { readFiles, writeFiles } from '../lib/buildFiles.ts';
+import pkg from '../../package.json' with { type: 'json' };
+import product from '../../product.json' with { type: 'json' };
+import { getVersion } from '../lib/getVersion.ts';
+import * as task from '../lib/task.ts';
+import * as util from '../lib/util.ts';
 
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
 
-const repoPath = path.dirname(import.meta.dirname);
+const repoPath = path.resolve(import.meta.dirname, '../..');
 const commit = getVersion(repoPath);
 const buildPath = (arch: string) => path.join(path.dirname(repoPath), `VSCode-win32-${arch}`);
 const setupDir = (arch: string, target: string) => path.join(repoPath, '.build', `win32-${arch}`, `${target}-setup`);
@@ -69,7 +69,7 @@ function buildWin32Setup(arch: string, target: string) {
 		const quality = (product as typeof product & { quality?: string }).quality || 'dev';
 		const useVersionedUpdate = (product as typeof product & { win32VersionedUpdate?: boolean })?.win32VersionedUpdate;
 		const versionedResourcesFolder = useVersionedUpdate ? commit!.substring(0, 10) : '';
-		const issPath = path.join(import.meta.dirname, 'win32', 'code.iss');
+		const issPath = path.join(import.meta.dirname, '..', 'win32', 'code.iss');
 		const productJsonRelativePath = path.join(versionedResourcesFolder, 'resources/app/product.json');
 		const originalProductJsonPath = path.join(sourcePath, productJsonRelativePath);
 		const productJsonPath = path.join(outputPath, 'product.json');

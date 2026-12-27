@@ -1,0 +1,24 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import path from 'node:path';
+import type { BundleTarget } from './targets.ts';
+
+export async function runBundle(target: BundleTarget, minify: boolean, sourceMapBaseUrl?: string): Promise<void> {
+	const args = ['build/bundle/index.ts', target];
+	if (minify) {
+		args.push('--minify');
+	}
+	if (sourceMapBaseUrl) {
+		args.push('--source-map-base-url', sourceMapBaseUrl);
+	}
+	const child = spawn(process.execPath, args, { cwd: path.resolve(import.meta.dirname, '../..'), stdio: 'inherit' });
+	const [code, signal] = await once(child, 'close');
+	if (code !== 0) {
+		throw new Error(`${target} bundle failed: ${signal ?? code}`);
+	}
+}

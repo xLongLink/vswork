@@ -2,8 +2,10 @@
 
 import { $, CryptoHasher, file, write } from 'bun';
 import { getGitCommitDate } from '../lib/date.ts';
+import { copyCodicons } from '../lib/prepareClient.ts';
+import { transpileClient } from '../client/index.ts';
 import { browserLibraries } from '../npm/browserLibraries.ts';
-import { isClientSource, applyIncrementalClientChanges } from '../next/transpile.ts';
+import { isClientSource, applyIncrementalClientChanges } from '../client/transpile.ts';
 
 const manifest = file('.build/client-files.json');
 const previous = new Map<string, string>((await manifest.exists()) ? await manifest.json() : []);
@@ -32,6 +34,7 @@ if (previous.size && (await file('out/date').exists()) && [...previous.keys()].e
 	await applyIncrementalClientChanges(process.cwd(), 'out', changed);
 	await write('out/date', getGitCommitDate());
 } else {
-	await $`bun run transpile-client`;
+	copyCodicons();
+	await transpileClient('out');
 }
 await write(manifest, JSON.stringify([...current]));

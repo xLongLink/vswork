@@ -3,24 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { replace, rename } from './lib/fileTransforms.ts';
-import { through, merge } from './lib/streams.ts';
-import { readFiles, writeFiles } from './lib/buildFiles.ts';
-import { rimraf } from './lib/util.ts';
-import { getVersion } from './lib/getVersion.ts';
-import * as task from './lib/task.ts';
-import packageJson from '../package.json' with { type: 'json' };
-import product from '../product.json' with { type: 'json' };
-import { getDependencies } from './linux/dependencies-generator.ts';
-import { recommendedDeps as debianRecommendedDependencies } from './linux/debian/dep-lists.ts';
-import { recommendedDeps as rpmRecommendedDependencies } from './linux/rpm/dep-lists.ts';
+import { replace, rename } from '../lib/fileTransforms.ts';
+import { through, merge } from '../lib/streams.ts';
+import { readFiles, writeFiles } from '../lib/buildFiles.ts';
+import { rimraf } from '../lib/util.ts';
+import { getVersion } from '../lib/getVersion.ts';
+import * as task from '../lib/task.ts';
+import packageJson from '../../package.json' with { type: 'json' };
+import product from '../../product.json' with { type: 'json' };
+import { getDependencies } from '../linux/dependencies-generator.ts';
+import { recommendedDeps as debianRecommendedDependencies } from '../linux/debian/dep-lists.ts';
+import { recommendedDeps as rpmRecommendedDependencies } from '../linux/rpm/dep-lists.ts';
 import * as path from 'path';
 import { globSync } from 'node:fs';
 import * as cp from 'child_process';
 import { promisify } from 'util';
 
 const exec = promisify(cp.exec);
-const root = path.dirname(import.meta.dirname);
+const root = path.resolve(import.meta.dirname, '../..');
 const commit = getVersion(root);
 const linuxDesktopName = product.linuxDesktopName;
 

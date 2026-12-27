@@ -39,16 +39,11 @@ if (import.meta.main) {
 }
 
 export async function esbuildExtensions(taskName: string, isWatch: boolean, scripts: { script: string; outputRoot?: string; cwd?: string }[]): Promise<void> {
-	function reporter(stdError: string, script: string) {
-		const matches = (stdError || '').match(/\> (.+): error: (.+)?/g);
-		fancyLog(`Finished ${ansiColors.green(taskName)} ${script} with ${matches ? matches.length : 0} errors.`);
-		for (const match of matches || []) {
-			fancyLog.error(match);
-		}
-	}
-
+	let slowest = '';
+	let elapsed = -1;
 	const tasks = scripts.map(({ script, outputRoot, cwd }) => {
 		return new Promise<void>((resolve, reject) => {
+			const start = Date.now();
 			const args = [script];
 			if (isWatch) {
 				args.push('--watch');
@@ -60,8 +55,15 @@ export async function esbuildExtensions(taskName: string, isWatch: boolean, scri
 				if (error) {
 					return reject(error);
 				}
-				reporter(stderr, script);
-				return resolve();
+				if (stderr) {
+					fancyLog.error(stderr);
+				}
+				const duration = Date.now() - start;
+				if (duration > elapsed) {
+					elapsed = duration;
+					slowest = path.relative(root, script);
+				}
+				resolve();
 			});
 
 			proc.stdout!.on('data', (data) => {
@@ -71,6 +73,11 @@ export async function esbuildExtensions(taskName: string, isWatch: boolean, scri
 	});
 
 	await Promise.all(tasks);
+	if (scripts.length === 1) {
+		fancyLog(`${taskName}: ${slowest} (${elapsed}ms)`);
+	} else if (slowest) {
+		fancyLog(`${taskName}: ${scripts.length} scripts, slowest: ${slowest} (${elapsed}ms)`);
+	}
 }
 
 
@@ -88,14 +95,14 @@ const esbuildMediaScripts: { script: string; tsconfig: string }[] = [
 ];
 
 export function buildExtensionMedia(isWatch: boolean, outputRoot?: string): Promise<void> {
-	const esbuildTask = esbuildExtensions('esbuilding extension media', isWatch, esbuildMediaScripts.map(({ script }) => ({
+	const esbuildTask = esbuildExtensions('extension media', isWatch, esbuildMediaScripts.map(({ script }) => ({
 		script: path.join(extensionsPath, script),
 		outputRoot: outputRoot ? path.join(root, outputRoot, path.dirname(script)) : undefined
 	})));
 
 	const typeCheckTasks = esbuildMediaScripts.map(({ tsconfig }) => {
 		const tsconfigPath = path.join(extensionsPath, tsconfig);
-		const config = { taskName: 'typechecking extension media (tsgo)', noEmit: true };
+		const config = { taskName: 'typechecking extension media (tsgo)', noEmit: true, quiet: !isWatch };
 		if (!isWatch) {
 			return spawnTsgo(tsconfigPath, config);
 		} else {

@@ -8,7 +8,7 @@ import fs from 'fs';
 import path from 'path';
 import { suite, test } from 'node:test';
 import ts from 'typescript';
-import { getResourcePaths } from '../../next/resources.ts';
+import { getResourcePaths } from '../../bundle/resources.ts';
 
 const repositoryRoot = path.resolve(import.meta.dirname, '../../..');
 const dependenciesByFile = new Map<string, readonly string[]>();

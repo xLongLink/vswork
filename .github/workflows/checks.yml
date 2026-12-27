@@ -17,7 +17,11 @@ on:
       - 'build/lib/date.ts'
       - 'build/lib/prepareClient.ts'
       - 'build/checksums/**'
-      - 'build/next/**'
+      - 'build/client/**'
+      - 'build/index.ts'
+      - 'build/extensions/**'
+      - 'build/bundle/**'
+      - 'build/tasks/**'
       - 'build/ripple/**'
       - 'build/artcraft/**'
       - '.github/actions/prepare-linux/**'
@@ -192,10 +196,7 @@ jobs:
         if: steps.scope.outputs.lightweight != 'true'
         run: |
           echo "types=types-${{ hashFiles('package.json', 'src/tsconfig*.json', 'bun.lock') }}-$(git rev-parse HEAD:src)" >> "$GITHUB_OUTPUT"
-          client=$({
-            git ls-files -s -- build/next/{index,transpile}.ts build/ci/client.ts build/lib/{date,prepareClient}.ts build/npm/browserLibraries.ts build/bun.lock bun.lock product.json
-            node -p "require('./package.json').scripts['transpile-client']"
-          } | sha256sum | cut -d' ' -f1)
+          client=$(git ls-files -s -- build/client/{index,transpile}.ts build/ci/client.ts build/lib/{date,prepareClient}.ts build/npm/browserLibraries.ts build/bun.lock bun.lock product.json | sha256sum | cut -d' ' -f1)
           echo "client=client-$client" >> "$GITHUB_OUTPUT"
       - id: client
         if: steps.scope.outputs.lightweight != 'true' && (env.CACHE_ONLY == 'true' || env.BASE_SHA != '')
@@ -295,7 +296,7 @@ jobs:
         run: |
           bun run --cwd build typecheck
           bun run --cwd build test
-          bun test build/next/test/{build-fast,transpile}.test.ts
+          bun test build/client/test/{build-fast,transpile}.test.ts
       - name: Restore incremental compiler state
         if: matrix.suite == 'cache-types' || (matrix.suite == 'quality' && (env.BASE_SHA == '' || needs.prepare.outputs.client == 'true'))
         uses: actions/cache@v4

@@ -3,46 +3,47 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { rename, replace, filter, readManifest } from './lib/fileTransforms.ts';
+import { rename, replace, filter, readManifest } from '../lib/fileTransforms.ts';
 import * as fs from 'fs';
 import * as path from 'path';
 import { Readable } from 'node:stream';
-import { merge } from './lib/streams.ts';
-import { readFiles, writeFiles } from './lib/buildFiles.ts';
-import * as util from './lib/util.ts';
-import { getVersion } from './lib/getVersion.ts';
-import { readISODate, writeISODate } from './lib/date.ts';
-import * as task from './lib/task.ts';
-import { inlineMeta } from './lib/inlineMeta.ts';
-import { computeNLSMetadataHash } from './lib/nlsMetadata.ts';
-import packageJson from '../package.json' with { type: 'json' };
-import product from '../product.json' with { type: 'json' };
+import { merge } from '../lib/streams.ts';
+import { readFiles, writeFiles } from '../lib/buildFiles.ts';
+import * as util from '../lib/util.ts';
+import { getVersion } from '../lib/getVersion.ts';
+import { readISODate, writeISODate } from '../lib/date.ts';
+import * as task from '../lib/task.ts';
+import { inlineMeta } from '../lib/inlineMeta.ts';
+import { computeNLSMetadataHash } from '../lib/nlsMetadata.ts';
+import packageJson from '../../package.json' with { type: 'json' };
+import product from '../../product.json' with { type: 'json' };
 import * as crypto from 'crypto';
-import * as i18n from './lib/i18n.ts';
-import { getProductionDependencies, toPackagedLayout } from './lib/dependencies.ts';
-import { prepareElectron } from './lib/electron.ts';
-import { getElectronVersion } from './lib/electronVersion.ts';
-import { createAsar } from './lib/asar.ts';
+import * as i18n from '../lib/i18n.ts';
+import { getProductionDependencies, toPackagedLayout } from '../lib/dependencies.ts';
+import { prepareElectron } from '../lib/electron.ts';
+import { getElectronVersion } from '../lib/electronVersion.ts';
+import { createAsar } from '../lib/asar.ts';
 import minimist from 'minimist';
-import { compileNonNativeExtensionsBuildTask, compileNativeExtensionsBuildTask, compileAllExtensionsBuildTask, compileExtensionMediaBuildTask, cleanExtensionsBuildTask } from './tasks.extensions.ts';
-import { copyCodiconsTask } from './lib/compilation.ts';
-import { getRipgrepExcludeFilter } from './lib/ripgrep.ts';
-import { ensureOSProxyResolverPlatformPackage, getOSProxyResolverExcludeFilter, getOSProxyResolverPlatformFiles } from './lib/osProxyResolver.ts';
-import { readDictationRuntimeResults } from './dictation-runtime/common.ts';
-import { patchWin32Dependencies } from './lib/win32Resources.ts';
-import { runEsbuildBundle, getBootstrapEntryPointsForTarget } from './lib/esbuild.ts';
-import { generateNodeCompileCache, shouldGenerateNodeCompileCache } from './lib/nodeCompileCache.ts';
+import { compileNonNativeExtensionsBuildTask, compileNativeExtensionsBuildTask, compileAllExtensionsBuildTask, compileExtensionMediaBuildTask, cleanExtensionsBuildTask } from './extensions.ts';
+import { copyCodiconsTask } from '../lib/compilation.ts';
+import { getRipgrepExcludeFilter } from '../lib/ripgrep.ts';
+import { ensureOSProxyResolverPlatformPackage, getOSProxyResolverExcludeFilter, getOSProxyResolverPlatformFiles } from '../lib/osProxyResolver.ts';
+import { readDictationRuntimeResults } from '../dictation-runtime/common.ts';
+import { patchWin32Dependencies } from '../lib/win32Resources.ts';
+import { runBundle } from '../bundle/run.ts';
+import { bundleDirectory, getBootstrapEntryPointsForTarget } from '../bundle/targets.ts';
+import { generateNodeCompileCache, shouldGenerateNodeCompileCache } from '../lib/nodeCompileCache.ts';
 
 
-const root = path.dirname(import.meta.dirname);
+const root = path.resolve(import.meta.dirname, '../..');
 const commit = getVersion(root);
 const sourceMappingURLBase = `https://main.vscode-cdn.net/sourcemaps/${commit}`;
 const isCI = !!process.env['CI'] || !!process.env['BUILD_ARTIFACTSTAGINGDIRECTORY'] || !!process.env['GITHUB_WORKSPACE'];
 const useCdnSourceMapsForPackagingTasks = isCI;
 const stripSourceMapsInPackagingTasks = isCI;
 
-task.task('core-ci-pr', async () => (await import('./ci/core.ts')).runCoreCI(true));
-task.task('core-ci', async () => (await import('./ci/core.ts')).runCoreCI(false));
+task.task('core-ci-pr', async () => (await import('../ci/core.ts')).runCoreCI(true));
+task.task('core-ci', async () => (await import('../ci/core.ts')).runCoreCI(false));
 
 /**
  * Compute checksums for some files.
@@ -140,7 +141,7 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 		const dictationRuntime = readDictationRuntimeResults();
 		const productFile = readManifest('product.json', {
 			commit,
-			nlsMetadataHash: computeNLSMetadataHash(path.join(import.meta.dirname, '..', out), commit),
+			nlsMetadataHash: computeNLSMetadataHash(path.join(root, out), commit),
 			date: readISODate(out),
 			checksums,
 			version,
@@ -154,7 +155,6 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 
 		const telemetry = readFiles('.build/telemetry/**', { base: '.build/telemetry', dot: true });
 
-		const root = path.resolve(path.join(import.meta.dirname, '..'));
 		const productionDependencies = getProductionDependencies(root);
 		const dependenciesSrc = productionDependencies.map(d => path.relative(root, d.source)).map(d => [`${d}/**`, `!${d}/**/{test,tests}/**`]).flat().concat('!**/*.mk');
 
@@ -166,8 +166,8 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 		const cleanedDeps = readFiles(dependenciesSrc, { base: '.', dot: true })
 			.pipe(toPackagedLayout(productionDependencies))
 			.pipe(filter(depFilterPattern))
-			.pipe(util.cleanNodeModules(path.join(import.meta.dirname, '.moduleignore')))
-			.pipe(util.cleanNodeModules(path.join(import.meta.dirname, `.moduleignore.${process.platform}`)));
+			.pipe(util.cleanNodeModules(path.join(import.meta.dirname, '..', '.moduleignore')))
+			.pipe(util.cleanNodeModules(path.join(import.meta.dirname, '..', `.moduleignore.${process.platform}`)));
 		ensureOSProxyResolverPlatformPackage(platform, arch);
 		const osProxyResolverPlatformPackage = readFiles(getOSProxyResolverPlatformFiles(platform, arch), { base: '.', dot: true, allowEmpty: true });
 
@@ -382,7 +382,7 @@ BUILD_TARGETS.forEach(buildTarget => {
 	const opts = buildTarget.opts;
 
 	const [vscode, vscodeMin] = ['', 'min'].map(minified => {
-		const sourceFolderName = `out-vscode${dashed(minified)}`;
+		const sourceFolderName = bundleDirectory('desktop', !!minified);
 		const destinationFolderName = `VSCode${dashed(platform)}${dashed(arch)}`;
 
 		const packageTasks: task.Task[] = [
@@ -403,11 +403,9 @@ BUILD_TARGETS.forEach(buildTarget => {
 
 		const esbuildBundleTask = task.define(
 			`esbuild-bundle${dashed(platform)}${dashed(arch)}${dashed(minified)}`,
-			() => runEsbuildBundle(
-				sourceFolderName,
-				!!minified,
-				true,
+			() => runBundle(
 				'desktop',
+				!!minified,
 				minified && useCdnSourceMapsForPackagingTasks ? `${sourceMappingURLBase}/core` : undefined
 			)
 		);

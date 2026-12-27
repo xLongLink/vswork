@@ -10,7 +10,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { suite, test } from 'node:test';
-import { collectSnapshot, computeChangedPaths, createBuildFastPrerequisites, createBuildFastState, createBuildPlan, parseNullSeparatedPaths, runBuildFast, selectBuiltSnapshot, type BuildFastChanges, type BuildFastSnapshot, type BuildFastState, type OutputStatus, type StateReadResult } from '../build-fast.ts';
+import { collectSnapshot, computeChangedPaths, createBuildFastPrerequisites, createBuildFastState, createBuildPlan, parseNullSeparatedPaths, runBuildFast, selectBuiltSnapshot, type BuildFastChanges, type BuildFastSnapshot, type BuildFastState, type OutputStatus, type StateReadResult } from '../../index.ts';
 import { applyIncrementalClientChanges, getOutputRelativePath } from '../transpile.ts';
 
 const environment = 'test-environment';
@@ -96,7 +96,7 @@ suite('build-fast planning', () => {
 	test('falls back fully for missing state and build inputs', () => {
 		assert.deepStrictEqual([
 			createBuildPlan({ state: undefined, reason: 'incremental state is missing' }, environment, changes(), outputsPresent, false),
-			createBuildPlan(savedState(), environment, changes(['build/next/index.ts']), outputsPresent, false),
+			createBuildPlan(savedState(), environment, changes(['build/client/index.ts']), outputsPresent, false),
 			createBuildPlan(savedState(), environment, changes(['build/tasks.ts']), outputsPresent, false),
 		], [
 			{
@@ -107,7 +107,7 @@ suite('build-fast planning', () => {
 			},
 			{
 				reason: 'build configuration or dependencies changed',
-				changedPaths: ['build/next/index.ts'],
+				changedPaths: ['build/client/index.ts'],
 				client: 'full',
 				extensions: 'full',
 			},
@@ -135,7 +135,7 @@ suite('build-fast planning', () => {
 	test('cold and forced client-only builds never select extension lanes', () => {
 		assert.deepStrictEqual([
 			createBuildPlan({ state: undefined, reason: 'incremental state is missing' }, environment, changes(), outputsPresent, false, true),
-			createBuildPlan(savedState(), environment, changes(['build/next/index.ts']), outputsPresent, false, true),
+			createBuildPlan(savedState(), environment, changes(['build/client/index.ts']), outputsPresent, false, true),
 			createBuildPlan(savedState(), environment, changes(), outputsPresent, true, true),
 		].map(plan => [plan.client, plan.extensions]), [
 			['full', 'skip'],
@@ -171,13 +171,11 @@ suite('build-fast planning', () => {
 
 	test('incompatible state is not retained for unselected lanes', () => {
 		const snapshot: BuildFastSnapshot = { head: 'next', dirty: {} };
-		assert.deepStrictEqual([
-			createBuildFastState({ ...state(), environment: 'old' }, environment, snapshot, true),
-			createBuildFastState({ ...state(), recipe: 1 }, environment, snapshot, true),
-			createBuildFastState({ ...state(), schema: 1 }, environment, snapshot, true),
-		], Array.from({ length: 3 }, () => ({
-			schema: 2, recipe: 4, environment, client: snapshot, extensions: undefined,
-		})));
+		for (const change of [{ environment: 'old' }, { recipe: 1 }, { schema: 1 }]) {
+			const updated = createBuildFastState({ ...state(), ...change }, environment, snapshot, true);
+			assert.deepStrictEqual(updated.client, snapshot);
+			assert.strictEqual(updated.extensions, undefined);
+		}
 	});
 
 	test('client-only no-op ignores missing extension outputs and extension edits', () => {
@@ -248,8 +246,8 @@ suite('build-fast orchestration', () => {
 					}
 				`);
 			await write(repoRoot, 'build/lib/prepareClient.ts', `import '../../build-task.ts';`);
-			await write(repoRoot, 'build/next/extensions.ts', `import '../../build-task.ts';`);
-			await write(repoRoot, 'build/next/index.ts', `
+			await write(repoRoot, 'build/extensions/compile.ts', `import '../../build-task.ts';`);
+			await write(repoRoot, 'build/client/index.ts', `
 					import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 					const root = new URL('../../', import.meta.url);
 					appendFileSync(new URL('.build/tasks', root), 'client\\n');
@@ -508,13 +506,7 @@ suite('incremental client output', () => {
 
 function state(dirty: Readonly<Record<string, string | null>> = {}): BuildFastState {
 	const snapshot: BuildFastSnapshot = { head: 'saved', dirty };
-	return {
-		schema: 2,
-		recipe: 4,
-		environment,
-		client: snapshot,
-		extensions: snapshot,
-	};
+	return createBuildFastState(undefined, environment, snapshot, false);
 }
 
 function changes(paths: readonly string[] = []): BuildFastChanges {

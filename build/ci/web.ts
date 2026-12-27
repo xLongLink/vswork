@@ -9,10 +9,11 @@ import { writeApiProposalNames } from '../lib/apiProposalNames.ts';
 import { createGlobFilter } from '../lib/changedFiles.ts';
 import { writeISODate } from '../lib/date.ts';
 import { getFlatProductionDependencies, moduleIgnorePatterns } from '../lib/dependencies.ts';
-import { runEsbuildBundle } from '../lib/esbuild.ts';
+import { runBundle } from '../bundle/run.ts';
+import { bundleDirectory } from '../bundle/targets.ts';
 import { getVersion } from '../lib/getVersion.ts';
 import { copyCodicons } from '../lib/prepareClient.ts';
-import { mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, UTF8_BOM } from '../next/transpile.ts';
+import { mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, UTF8_BOM } from '../client/transpile.ts';
 import { packageWebExtensions } from './extensions.ts';
 
 const root = path.resolve(import.meta.dirname, '../..');
@@ -77,7 +78,6 @@ async function packageWeb(bundle: string) {
 if (import.meta.main) {
 	process.chdir(root);
 	const minify = process.argv.includes('--minify');
-	const bundle = minify ? 'out-vscode-web-min' : 'out-vscode-web';
 	if (!process.argv.includes('--ci')) {
 		writeApiProposalNames();
 		await writeISODate('out-build')();
@@ -85,6 +85,6 @@ if (import.meta.main) {
 	copyCodicons();
 	await packageWebExtensions();
 	const sourceMaps = minify ? `https://main.vscode-cdn.net/sourcemaps/${getVersion(root)}/core` : undefined;
-	await runEsbuildBundle(bundle, minify, true, 'web', sourceMaps);
-	await packageWeb(bundle);
+	await runBundle('web', minify, sourceMaps);
+	await packageWeb(bundleDirectory('web', minify));
 }

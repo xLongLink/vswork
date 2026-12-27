@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { execFileSync } from 'node:child_process';
-import * as task from './lib/task.ts';
+import * as task from '../lib/task.ts';
 
-task.task('compile-web-extensions-build', async () => (await import('./ci/extensions.ts')).packageWebExtensions());
+task.task('compile-web-extensions-build', async () => (await import('../ci/extensions.ts')).packageWebExtensions());
 
 for (const name of ['vscode-web', 'vscode-web-min', 'vscode-web-ci', 'vscode-web-min-ci']) {
 	task.task(name, async () => {

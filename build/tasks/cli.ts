@@ -9,6 +9,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { materializeNpmPackageVersion } from '../lib/npmPackage.ts';
 import { watchBuild } from '../lib/watchBuild.ts';
+import * as task from '../lib/task.ts';
 
 const cli = path.resolve(import.meta.dirname, '../../src/cli');
 const openssl = path.join(cli, 'openssl', 'package');
@@ -24,7 +25,7 @@ async function build() {
 	});
 }
 
-export async function compileCli() {
+async function compileCli() {
 	try {
 		await build();
 	} catch (error) {
@@ -41,11 +42,11 @@ export async function compileCli() {
 	}
 }
 
-export const watchCli = () => watchBuild(path.join(cli, 'src'), compileCli);
+const watchCli = () => watchBuild(path.join(cli, 'src'), compileCli);
 
 if (import.meta.main) {
-	(process.argv.includes('--watch') ? watchCli() : compileCli()).catch(error => {
-		console.error(error);
-		process.exitCode = 1;
-	});
+	await (process.argv.includes('--watch') ? watchCli() : compileCli());
+} else {
+	task.task('compile-cli', compileCli);
+	task.task('watch-cli', watchCli);
 }

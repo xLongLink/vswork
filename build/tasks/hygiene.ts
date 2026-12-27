@@ -3,8 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as task from './lib/task.ts';
-import { compileCli, watchCli } from './next/cli.ts';
+import { checkPackages, runHygiene } from '../ci/hygiene.ts';
+import * as task from '../lib/task.ts';
 
-task.task('compile-cli', compileCli);
-task.task('watch-cli', watchCli);
+task.task('check-package-json', async () => {
+	checkPackages();
+});
+task.task('hygiene', runHygiene);

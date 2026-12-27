@@ -52,7 +52,7 @@
     "pretypecheck": "bun run copy-policy-dto",
     "typecheck": "cd .. && bun run tsc --project build/tsconfig.json",
     "watch": "bun run typecheck --watch",
-    "test": "node --test '{ci,lib,next,npm,tools/oss}/**/*.test.ts' 'lint/tests/*.test.ts'"
+    "test": "node --test '{ci,lib,client,bundle,npm,tools/oss}/**/*.test.ts' 'lint/tests/*.test.ts'"
   },
   "workspaces": [
     "lint",

@@ -5,9 +5,9 @@
 
 import { through } from './streams.ts';
 import fs from 'fs';
-import { UTF8_BOM } from '../next/transpile.ts';
+import { UTF8_BOM } from '../client/transpile.ts';
 import path from 'path';
-import { watchClient, watchProposals, watchExtensionPoints, watchCodicons } from '../next/watchClient.ts';
+import { watchClient, watchProposals, watchExtensionPoints, watchCodicons } from '../client/watchClient.ts';
 import * as nls from './nls.ts';
 import { createReporter } from './reporter.ts';
 import * as util from './util.ts';
