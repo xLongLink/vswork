@@ -27,7 +27,7 @@ import path from 'path';
  * the root passes them to every install script instead (see {@link createNativeBuildHooks}).
  *
  * The root `package.json` has the Electron version (read with `getElectronVersion()` of
- * `build/lib/electronVersion.ts`), `remote/package.json` the Node.js version of the server (read
+ * `build/lib/electronVersion.ts`), `runtimes/package.json` the Node.js version of the server (read
  * with `getServerNodeVersion()` of `build/lib/node.ts`), and `build/package.json` has no `target`:
  * its native modules are built for the Node.js that runs the install. An Electron or Node.js
  * update changes `target`, `msBuildId` and the checksums in `build/checksums/`.

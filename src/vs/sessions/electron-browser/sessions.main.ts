@@ -414,10 +414,6 @@ export class SessionsMain extends Disposable {
 	}
 }
 
-export interface IDesktopMain {
-	main(configuration: INativeWindowConfiguration): Promise<void>;
-}
-
 export function main(configuration: INativeWindowConfiguration): Promise<void> {
 	const workbench = new SessionsMain(configuration);
 
